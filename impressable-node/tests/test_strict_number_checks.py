@@ -152,10 +152,14 @@ def test_the_check_tells_guarded_from_unguarded(source, flagged):
     assert bool(unguarded_number_checks(source, "s")) is flagged
 
 
-def _checked_files() -> list:
-    listed = subprocess.run(["git", "ls-files", "-z", "--", *(f"{d}/*.py" for d in CHECKED_DIRS)], cwd=REPO,
-                            check=True, capture_output=True, text=True).stdout
-    return sorted(name for name in listed.split("\0") if name)
+def _checked_files(root: Path = REPO) -> list:
+    """Tracked .py files under CHECKED_DIRS; in a copy without .git (a clean public tree), every one."""
+    try:
+        listed = subprocess.run(["git", "ls-files", "-z", "--", *(f"{d}/*.py" for d in CHECKED_DIRS)], cwd=root,
+                                check=True, capture_output=True, text=True).stdout
+        return sorted(name for name in listed.split("\0") if name)
+    except (OSError, subprocess.CalledProcessError):
+        return sorted(path.relative_to(root).as_posix() for d in CHECKED_DIRS for path in (root / d).rglob("*.py"))
 
 
 def test_no_number_check_lets_a_bool_through():
@@ -172,10 +176,27 @@ def test_no_number_check_lets_a_bool_through():
         + "\n".join(found))
 
 
+def test_the_checks_run_in_a_copy_without_git_or_the_private_scripts(tmp_path):
+    """GradeCast's suites also run in a clean copy of the public tree: no .git, and none of the scripts
+    that stay private (scripts/runtime_startup_preflight.py among them)."""
+    (tmp_path / "impressable-node" / "app").mkdir(parents=True)
+    (tmp_path / "impressable-node" / "app" / "a.py").write_text("x = 1\n")
+    (tmp_path / "scripts").mkdir()
+    (tmp_path / "scripts" / "b.py").write_text("y = 2\n")
+    assert _checked_files(tmp_path) == ["impressable-node/app/a.py", "scripts/b.py"]
+    assert _stale_allowances(tmp_path) == []
+
+
+def _stale_allowances(root: Path = REPO) -> list:
+    """NOT_A_NUMBER entries that match no check; a script absent from this tree (the public one) is skipped."""
+    return [f"{name}: {expression}" for name, expression in NOT_A_NUMBER
+            if (root / name).exists()
+            and not any(hit.endswith(": " + expression)
+                        for hit in unguarded_number_checks((root / name).read_text(), name))]
+
+
 def test_every_not_a_number_allowance_still_matches_a_check():
-    stale = [f"{name}: {expression}" for name, expression in NOT_A_NUMBER
-             if not any(hit.endswith(": " + expression)
-                        for hit in unguarded_number_checks((REPO / name).read_text(), name))]
+    stale = _stale_allowances()
     assert not stale, "drop these from NOT_A_NUMBER:\n" + "\n".join(stale)
 
 
