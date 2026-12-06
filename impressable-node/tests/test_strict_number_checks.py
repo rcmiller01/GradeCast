@@ -9,17 +9,50 @@ also rule out ``bool``.
 """
 
 import ast
+import hashlib
 import json
 import math
+import subprocess
+import warnings
 from pathlib import Path
 
 import pytest
 
 NODE = Path(__file__).resolve().parents[1]
 REPO = NODE.parent
-# Where a number check must also rule out bool. scripts/data/relabel had one of the two past bugs.
-CHECKED_DIRS = (NODE / "app", REPO / "scripts" / "data" / "relabel")
+# Where a number check must also rule out bool: the app and every script folder
+# (scripts/data/relabel had one of the two past bugs). Tracked files only.
+CHECKED_DIRS = ("impressable-node/app", "impressable-node/scripts", "scripts")
 GUARDS = NODE / "app" / "core" / "type_guards.py"
+# Scripts whose exact source a frozen package or receipt elsewhere in the repository pins by
+# SHA-256: editing one would make that package unreproducible, so its checks stay as they are. The
+# exemption lapses (and the test says so) once no tracked file holds the script's current hash.
+PINNED = {
+    "scripts/data/five_view_contract.py",
+    "scripts/data/postblind_signature_adjudication.py",
+    "scripts/data/review_materialized_exposure.py",
+    "scripts/data/serve_blind_eval_labeling.py",
+    "scripts/evals/build_frozen_multiarm_runtime.py",
+    "scripts/evals/frozen_multiarm_arm_worker.py",
+    "scripts/evals/oc6_wp3_3_final_freeze_contract.py",
+    "scripts/evals/oc6_wp3_3_final_freeze_resampler.py",
+    "scripts/evals/p5_proposal_threshold_sweep.py",
+    "scripts/evals/rfdetr_development_protocol.py",
+    "scripts/evals/run_frozen_multiarm_eval.py",
+    "scripts/evals/score_family_points_grade_oracle.py",
+    "scripts/evals/select_frozen_s1_fleet.py",
+    "scripts/research/capture_pilot_worker.py",
+    "scripts/research/corner_research_worker.py",
+}
+# Training scripts are not edited outside a training change (CLAUDE.md).
+TRAINING = {"impressable-node/scripts/train_detection.py"}
+# Checks where an int is not a number from JSON: os.open takes a file descriptor for its path and
+# int flags, and these guards mirror it.
+NOT_A_NUMBER = {
+    ("scripts/runtime_startup_preflight.py", "isinstance(value, int)"): "os.open path given as a file descriptor",
+    ("scripts/runtime_startup_preflight.py", "isinstance(path, int)"): "os.open path given as a file descriptor",
+    ("scripts/evals/reaudit_held_pair_grade_engines.py", "isinstance(flags, int)"): "os.open flags",
+}
 
 
 # --- the shared checks ---------------------------------------------------------------------------
@@ -66,14 +99,35 @@ def _rules_out_bool(call: ast.Call, parents: dict) -> bool:
     return False
 
 
+def _bool_returned_earlier(call: ast.Call, parents: dict) -> bool:
+    """True when an earlier statement in an enclosing block is ``if isinstance(x, bool): return/raise/...``
+    for the same value, so a bool never reaches the check."""
+    target = ast.unparse(call.args[0])
+    node = call
+    while node in parents:
+        parent = parents[node]
+        if isinstance(node, ast.stmt):
+            for block in (getattr(parent, name, None) for name in ("body", "orelse", "finalbody")):
+                if isinstance(block, list) and node in block:
+                    for earlier in block[:block.index(node)]:
+                        test = _isinstance_call(earlier.test) if isinstance(earlier, ast.If) else None
+                        if test and ast.unparse(test.args[0]) == target and _type_names(test.args[1]) == {"bool"} \
+                                and isinstance(earlier.body[-1], (ast.Return, ast.Raise, ast.Continue, ast.Break)):
+                            return True
+        node = parent
+    return False
+
+
 def unguarded_number_checks(source: str, label: str) -> list:
-    tree = ast.parse(source)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", SyntaxWarning)    # old scripts' invalid escapes in strings
+        tree = ast.parse(source)
     parents = {child: parent for parent in ast.walk(tree) for child in ast.iter_child_nodes(parent)}
     found = []
     for node in ast.walk(tree):
         call = _isinstance_call(node)
         if call and "int" in _type_names(call.args[1]) and "bool" not in _type_names(call.args[1]) \
-                and not _rules_out_bool(call, parents):
+                and not _rules_out_bool(call, parents) and not _bool_returned_earlier(call, parents):
             found.append(f"{label}:{call.lineno}: {ast.unparse(call)}")
     return found
 
@@ -88,22 +142,56 @@ def unguarded_number_checks(source: str, label: str) -> list:
     ("a is None or (isinstance(x, bool) or not isinstance(x, int))", False),
     ("isinstance(x, float)", False),                                   # bool is not a float
     ("isinstance(x, (str, bool, int))", False),
+    ("if isinstance(x, bool):\n    return None\nif isinstance(x, int):\n    pass", False),
+    ("for x in y:\n    if isinstance(x, bool):\n        continue\n    z = 1 if isinstance(x, int) else 0", False),
+    ("if isinstance(x, bool):\n    y = 1\nif isinstance(x, int):\n    pass", True),     # falls through
+    ("if isinstance(w, bool):\n    return None\nif isinstance(x, int):\n    pass", True),  # a different value
+    ("if isinstance(x, int):\n    pass\nif isinstance(x, bool):\n    return None", True),  # too late
 ])
 def test_the_check_tells_guarded_from_unguarded(source, flagged):
     assert bool(unguarded_number_checks(source, "s")) is flagged
 
 
+def _checked_files() -> list:
+    listed = subprocess.run(["git", "ls-files", "-z", "--", *(f"{d}/*.py" for d in CHECKED_DIRS)], cwd=REPO,
+                            check=True, capture_output=True, text=True).stdout
+    return sorted(name for name in listed.split("\0") if name)
+
+
 def test_no_number_check_lets_a_bool_through():
     found = []
-    for directory in CHECKED_DIRS:
-        for path in sorted(directory.rglob("*.py")):
-            if path == GUARDS:
-                continue
-            found += unguarded_number_checks(path.read_text(), str(path.relative_to(REPO)))
+    for name in _checked_files():
+        path = REPO / name
+        if path == GUARDS or name in PINNED or name in TRAINING:
+            continue
+        found += [hit for hit in unguarded_number_checks(path.read_text(), name)
+                  if (name, hit.split(": ", 1)[1]) not in NOT_A_NUMBER]
     assert not found, (
         "isinstance(..., int) is also true for True and False. Use is_strict_int / is_strict_number from "
         "app/core/type_guards.py (scripts: add `not isinstance(value, bool)` to the same expression):\n"
         + "\n".join(found))
+
+
+def test_every_not_a_number_allowance_still_matches_a_check():
+    stale = [f"{name}: {expression}" for name, expression in NOT_A_NUMBER
+             if not any(hit.endswith(": " + expression)
+                        for hit in unguarded_number_checks((REPO / name).read_text(), name))]
+    assert not stale, "drop these from NOT_A_NUMBER:\n" + "\n".join(stale)
+
+
+def test_a_pinned_script_is_exempt_only_while_its_pin_holds():
+    present = sorted(name for name in PINNED if (REPO / name).exists())    # the public tree has none
+    digests = {name: hashlib.sha256((REPO / name).read_bytes()).hexdigest() for name in present}
+    if not digests:
+        return
+    patterns = [arg for digest in digests.values() for arg in ("-e", digest)]
+    held = set(subprocess.run(["git", "grep", "-h", "-o", "-F", *patterns, "--", ".", ":!*.py", ":!*.jsonl"],
+                              cwd=REPO, capture_output=True, text=True).stdout.split())
+    lapsed = [f"{name}: no tracked file pins sha256 {digest[:12]}" for name, digest in digests.items()
+              if digest not in held]
+    lapsed += [f"{name}: has no unguarded check left" for name in present
+               if not unguarded_number_checks((REPO / name).read_text(), name)]
+    assert not lapsed, "drop these from PINNED (and fix their checks if the pin is gone):\n" + "\n".join(lapsed)
 
 
 # --- the validators that let a JSON true through -------------------------------------------------

@@ -197,7 +197,7 @@ def _read_receipt(path: Path, *, expected_state: str) -> dict[str, Any]:
     if not isinstance(receipt, dict) or receipt.get("state") != expected_state:
         raise RuntimeError(f"unexpected child receipt state in {path.name}")
     for key in ("denied_transport_attempts", "denied_subprocess_attempts"):
-        if not isinstance(receipt.get(key), int) or receipt[key] < 0:
+        if isinstance(receipt.get(key), bool) or not isinstance(receipt.get(key), int) or receipt[key] < 0:
             raise RuntimeError(f"malformed child guard count in {path.name}")
     return receipt
 
@@ -567,7 +567,7 @@ def verify(args: argparse.Namespace) -> dict[str, Any]:
                 claim_barrier = _wait_for(claim_marker)
                 _require(claim_barrier.get("state") == "claimed_before_materialization", "claim child did not reach the post-claim barrier")
                 for key in ("denied_transport_attempts", "denied_subprocess_attempts"):
-                    _require(isinstance(claim_barrier.get(key), int) and claim_barrier[key] >= 0, "claim barrier lacks guard evidence")
+                    _require(isinstance(claim_barrier.get(key), int) and not isinstance(claim_barrier.get(key), bool) and claim_barrier[key] >= 0, "claim barrier lacks guard evidence")
                 claim_child.kill()
                 _require_child_exit(claim_child, -signal.SIGKILL, "claim child was not killed as requested")
             finally:
@@ -621,7 +621,7 @@ def verify(args: argparse.Namespace) -> dict[str, Any]:
                 _stop_child(result_child)
             result_evidence = _read_receipt(result_receipt, expected_state="returned")
             for key in ("denied_transport_attempts", "denied_subprocess_attempts"):
-                _require(isinstance(result_barrier.get(key), int) and result_barrier[key] <= result_evidence[key], "result barrier lacks monotonic guard evidence")
+                _require(isinstance(result_barrier.get(key), int) and not isinstance(result_barrier.get(key), bool) and result_barrier[key] <= result_evidence[key], "result barrier lacks monotonic guard evidence")
             session = Session()
             ready = session.get(CaptureJob, "22222222-2222-2222-2222-222222222222")
             _require(bool(ready and ready.state == "running" and ready.execution_state == "result_ready" and ready.durable_result_state == "ready" and ready.attempt_count == 1), "Redis loss changed durable result-ready state")
