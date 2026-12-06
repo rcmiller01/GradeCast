@@ -123,7 +123,7 @@ class Collection(Base):
     # opts back in with execution_options(include_deleted=True).
     deleted_at = Column(DateTime(timezone=True), index=True)
 
-    # Change feed position (docs/PLAN_20261009_one_collection_android_sync.md): set by the
+    # Change feed position (mobile/wire_contract_v1.md, "Collection change feed"): set by the
     # database trigger on every insert and update; shared sequence with collection_events.
     change_seq = Column(BigInteger, nullable=False, default=next_change_seq, onupdate=next_change_seq)
 

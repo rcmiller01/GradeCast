@@ -13,7 +13,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * The phone's cache of the server collection (docs/PLAN_20261009_one_collection_android_sync.md, P2).
+ * The phone's cache of the server collection (mobile/wire_contract_v1.md, "Collection change feed").
  * Written before the implementation: it fails until `SyncedCollectionDb`, `SyncedSort` and the
  * wire models exist.
  */

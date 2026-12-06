@@ -3,7 +3,7 @@ import XCTest
 @testable import GradeCastKit
 @testable import SuppliedPhotoAccount
 
-/// M5b (docs/PLAN_20261115_m5b_sign_in_contract.md): Sign in with Apple natively, Google through the browser
+/// M5b (mobile/wire_contract_v1.md, "Routes the Android app calls"): Sign in with Apple natively, Google through the browser
 /// hand-off, and the 409 `signup_required` step, against the contract the server builds to.
 final class AuthStatusProvidersTests: XCTestCase {
     func testProvidersAreReadFromTheStatus() async {

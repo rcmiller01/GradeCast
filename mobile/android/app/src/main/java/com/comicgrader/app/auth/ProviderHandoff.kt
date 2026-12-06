@@ -8,7 +8,7 @@ import java.security.SecureRandom
 import java.util.Base64
 
 /**
- * The browser hand-off (M5b contract, docs/PLAN_20261115_m5b_sign_in_contract.md), used for Sign in with Apple on
+ * The browser hand-off (M5b contract, mobile/wire_contract_v1.md, "Routes the Android app calls"), used for Sign in with Apple on
  * Android: the app makes a random verifier, opens the web app's hand-off page with its challenge, and the page sends
  * the browser back to `<applicationId>://signin?code=<one-time code>`. The app then redeems the code with the
  * verifier, which never leaves the phone until then and is kept only for the attempt in progress.

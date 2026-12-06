@@ -1,4 +1,4 @@
-"""Sign in with Google and Apple: the server side (M5b, docs/PLAN_20261115_m5b_sign_in_contract.md).
+"""Sign in with Google and Apple: the server side (M5b, mobile/wire_contract_v1.md, "Routes the Android app calls").
 
 The real app in strict mode on SQLite. Identity tokens are signed here with test RSA keys and the
 providers' published keys are a stand-in (no network): ``provider_signin._fetch_jwks`` is replaced.

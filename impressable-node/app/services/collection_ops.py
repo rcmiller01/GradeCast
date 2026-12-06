@@ -1,4 +1,4 @@
-"""Write operations from the phone (docs/PLAN_20261009_one_collection_android_sync.md, phase 3).
+"""Write operations from the phone (mobile/wire_contract_v1.md, "Collection change feed").
 
 Each op runs on its own, in request order, and is idempotent by ``(account, op_id)``: a retry gets
 the stored result with status ``duplicate`` and changes nothing. Delete beats edit (an edit on a

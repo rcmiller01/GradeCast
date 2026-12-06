@@ -1,4 +1,4 @@
-// Sign in with Google and Apple on the sign-in and sign-up forms (M5b, docs/PLAN_20261115_m5b_sign_in_contract.md).
+// Sign in with Google and Apple on the sign-in and sign-up forms (M5b, mobile/wire_contract_v1.md, "Routes the Android app calls").
 // The provider scripts are never loaded here: loadScript is mocked and window.google / window.AppleID are fakes.
 import { createHash } from 'node:crypto';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';

@@ -1,4 +1,4 @@
-"""Front/back link shadow at the grade lock (plan docs/PLAN_20261114_front_back_defect_linking.md).
+"""Front/back link shadow at the grade lock (the front/back defect linking plan).
 
 Robert, 14 Nov 2026: a worn corner seen on the front and on the back is one defect, "shadow it". The lock records
 what linking would do and changes nothing. The back photo mirrors the front: front top-right = back top-left.

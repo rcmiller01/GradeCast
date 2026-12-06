@@ -1,4 +1,4 @@
-// Getting an identity token from Google or Apple in the browser (M5b, docs/PLAN_20261115_m5b_sign_in_contract.md).
+// Getting an identity token from Google or Apple in the browser (M5b, mobile/wire_contract_v1.md, "Routes the Android app calls").
 // Google: Google Identity Services, ID-token flow, the raw nonce goes to Google and to the server.
 // Apple: Sign in with Apple JS in a popup, sha256(raw nonce) in hex goes to Apple, the raw nonce to the server.
 import { loadScript } from './providerScripts';

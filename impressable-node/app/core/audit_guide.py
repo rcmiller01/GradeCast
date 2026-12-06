@@ -2,7 +2,7 @@
 
 For every kind of damage: what each of the five bands looks like, whether the tester is asked if the
 colour is broken, and for a detached cover the three states it can be in. The words come from section 3
-of docs/PLAN_20261111_grade_level_table_draft.md; a test keeps the two equal.
+of the grade level table (draft 2, 11 Nov 2026); a test keeps the two equal.
 
 The guide says what to look for. It carries no level, score or weight, so it can be shown to anyone.
 """

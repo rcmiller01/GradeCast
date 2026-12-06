@@ -1,4 +1,4 @@
-// The browser hand-off page for the phone apps (M5b, docs/PLAN_20261115_m5b_sign_in_contract.md): Apple on Android,
+// The browser hand-off page for the phone apps (M5b, mobile/wire_contract_v1.md, "Routes the Android app calls"): Apple on Android,
 // Google on iPhone. Provider scripts are mocked; the page's last step (leaving for the app) is mocked too.
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';

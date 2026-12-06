@@ -1,4 +1,4 @@
-"""Grading on the account's own model key (alpha plan M2.10, docs/PLAN_20261110_alpha_and_open_source.md).
+"""Grading on the account's own model key (alpha plan M2.10).
 
 "Own-key setup: paste a key, check it live, store it encrypted, never log it or show it back in full.
 Separate messages for no key, bad key, no credit, rate limit and provider down. Show the expected cost

@@ -1,4 +1,4 @@
-"""Prices are off for the alpha (alpha plan M2.8, docs/PLAN_20261110_alpha_and_open_source.md).
+"""Prices are off for the alpha (alpha plan M2.8).
 
 "Prices off for the alpha. Remove the made-up price fallback. Show only what the tester enters. Done
 when: no price appears that did not come from the tester or a licensed source."

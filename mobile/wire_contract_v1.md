@@ -23,7 +23,7 @@ and PRD, linked where modes meet.
 - A change is BREAKING if it removes or renames a pinned field, narrows a type,
   adds a required request field, or changes an error-code meaning. Breaking
   changes bump the contract version in this file's title and require a note in
-  docs/architecture_decisions/.
+  the changelog below.
 - Additive changes (new optional response fields, new endpoints) do not bump
   the version but must be listed in the changelog section below.
 
@@ -181,7 +181,7 @@ these rungs; a hand-adjusted grade between rungs takes the rung below.
 
 ### Collection change feed
 
-The collection is owned by the node; the phone keeps a synced cache (docs/PLAN_20261009_one_collection_android_sync.md).
+The collection is owned by the node; the phone keeps a synced cache.
 This surface lives under `/api/collection`, the same router the web app uses (a documented exception to the
 `/grading-pipeline/*` rule). Bearer token only; every row is the caller's.
 
@@ -386,7 +386,7 @@ These serve undeclared-plan sessions with LEGACY slot names in responses
 - 2026-11-15 (M5b): the Android sign-in and sign-up screens offer Continue with Google
   (`POST /api/auth/provider/{provider}`) and Continue with Apple through the web hand-off
   (`POST /api/auth/provider/redeem`, returning to `<applicationId>://signin?code=`), when `GET /api/auth/status`
-  `providers` turns them on; contract in `docs/PLAN_20261115_m5b_sign_in_contract.md`. No breaking change.
+  `providers` turns them on. No breaking change.
 - 2026-11-15: added "Market values" to "Routes the Android app calls": the Android book page reads
   `GET /api/collection/{item_id}/market-value` and asks for today's prices with
   `POST /api/collection/{item_id}/market-value/refresh`, the routes the web uses. No breaking change.

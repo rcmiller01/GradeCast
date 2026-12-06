@@ -19,7 +19,7 @@ import org.junit.Before
 import org.junit.Test
 
 /**
- * Sign in with Google and Apple (M5b contract, docs/PLAN_20261115_m5b_sign_in_contract.md): which providers
+ * Sign in with Google and Apple (M5b contract, mobile/wire_contract_v1.md, "Routes the Android app calls"): which providers
  * /api/auth/status turns on, the Google token route and the hand-off redeem route, the 409 `signup_required`
  * answer, a refusal in the server's own words, and the tokens stored exactly as a password sign-in stores them.
  */

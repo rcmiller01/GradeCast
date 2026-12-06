@@ -468,7 +468,7 @@ def requeue_queued_capture_jobs(db: Session) -> int:
 #     object the worker already wrote is ingested; with none, the job becomes
 #     a retryable dead letter the owner can retry. Ambiguity is held.
 # Held rows carry dispatch_last_error = LOST_DISPATCH_HELD for an operator
-# (docs/runbooks/2026-10-22_capture_redis_loss_recovery.md).
+# (the capture Redis loss recovery runbook, 22 Oct 2026).
 LOST_DISPATCH_DETECTED = "redis_entry_missing"
 LOST_DISPATCH_HELD = "redis_entry_missing_held"
 LOST_DISPATCH_ERROR_CLASS = "RedisDispatchEntryLost"

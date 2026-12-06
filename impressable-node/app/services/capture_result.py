@@ -1,6 +1,6 @@
 """The result a tester ends on for one captured book (alpha plan M2.1).
 
-Spec: docs/PLAN_20261029_v1_result_screen_spec.md, section 2. A worker result
+Spec: the v1 result screen spec (29 Oct 2026), section 2. A worker result
 is only a proposal ("pending audit"). The grade a tester is shown is computed
 from their own completed audit and then locked:
 
