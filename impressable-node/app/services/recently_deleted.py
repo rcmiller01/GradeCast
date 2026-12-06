@@ -17,10 +17,14 @@ from datetime import datetime, timedelta, timezone, tzinfo
 from typing import Any, Dict, Iterable, List, Optional
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import delete, func, select, tuple_
+from sqlalchemy import delete, func, or_, select, tuple_
 
 from app.core.database import get_db_session
-from app.models.db_models import Collection, CollectionEvent, MarketValueMatch, MarketValueReading
+from app.models import db_models
+from app.models.db_models import (
+    CaptureArtifact, CaptureAsset, CaptureJob, CaptureSubmission, Collection, CollectionEvent, MarketValueMatch,
+    MarketValueReading,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -195,18 +199,141 @@ def restore(user_id: str, ids: Iterable[str]) -> Dict[str, Dict[str, bool]]:
     return results
 
 
+def _book_of(db, rows) -> Dict[str, str]:
+    """{comic id: capture submission id} for the comics that came from a capture, checked against the owner."""
+    wanted = {}
+    for row in rows:
+        extra = row.extra_data if isinstance(row.extra_data, dict) else {}
+        sid = extra.get("capture_submission_id")
+        if sid:
+            wanted[str(row.id)] = (row.user_id, str(sid))
+    by_job = {row.job_id: row for row in rows if row.job_id and str(row.id) not in wanted}
+    if by_job:
+        for job_id, sid in db.execute(select(CaptureJob.id, CaptureJob.submission_id)
+                                      .where(CaptureJob.id.in_(list(by_job)))):
+            row = by_job[job_id]
+            wanted[str(row.id)] = (row.user_id, str(sid))
+    if not wanted:
+        return {}
+    owners = {sid: owner for owner, sid in wanted.values()}
+    real = {(owner, sid) for sid, owner in db.execute(select(CaptureSubmission.id, CaptureSubmission.user_id)
+                                                     .where(CaptureSubmission.id.in_(list(owners))))}
+    return {item: sid for item, (owner, sid) in wanted.items() if (owner, sid) in real}
+
+
+def _shared_books(db, books: Dict[str, str], purging: set) -> set:
+    """Captures another comic still points at (a live or merely deleted one): never removed with this one."""
+    if not books:
+        return set()
+    linked = (select(CaptureJob.submission_id).join(Collection, Collection.job_id == CaptureJob.id)
+              .where(CaptureJob.submission_id.in_(set(books.values())), Collection.id.not_in(purging))
+              .execution_options(include_deleted=True))
+    return set(db.execute(linked).scalars())
+
+
+def _busy(db, submission_ids) -> set:
+    """Submissions with a grading job still queued or running."""
+    from app.services.accounts import JOB_STATES_IN_PROGRESS
+
+    if not submission_ids:
+        return set()
+    return set(db.execute(select(CaptureJob.submission_id).where(
+        CaptureJob.submission_id.in_(list(submission_ids)), CaptureJob.state.in_(JOB_STATES_IN_PROGRESS))).scalars())
+
+
+def _book_tables(item_keys, book_keys) -> Dict[Any, Any]:
+    """Which rows of each table belong to the books, following foreign keys from the root tables.
+
+    Roots: the capture submission (its photos, jobs and review hang off it), the grade records and
+    audit sessions of the comic or its capture, and the physical-defect links (keyed by the capture).
+    Children are reached through every foreign key that does not set null, so a table added under
+    one of these later goes with the book without a change here.
+    """
+    tables = db_models.Base.metadata.tables
+    roots = {}
+
+    def add(name, clause):
+        roots[name] = or_(roots[name], clause) if name in roots else clause
+
+    if book_keys:
+        sids = [sid for _, sid in book_keys]
+        add("capture_submissions", tables["capture_submissions"].c.id.in_(sids))
+        for name in ("premium_grade_records", "audit_sessions"):
+            table = tables[name]
+            add(name, tuple_(table.c.user_id, table.c.submission_id).in_(book_keys))
+        for name in ("physical_defect_instances", "physical_defect_observations", "physical_defect_link_events"):
+            table = tables[name]
+            add(name, tuple_(table.c.user_id, table.c.physical_comic_id).in_(book_keys))
+    for name in ("premium_grade_records", "audit_sessions", "audit_events"):
+        table = tables[name]
+        add(name, tuple_(table.c.user_id, table.c.collection_item_id).in_(item_keys))
+
+    clauses = {}
+    for table in db_models.Base.metadata.sorted_tables:          # parents before children
+        reach = [roots[table.name]] if table.name in roots else []
+        for key in table.foreign_keys:
+            parent = key.column.table
+            if parent is not table and parent in clauses and key.ondelete != "SET NULL":
+                reach.append(key.parent.in_(select(key.column).where(clauses[parent])))
+        if reach:
+            clauses[table] = or_(*reach)
+    return clauses
+
+
+def _book_files(db, book_keys):
+    """Every stored file of the books: everything under each capture's folder, plus every key its rows name."""
+    from app.services.capture_intake import _opaque_user_key
+    from app.services.capture_object_store import get_capture_object_store
+
+    store = get_capture_object_store()
+    keys = set()
+    for owner, sid in book_keys:
+        keys.update(store.list_keys(f"users/{_opaque_user_key(owner)}/submissions/{sid}/"))
+    sids = [sid for _, sid in book_keys]
+    for model, columns in ((CaptureAsset, ("object_key",)), (CaptureArtifact, ("object_key",)),
+                           (CaptureJob, ("manifest_object_key", "result_object_key", "durable_result_object_key"))):
+        for row in db.execute(select(*(getattr(model, c) for c in columns)).where(model.submission_id.in_(sids))):
+            keys.update(value for value in row if value)
+    return keys, store
+
+
 def _delete_comics(db, rows):
-    # Both pricing tables use the owner and the string comic ID, without a foreign key.
+    """Delete the comics and everything of them: the whole book (Robert, 2026-12-05).
+
+    The stored photos go first, as in account deletion: if anything fails after that, the rows are
+    still there and the purge runs again. Kept on purpose: ``hosted_book_ledger`` (books used count
+    against the allowance) and ``problem_reports`` (already sent to the operator).
+    """
     for start in range(0, len(rows), _PURGE_BATCH):
-        keys = [(row.user_id, str(row.id)) for row in rows[start:start + _PURGE_BATCH]]
+        batch = rows[start:start + _PURGE_BATCH]
+        item_keys = [(row.user_id, str(row.id)) for row in batch]
+        # Both pricing tables use the owner and the string comic ID, without a foreign key.
         for model in (MarketValueMatch, MarketValueReading):
-            db.execute(delete(model).where(tuple_(model.user_id, model.collection_id).in_(keys)))
+            db.execute(delete(model).where(tuple_(model.user_id, model.collection_id).in_(item_keys)))
+        books = _book_of(db, batch)
+        shared = _shared_books(db, books, {str(row.id) for row in rows})
+        owner_of = {str(row.id): row.user_id for row in batch}
+        book_keys = sorted({(owner_of[item], sid) for item, sid in books.items() if sid not in shared})
+        if book_keys:
+            files, store = _book_files(db, book_keys)
+            for key in sorted(files):
+                store.delete(key)
+        for table, clause in reversed(list(_book_tables(item_keys, book_keys).items())):   # children first
+            db.execute(table.delete().where(clause))
     for row in rows:
         db.delete(row)  # ORM cascades remove scans, FMV history and cover images
 
 
+def _without_busy_books(db, rows):
+    """The rows whose book has no grading job in progress. The others wait in Recently deleted."""
+    books = _book_of(db, rows)
+    busy = _busy(db, set(books.values()))
+    return [row for row in rows if books.get(str(row.id)) not in busy] if busy else list(rows)
+
+
 def _hard_delete(db, user_id: str, selection) -> int:
     rows = db.execute(selection.order_by(Collection.deleted_at, Collection.id).with_for_update()).scalars().all()
+    rows = _without_busy_books(db, rows)
     for row in rows:
         _log(db, user_id, "deleted_forever", row.id)
     _delete_comics(db, rows)
@@ -300,16 +427,22 @@ def purge_expired(now: Optional[datetime] = None) -> int:
     moment = _aware(now) if now else _now()
     cutoff = moment - timedelta(days=RETENTION_DAYS)
     removed_by_owner: Dict[str, List[str]] = {}
+    waiting: List[str] = []     # books still being graded: purged on a later run
     total = 0
     while True:
         with get_db_session() as db:
-            rows = db.execute(
-                select(Collection).where(Collection.deleted_at.is_not(None), Collection.deleted_at <= cutoff)
-                .order_by(Collection.deleted_at, Collection.id).limit(_PURGE_BATCH)
+            selection = select(Collection).where(Collection.deleted_at.is_not(None), Collection.deleted_at <= cutoff)
+            if waiting:
+                selection = selection.where(Collection.id.not_in(waiting))
+            found = db.execute(
+                selection.order_by(Collection.deleted_at, Collection.id).limit(_PURGE_BATCH)
                 .with_for_update().execution_options(include_deleted=True)
             ).scalars().all()
-            if not rows:
+            if not found:
                 break
+            rows = _without_busy_books(db, found)
+            kept = {row.id for row in rows}
+            waiting.extend(row.id for row in found if row.id not in kept)
             for row in rows:
                 removed_by_owner.setdefault(row.user_id, []).append(row.id)
             _delete_comics(db, rows)

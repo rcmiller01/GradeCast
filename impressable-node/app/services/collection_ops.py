@@ -113,6 +113,12 @@ def _deleted_ids(user_id: str, only: Optional[List[str]] = None) -> List[str]:
         return [str(i) for i in db.execute(query.execution_options(include_deleted=True)).scalars().all()]
 
 
+def _gone(user_id: str, targets: List[str]) -> List[str]:
+    """The targets a purge actually removed. A book still being graded waits in Recently deleted."""
+    left = set(_deleted_ids(user_id, targets))
+    return [target for target in targets if target not in left]
+
+
 def _validate_create(fields: Dict[str, Any]) -> Optional[str]:
     title = fields.get("title")
     if not isinstance(title, str) or not title.strip() or len(title) > 500:
@@ -288,11 +294,11 @@ def _apply(user_id: str, op: Dict[str, Any]) -> Dict[str, Any]:
     elif kind == "purge":
         targets = _deleted_ids(user_id, [str(i) for i in op["ids"]])
         recently_deleted.purge(user_id, targets)
-        result = {"op_id": op_id, "status": "applied", "purged": targets}
+        result = {"op_id": op_id, "status": "applied", "purged": _gone(user_id, targets)}
     elif kind == "empty":
         targets = _deleted_ids(user_id)
         recently_deleted.empty(user_id)
-        result = {"op_id": op_id, "status": "applied", "purged": targets}
+        result = {"op_id": op_id, "status": "applied", "purged": _gone(user_id, targets)}
     else:  # the request model already refuses unknown types
         return _rejected(op_id, "unknown_type")
 

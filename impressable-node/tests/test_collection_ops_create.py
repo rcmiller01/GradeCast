@@ -17,29 +17,9 @@ from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 
 import pytest
-from sqlalchemy import JSON, create_engine, select
-from sqlalchemy.dialects.postgresql import ARRAY
-from sqlalchemy.ext.compiler import compiles
-from sqlalchemy.orm import sessionmaker
-from sqlalchemy.pool import StaticPool
+from sqlalchemy import select
 
-from app.core import database
-from app.models.db_models import Collection, CollectionCoverImage, CollectionEvent, CollectionOp, FMVHistory, MarketValueMatch, MarketValueReading, Scan
-
-try:
-    from pgvector.sqlalchemy import Vector
-
-    @compiles(Vector, "sqlite")
-    def _vector_as_blob(_type, _compiler, **_kw):
-        return "BLOB"
-except ImportError:  # pragma: no cover
-    pass
-
-
-@compiles(ARRAY, "sqlite")
-def _array_as_text(_type, _compiler, **_kw):
-    return "TEXT"
-
+from app.models.db_models import Collection, CollectionEvent
 
 UTC = timezone.utc
 USER = "user-1"
@@ -52,19 +32,8 @@ def sync_on(monkeypatch):
 
 
 @pytest.fixture
-def factory(monkeypatch):
-    engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
-    original_tags = Collection.__table__.c.tags.type
-    Collection.__table__.c.tags.type = JSON()
-    for model in (Collection, Scan, FMVHistory, CollectionCoverImage, CollectionEvent, CollectionOp,
-                  MarketValueMatch, MarketValueReading):
-        model.__table__.create(engine)
-    session_factory = sessionmaker(bind=engine, expire_on_commit=False, autoflush=False)
-    monkeypatch.setattr(database, "_engine", engine)
-    monkeypatch.setattr(database, "_SessionLocal", session_factory)
-    yield session_factory
-    Collection.__table__.c.tags.type = original_tags
-    engine.dispose()
+def factory(sqlite_db):
+    return sqlite_db
 
 
 def make_client(user):

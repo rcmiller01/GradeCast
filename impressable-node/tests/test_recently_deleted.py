@@ -17,31 +17,11 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import pytest
-from sqlalchemy import JSON, create_engine, event, select
+from sqlalchemy import select
 from sqlalchemy.dialects import sqlite as sqlite_dialect
-from sqlalchemy.ext.compiler import compiles
-from sqlalchemy.dialects.postgresql import ARRAY
-from sqlalchemy.orm import Session, sessionmaker
-from sqlalchemy.pool import StaticPool
 
-from app.core import database
 from app.models import db_models
 from app.models.db_models import Collection, CollectionCoverImage, FMVHistory, MarketValueMatch, MarketValueReading, Scan
-
-try:  # pgvector is only needed to compile the cover_embedding column on SQLite
-    from pgvector.sqlalchemy import Vector
-
-    @compiles(Vector, "sqlite")
-    def _vector_as_blob(_type, _compiler, **_kw):
-        return "BLOB"
-except ImportError:  # pragma: no cover
-    pass
-
-
-@compiles(ARRAY, "sqlite")
-def _array_as_text(_type, _compiler, **_kw):
-    return "TEXT"
-
 
 UTC = timezone.utc
 NOW = datetime(2026, 10, 9, 12, 0, tzinfo=UTC)
@@ -60,29 +40,8 @@ def _rd():
 
 
 @pytest.fixture
-def factory(monkeypatch):
-    # StaticPool: one shared in-memory database for the TestClient's worker thread too.
-    engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
-
-    @event.listens_for(engine, "connect")
-    def _fk_on(dbapi_conn, _record):
-        dbapi_conn.execute("PRAGMA foreign_keys=ON")
-
-    original_tags = Collection.__table__.c.tags.type
-    Collection.__table__.c.tags.type = JSON()
-    tables = [Collection, Scan, FMVHistory, CollectionCoverImage, MarketValueMatch, MarketValueReading]
-    event_model = getattr(db_models, "CollectionEvent", None)
-    if event_model is not None:
-        tables.append(event_model)
-    for model in tables:
-        model.__table__.create(engine)
-
-    session_factory = sessionmaker(bind=engine, expire_on_commit=False, autoflush=False)
-    monkeypatch.setattr(database, "_engine", engine)
-    monkeypatch.setattr(database, "_SessionLocal", session_factory)
-    yield session_factory
-    Collection.__table__.c.tags.type = original_tags
-    engine.dispose()
+def factory(sqlite_db):
+    return sqlite_db
 
 
 def add_comic(factory, user=USER, title="Amazing Spider-Man", issue="129", **fields) -> str:

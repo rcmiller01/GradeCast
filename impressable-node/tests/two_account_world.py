@@ -21,29 +21,12 @@ from cryptography.fernet import Fernet
 from fastapi.testclient import TestClient
 from PIL import Image
 from sqlalchemy import JSON, create_engine
-from sqlalchemy.dialects.postgresql import ARRAY
-from sqlalchemy.ext.compiler import compiles
 from sqlalchemy.orm import sessionmaker
-from sqlalchemy.pool import StaticPool
 
 from app.core import database
+from tests.sqlite_db import sqlite_engine
 from app.models import db_models
 from app.models.premium import PremiumGradeResult
-
-try:
-    from pgvector.sqlalchemy import Vector
-
-    @compiles(Vector, "sqlite")
-    def _vector_as_blob(_type, _compiler, **_kw):
-        return "BLOB"
-except ImportError:  # pragma: no cover
-    pass
-
-
-@compiles(ARRAY, "sqlite")
-def _array_as_text(_type, _compiler, **_kw):
-    return "TEXT"
-
 
 STRICT_ENV = {
     "BETA_AUTH_STRICT": "true", "AUTH_PROVIDER": "local", "JWT_SECRET_KEY": "test-secret-with-at-least-32-bytes",
@@ -298,19 +281,16 @@ def stock(world, who):
 def _engine(monkeypatch):
     """SQLite in memory, or the disposable local PostgreSQL named by TWO_ACCOUNT_TEST_DATABASE_URL
     (a database called ``two_account_test_*``; every table in it is dropped first). PostgreSQL
-    enforces foreign keys and keeps time zones, which SQLite does not."""
+    keeps time zones, which SQLite does not; both enforce foreign keys."""
     url = os.getenv("TWO_ACCOUNT_TEST_DATABASE_URL")
-    collection = db_models.Collection.__table__.c
     if not url:
-        monkeypatch.setattr(collection.tags, "type", JSON())
-        monkeypatch.setattr(collection.cover_embedding, "type", JSON())
-        return create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+        return sqlite_engine()
     from sqlalchemy.engine import make_url
 
     target = make_url(url)
     if target.host not in {"localhost", "127.0.0.1"} or not (target.database or "").startswith("two_account_test_"):
         raise RuntimeError("refusing any database outside the disposable local two_account_test_* scope")
-    monkeypatch.setattr(collection.cover_embedding, "type", JSON())      # a plain PostgreSQL has no pgvector
+    monkeypatch.setattr(db_models.Collection.__table__.c.cover_embedding, "type", JSON())  # a plain PostgreSQL has no pgvector
     engine = create_engine(target, pool_size=10, max_overflow=0)
     with engine.begin() as connection:
         connection.exec_driver_sql("DROP SCHEMA public CASCADE; CREATE SCHEMA public")

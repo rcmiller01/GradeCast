@@ -115,7 +115,7 @@ class Collection(Base):
 
     # Additional data
     notes = Column(Text)
-    tags = Column(ARRAY(Text))
+    tags = Column(ARRAY(Text).with_variant(JSON(), "sqlite"))  # JSON on the SQLite test database
     extra_data = Column(JSON)  # Renamed from 'metadata' (reserved by SQLAlchemy)
 
     # Soft delete: set while the comic sits in Recently deleted (30 days). Every ORM

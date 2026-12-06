@@ -66,3 +66,14 @@ def _no_provider_calls():
                   lambda key, transport=None: real(key, transport=transport) if transport is not None else own_key.Check("valid"))
     yield
     patch.undo()
+
+
+@pytest.fixture
+def sqlite_db(monkeypatch):
+    """Session factory for an in-memory SQLite database with every table (tests/sqlite_db.py),
+    installed as app.core.database's engine for the test."""
+    from tests.sqlite_db import sqlite_engine, use_sqlite
+
+    engine = sqlite_engine()
+    yield use_sqlite(monkeypatch, engine)
+    engine.dispose()
