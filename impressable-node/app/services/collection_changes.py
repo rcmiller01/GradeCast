@@ -1,4 +1,4 @@
-"""Collection change feed for the phone (docs/PLAN_20261009_one_collection_android_sync.md).
+"""Collection change feed for the phone (mobile/wire_contract_v1.md, "Collection change feed").
 
 One cursor (``change_seq``) orders two kinds of entry: collection rows (live rows and
 soft-deleted tombstones) and removals for good (``collection_events`` rows written by

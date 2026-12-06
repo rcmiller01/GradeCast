@@ -1,4 +1,4 @@
-"""Migration support for the phone (docs/PLAN_20261009_one_collection_android_sync.md, section 6c).
+"""Migration support for the phone (mobile/wire_contract_v1.md, "Collection change feed").
 
 Written BEFORE the implementation. Two additions to POST /api/collection/ops:
 

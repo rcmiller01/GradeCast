@@ -5,7 +5,7 @@ cover images until the comic is restored, deleted forever, or purged 30 days aft
 delete. The session read filter in ``app/core/database.py`` hides these rows from every
 ORM read; this module is the only code that opts back in (``include_deleted=True``).
 
-Plan and decisions: docs/PLAN_20261008_recently_deleted_backend.md
+Spec: DESIGN.md, Components, "Recently deleted"
 """
 
 from __future__ import annotations

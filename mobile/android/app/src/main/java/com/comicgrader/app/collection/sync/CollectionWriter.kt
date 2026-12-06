@@ -11,7 +11,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
 /**
- * Changes made on the phone (docs/PLAN_20261009_one_collection_android_sync.md, phase 3). Each change is applied to
+ * Changes made on the phone (mobile/wire_contract_v1.md, "Collection change feed"). Each change is applied to
  * the cache at once and queued in the outbox in the same transaction, so the screens answer instantly and offline.
  * [flush] sends the queue to the node in order; the node is the judge: it may confirm, say a newer edit made elsewhere
  * won, or refuse, and a refused change is undone here and explained. Every op carries a fixed op id, so a retry

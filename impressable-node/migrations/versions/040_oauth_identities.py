@@ -1,4 +1,4 @@
-"""Sign in with Google and Apple (M5b, 2026-11-15; docs/PLAN_20261115_m5b_sign_in_contract.md).
+"""Sign in with Google and Apple (M5b, 2026-11-15; mobile/wire_contract_v1.md, "Routes the Android app calls").
 
 ``oauth_identities``: a provider identity ``(provider, subject)`` linked to an account, removed with it
 (``ON DELETE CASCADE``). ``oauth_handoffs``: the browser hand-off's one-time codes, stored hashed with

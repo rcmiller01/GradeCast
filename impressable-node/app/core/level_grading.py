@@ -1,7 +1,7 @@
 """Shadow grade engine: a level per kind of damage, not a sum of prices.
 
 Status: SHADOW ONLY. Nothing in the product calls this module. It exists so the
-level table of docs/PLAN_20261111_grade_level_table_draft.md (draft 2) can be
+level table (draft 2, 11 Nov 2026) can be
 scored against hand grades before anything replaces
 ``condition_grading.compute_grade_from_profile``.
 

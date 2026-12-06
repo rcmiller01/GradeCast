@@ -6,7 +6,7 @@ import kotlinx.serialization.json.JsonObject
 import retrofit2.http.Body
 import retrofit2.http.POST
 
-/** Write operations (docs/PLAN_20261009_one_collection_android_sync.md, phase 3). See wire_contract_v1.md. */
+/** Write operations (mobile/wire_contract_v1.md, "Collection change feed"). See wire_contract_v1.md. */
 interface CollectionOpsApi {
     @POST("api/collection/ops")
     suspend fun ops(@Body body: OpsRequest): OpsResponse

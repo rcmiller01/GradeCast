@@ -292,7 +292,7 @@ async def login(request: Request, response: Response, payload: LoginRequest):
 
 
 # =============================================================================
-# Sign in with Google and Apple (M5b, docs/PLAN_20261115_m5b_sign_in_contract.md)
+# Sign in with Google and Apple (M5b, mobile/wire_contract_v1.md, "Routes the Android app calls")
 # =============================================================================
 
 

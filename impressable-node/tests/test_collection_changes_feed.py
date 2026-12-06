@@ -1,4 +1,4 @@
-"""Collection change feed (phase 1 of docs/PLAN_20261009_one_collection_android_sync.md).
+"""Collection change feed (mobile/wire_contract_v1.md, "Collection change feed", phase 1).
 
 Written BEFORE the implementation. Every test is expected to fail until migration 026
 (``change_seq`` on ``collections`` and ``collection_events``), the model columns and

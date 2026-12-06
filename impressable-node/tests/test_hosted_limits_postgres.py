@@ -221,7 +221,7 @@ def test_the_same_result_arriving_twice_at_once_is_counted_once(pg):
         assert entitlements.hosted_books(db, "alice") == {"granted": 10, "used": 1, "remaining": 9}
 
 
-# Verification finding F9 (docs/verification/README.md): the same book submitted twice at once.
+# Verification finding F9: the same book submitted twice at once.
 
 @pytest.mark.parametrize("who", ["ordinary", "operator", "development"])
 def test_the_same_book_submitted_many_times_at_once_gets_one_job(pg, monkeypatch, who):

@@ -1,4 +1,4 @@
-"""Sign in with Google and Apple: the server side (M5b, docs/PLAN_20261115_m5b_sign_in_contract.md).
+"""Sign in with Google and Apple: the server side (M5b, mobile/wire_contract_v1.md, "Routes the Android app calls").
 
 - **The token.** An ID token is checked against the provider's published keys (RS256 only), its
   issuer, its audience (our client ids from the settings), its expiry with a minute of leeway and,

@@ -1,4 +1,4 @@
-"""Account entitlements (alpha plan M1.2, docs/PLAN_20261110_alpha_and_open_source.md).
+"""Account entitlements (alpha plan M1.2).
 
 Before this, ``core/permissions.py`` gave every signed-in account the Pro tier and no account
 record existed. Now a new account is Free with a first-run grant of hosted books (10 by default)

@@ -1,4 +1,4 @@
-"""Collection write operations for the phone (phase 3 of docs/PLAN_20261009_one_collection_android_sync.md).
+"""Collection write operations for the phone (mobile/wire_contract_v1.md, "Collection change feed", phase 3).
 
 Written BEFORE the implementation. Every test is expected to fail until migration 027
 (``collection_ops`` and ``collections.field_edited_at``), the model additions, the service

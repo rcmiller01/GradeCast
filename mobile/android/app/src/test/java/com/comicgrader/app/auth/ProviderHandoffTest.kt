@@ -8,7 +8,7 @@ import org.junit.Test
 import java.security.SecureRandom
 
 /**
- * The browser hand-off for Apple (M5b contract, docs/PLAN_20261115_m5b_sign_in_contract.md): a random verifier,
+ * The browser hand-off for Apple (M5b contract, mobile/wire_contract_v1.md, "Routes the Android app calls"): a random verifier,
  * challenge = base64url(sha256(verifier)) without padding, the hand-off page's address, which return address the
  * build asks for, and reading the code from the app's return address.
  */

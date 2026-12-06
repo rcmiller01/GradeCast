@@ -1,4 +1,4 @@
-"""Which phones may sync the collection (docs/PLAN_20261009_one_collection_android_sync.md, section 6b).
+"""Which phones may sync the collection (mobile/wire_contract_v1.md, "Collection change feed").
 
 The node decides; the phone only asks. The mode for an account, strongest first:
 ``COLLECTION_SYNC_OFF_USER_IDS`` (a per-account kill switch), ``COLLECTION_SYNC_FULL_USER_IDS``,

@@ -1,4 +1,4 @@
-"""Shadow of the same-photo merge rules (docs/PLAN_20261114_same_photo_box_merging.md).
+"""Shadow of the same-photo merge rules (the same-photo box merging plan, 14 Nov 2026).
 
 Robert, 14 Nov 2026: "Yes, shadow first". Rule 1 folds a spine box into the longer spine run it sits
 in; rule 2 suggests (never merges) a box of another kind that sits inside a spine run. Both are

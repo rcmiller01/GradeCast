@@ -69,7 +69,7 @@ _UNRESOLVED_STATUSES = {"pending", "needs_review"}
 # A box the reviewer kept as a note. The review rules mark it grade-ineligible
 # (capture_audit_queue.validate_cases), so a lock lists it and does not grade it.
 NOTE_FAMILY = "custom"
-# Round 3's reading (docs/PLAN_20261111_level_table_scoring_rule_round3.md), confirmed by Robert on 12 Nov:
+# Round 3's reading (the level table scoring rule, round 3), confirmed by Robert on 12 Nov:
 # a spine box the tester kept as general "Spine damage" is graded as ticks.
 SPINE_ISSUE_READ_AS = "spine_stress"
 # A detached cover with no band of its own: off one staple reads as Major, off altogether as Severe.

@@ -1,6 +1,6 @@
 """Recently deleted: 30-day soft delete for collection items.
 
-Written BEFORE the implementation (docs/PLAN_20261008_recently_deleted_backend.md).
+Written BEFORE the implementation (DESIGN.md, "Recently deleted").
 Every test here is expected to fail until migration 025, the session read filter,
 ``app/services/recently_deleted.py``, the new endpoints and the purge job exist.
 

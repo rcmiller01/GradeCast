@@ -1,4 +1,4 @@
-"""Hosted-book counting and limits (alpha plan M1.3, docs/PLAN_20261110_alpha_and_open_source.md).
+"""Hosted-book counting and limits (alpha plan M1.3).
 
 Before this, a signed-in account could queue any number of jobs on our model key and nothing was
 ever counted. Now, in strict mode, every new capture job is admitted or refused before its manifest

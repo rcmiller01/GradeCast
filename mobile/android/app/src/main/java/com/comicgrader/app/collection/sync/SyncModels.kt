@@ -9,7 +9,7 @@ import retrofit2.http.GET
 import retrofit2.http.Query
 
 /**
- * The collection change feed (docs/PLAN_20261009_one_collection_android_sync.md). Lives under /api/collection,
+ * The collection change feed (mobile/wire_contract_v1.md, "Collection change feed"). Lives under /api/collection,
  * a documented exception to the /grading-pipeline surface (mobile/CLAUDE.md, wire_contract_v1.md).
  */
 interface CollectionChangesApi {

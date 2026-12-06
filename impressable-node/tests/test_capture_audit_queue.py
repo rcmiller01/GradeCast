@@ -701,7 +701,7 @@ def test_review_still_opens_when_the_result_cannot_be_read_for_outlines(db, stor
 
 
 def test_duplicate_linked_to_a_box_that_is_itself_a_duplicate_blocks_completion(db, store, monkeypatch):
-    """Rule 4 of docs/PLAN_20261114_same_photo_box_merging.md (ASM #70, 14 Nov): a "same as" must end at a
+    """Rule 4 of the same-photo box merging plan (ASM #70, 14 Nov): a "same as" must end at a
     kept box. A tear linked to a spine box that was later marked the same as a third box is not finished."""
     from app.models.audit import AuditRejectionReason, DuplicateResolution
     sub, _ = seed(db)

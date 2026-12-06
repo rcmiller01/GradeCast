@@ -1,4 +1,4 @@
-// The browser hand-off for the phone apps (M5b, docs/PLAN_20261115_m5b_sign_in_contract.md): Apple on Android and
+// The browser hand-off for the phone apps (M5b, mobile/wire_contract_v1.md, "Routes the Android app calls"): Apple on Android and
 // Google on iPhone. The app opens this page with provider, challenge and app; the page signs in with the provider's
 // web script, trades the token for a one-time code, and sends the browser back to the app with it.
 import { useEffect, useState } from 'react';

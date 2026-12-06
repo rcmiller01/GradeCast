@@ -1,4 +1,4 @@
-// Google and Apple sign-in settings and the phone hand-off (M5b, docs/PLAN_20261115_m5b_sign_in_contract.md).
+// Google and Apple sign-in settings and the phone hand-off (M5b, mobile/wire_contract_v1.md, "Routes the Android app calls").
 import { AUTH_API_BASE_URL } from '../auth/session';
 import { reasonFrom } from './accountApi';
 

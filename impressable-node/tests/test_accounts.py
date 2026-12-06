@@ -1,4 +1,4 @@
-"""Accounts for people other than the owner (alpha plan M1.5, docs/PLAN_20261110_alpha_and_open_source.md).
+"""Accounts for people other than the owner (alpha plan M1.5).
 
 "A new person can join with a code, recover a password, sign out and delete their account without
 your help." Every test drives the real app in strict mode through its API (``two_account_world.py``),

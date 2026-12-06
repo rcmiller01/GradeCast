@@ -16,7 +16,7 @@ RF-DETR/YOLO/SAHI/DINO proposals
 
 The VLM judge is not a raw one-pass Ollama/cloud call. The current production
 direction is self-hosted `qwen3-vl:32b` running through the Codex-style harness
-documented in `docs/architecture_decisions/2026-06-23_qwen_codex_judge_architecture.md`.
+(a 23 Jun 2026 design decision; production now judges with Gemini).
 Heuristics provide class-specific physical cues and routing pressure before
 the Qwen reviewer/critic lanes; they do not bypass final provenance,
 deduplication, grading, or human audit controls.

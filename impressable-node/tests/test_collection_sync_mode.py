@@ -1,4 +1,4 @@
-"""Server-delivered collection sync mode (docs/PLAN_20261009_one_collection_android_sync.md, section 6b).
+"""Server-delivered collection sync mode (mobile/wire_contract_v1.md, "Collection change feed").
 
 Written BEFORE the implementation. Every test fails until ``app/services/collection_sync_mode.py``,
 ``GET /api/collection/sync-mode`` and the gates on the feed and ops routes exist.

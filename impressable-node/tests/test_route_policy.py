@@ -1,4 +1,4 @@
-"""Strict-mode route policy (alpha plan M1.1, docs/PLAN_20261110_alpha_and_open_source.md).
+"""Strict-mode route policy (alpha plan M1.1).
 
 On 10 Nov 2026, 99 of 217 routes answered without sign-in in strict mode, among them admin
 metrics, the billing demo activation, price uploads, API-key minting and the public grade

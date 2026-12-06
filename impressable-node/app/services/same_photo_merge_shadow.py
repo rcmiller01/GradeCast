@@ -1,4 +1,4 @@
-"""Shadow of the same-photo merge rules (docs/PLAN_20261114_same_photo_box_merging.md).
+"""Shadow of the same-photo merge rules (the same-photo box merging plan, 14 Nov 2026).
 
 Robert, 14 Nov 2026: "Yes, shadow first". Measured on the live audits, the one merge that fits
 today's reading (a spine box's band comes from the ticks counted in it, 13 Nov) is a spine box sitting

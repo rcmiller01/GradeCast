@@ -3,7 +3,7 @@
 "after that we can rerun any or all of these comics through the new pipeline"; he chose the eight books with no
 answers yet. A retry only follows a failed job, so a finished book could not be graded again. A re-grade is one new
 job from the retained originals (the parent's manifest and photos untouched). The book's draft grade is retired
-first: the ingester reuses a submission's draft record (docs/verification/README.md, "draft-record reuse"), so
+first: the ingester reuses a submission's draft record (verification finding "draft-record reuse"), so
 without that the new result would sit under the old draft and the result and the lock would read the old grading.
 Refused for a book whose audit is completed or has answers, one still grading, retired, or another owner's.
 """

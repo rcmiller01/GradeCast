@@ -1,6 +1,6 @@
 """The result a tester ends on after uploading a book and finishing the audit (alpha plan M2.1).
 
-Synthetic data only. The spec is docs/PLAN_20261029_v1_result_screen_spec.md, section 2: the locked
+Synthetic data only. The spec is the v1 result screen spec (29 Oct 2026), section 2: the locked
 grade, the AI grade before the audit, counts of what the tester changed, the defect list as audited
 with rejected rows still listed, the "not checked" notice and the by-eye checklist. No price, no
 pressing advice and no confidence figure.

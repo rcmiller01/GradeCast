@@ -1,4 +1,4 @@
-"""The shadow level engine grades as docs/PLAN_20261111_grade_level_table_draft.md (draft 2) says.
+"""The shadow level engine grades as the grade level table (draft 2, 11 Nov 2026) says.
 
 Every expected grade below is a figure printed in that document. Nothing here uses a real book.
 """

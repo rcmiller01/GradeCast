@@ -1,4 +1,4 @@
-"""Two accounts, zero crossings (alpha plan M1.4, docs/PLAN_20261110_alpha_and_open_source.md).
+"""Two accounts, zero crossings (alpha plan M1.4).
 
 Alice and Bob are two ordinary accounts on the real app in strict mode, with real tokens and real data
 (``two_account_world.py``). Every one of the routes an ordinary account can reach is tried by the wrong

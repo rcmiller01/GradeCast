@@ -29,7 +29,7 @@ import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 
 /**
- * Phase 3, phone side (docs/PLAN_20261009_one_collection_android_sync.md): changes made on the phone are applied to
+ * Phase 3, phone side (mobile/wire_contract_v1.md, "Collection change feed"): changes made on the phone are applied to
  * the cache at once, queued in an outbox, and sent to POST api/collection/ops. Written before the implementation.
  */
 @RunWith(AndroidJUnit4::class)

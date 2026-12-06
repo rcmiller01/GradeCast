@@ -3,7 +3,7 @@ import GradeCastKit
 import SwiftUI
 import UIKit
 
-/// "Sign in with Apple" and "Continue with Google" (M5b, docs/PLAN_20261115_m5b_sign_in_contract.md), each shown
+/// "Sign in with Apple" and "Continue with Google" (M5b, mobile/wire_contract_v1.md, "Routes the Android app calls"), each shown
 /// only while GET /api/auth/status says it is on. Apple is native; Google goes through the web app's hand-off page.
 /// `signUp` gives the invite code and the terms when the screen already has them (the create-account screen).
 struct ProviderSignInButtons: View {

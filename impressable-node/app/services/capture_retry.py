@@ -261,7 +261,7 @@ def regrade_capture_job(db: Session, store: CaptureObjectStore, user_id: str, su
     One child per finished job, its id derived from that job, so a repeated request replays it and never starts a
     second paid run; asking again while it grades returns it. The parent job and its manifest are untouched. The
     book's draft grade records are retired (``superseded``) in the same transaction as the child: the ingester
-    reuses a submission's draft record (docs/verification/README.md), so the new result must find none and make its
+    reuses a submission's draft record, so the new result must find none and make its
     own. Only for an owner's unreviewed, unprotected book whose newest job is complete and whose audit, if begun,
     has no answers; a failed job is retried instead. With ``replace_audit`` (the owner confirmed it) a book whose
     audit has answers or is finished is graded again too: its audit is set aside, never deleted

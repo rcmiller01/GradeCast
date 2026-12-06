@@ -1,6 +1,6 @@
 """What linking the same defect on the front and back photos would do to a locked grade. Shadow only.
 
-Robert, 14 Nov 2026 (plan ``docs/PLAN_20261114_front_back_defect_linking.md``): a worn corner seen on the front and
+Robert, 14 Nov 2026 (the front/back defect linking plan): a worn corner seen on the front and
 on the back is one defect, "shadow it". The lock records this beside its grade and changes nothing: no box is
 marked a duplicate, and the locked grade, the level reading and the audit stay as they are.
 
