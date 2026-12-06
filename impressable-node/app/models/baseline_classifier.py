@@ -47,7 +47,7 @@ class ComicClassifier(nn.Module):
             nn.Linear(feat_dim, num_classes),
         )
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:  # noqa: D401
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
         features = self.encoder(x)
         if features.ndim == 4:
             features = torch.flatten(features, 1)

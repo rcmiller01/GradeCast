@@ -94,7 +94,7 @@ def _get_redis() -> Optional[Any]:
         _redis_client = _redis_lib.from_url(url, decode_responses=True, socket_connect_timeout=2)
         _redis_client.ping()  # fail-fast if Redis is not reachable
         logger.info("Job store: connected to Redis")
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         if redis_required():
             raise RuntimeError(f"Redis is required but unavailable: {exc}") from exc
         logger.info("Job store: Redis unavailable (%s) — using in-memory fallback", exc)
@@ -173,7 +173,7 @@ def ensure_finalization_group() -> None:
             id="0",
             mkstream=True,
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         if "BUSYGROUP" not in str(exc):
             raise
 
@@ -312,7 +312,7 @@ def ensure_capture_group() -> None:
         return
     try:
         r.xgroup_create(CAPTURE_STREAM_KEY, CAPTURE_GROUP, id="0", mkstream=True)
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         if "BUSYGROUP" not in str(exc):
             raise
 
@@ -519,7 +519,7 @@ def ensure_capture_completion_group() -> None:
             id="0",
             mkstream=True,
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         if "BUSYGROUP" not in str(exc):
             raise
 

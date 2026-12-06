@@ -957,7 +957,7 @@ async def lock_audited_grade_revision(
     except AuditGradeLockError as exc:
         db.rollback()
         raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         db.rollback()
         logger.exception("Could not lock audited grade record %s", body.source_grade_record_id)
         raise HTTPException(status_code=500, detail="Could not calculate audited grade.") from exc

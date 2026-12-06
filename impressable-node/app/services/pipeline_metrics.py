@@ -43,7 +43,7 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
 
 # TrustTier is canonical in trust_engine — import from there to avoid duplication.
-from app.services.trust_engine import TrustTier  # noqa: F401 (re-exported)
+from app.services.trust_engine import TrustTier  # re-exported
 from app.core.type_guards import is_strict_number
 
 # ---------------------------------------------------------------------------

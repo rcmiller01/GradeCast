@@ -594,7 +594,7 @@ from app.core.defect_normalization import (  # noqa: E402, F401
     DEFECT_TYPE_NORMALIZE,
     normalize_defect_type,
 )
-from app.services.vision_backends import (  # noqa: E402, F401
+from app.services.vision_backends import (  # noqa: E402
     BaselineBackend as BaselineBackend,
     OllamaBackend as OllamaBackend,
     StubBackend as StubBackend,

@@ -590,7 +590,7 @@ def _resolve_lost_legacy_dispatch(
         # names the one the last run committed to; only that one is ingested.
         try:
             named = _hash_named_lost_result(store, job, prefix, keys)
-        except Exception:  # noqa: BLE001 - a read error is never evidence
+        except Exception:  # a read error is never evidence
             logger.exception("capture_dispatch_lost job hash or store unreadable; no action job_id=%s", job.id)
             return False
         if named is None:
@@ -604,7 +604,7 @@ def _resolve_lost_legacy_dispatch(
         digest = keys[0][len(prefix):-len(".json")]
         try:
             ingested = ingest_capture_result(db, store, job.id, keys[0], digest)
-        except Exception:  # noqa: BLE001 - a bad object must not stop the pass
+        except Exception:  # a bad object must not stop the pass
             db.rollback()
             logger.exception("capture_dispatch_lost result ingest failed job_id=%s", job.id)
             return _hold_lost_dispatch(db, job, "result_object_rejected")
@@ -663,7 +663,7 @@ def _reconcile_lost_dispatched_capture_jobs(
         return 0
     try:
         evidence = job_store.capture_dispatch_evidence([job.id for job in rows])
-    except Exception:  # noqa: BLE001 - absence is never inferred from an error
+    except Exception:  # absence is never inferred from an error
         logger.exception("capture_dispatch_lost evidence read failed; no action")
         return 0
     if evidence is None:
@@ -722,7 +722,7 @@ def reconcile_lost_dispatched_capture_jobs(
     """Run _reconcile_lost_dispatched_capture_jobs; a failure never blocks dispatch."""
     try:
         return _reconcile_lost_dispatched_capture_jobs(db, store)
-    except Exception:  # noqa: BLE001 - the ordinary dispatch pass must still run
+    except Exception:  # the ordinary dispatch pass must still run
         db.rollback()
         logger.exception("capture_dispatch_lost reconcile pass failed; no action")
         return 0

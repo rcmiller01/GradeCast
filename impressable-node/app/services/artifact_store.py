@@ -394,7 +394,7 @@ class S3ArtifactStore(ArtifactStore):
         try:
             resp = self._s3.get_object(Bucket=self.bucket, Key=blob_key)
             return resp["Body"].read()
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             raise KeyError(f"Artifact not found: {artifact_id!r}") from exc
 
     def blob_exists(self, artifact_id: str) -> bool:

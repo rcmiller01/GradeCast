@@ -206,7 +206,7 @@ class S3CaptureObjectStore:
                     Metadata={"sha256": sha256},
                     IfNoneMatch="*",
                 )
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             existing = self.head(key)
             if existing and existing.sha256 == sha256 and existing.byte_size == byte_size:
                 return existing
@@ -219,7 +219,7 @@ class S3CaptureObjectStore:
     def read(self, key: str) -> bytes:
         try:
             return self.client.get_object(Bucket=self.bucket, Key=self._key(key))["Body"].read()
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             raise KeyError(key) from exc
 
     def head(self, key: str) -> StoredObject | None:
@@ -251,7 +251,7 @@ class S3CaptureObjectStore:
         try:
             self.client.head_object(Bucket=self.bucket, Key=object_key)
             return True
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             if _says_not_found(exc):
                 return False
             if not _says_forbidden(exc):

@@ -319,7 +319,7 @@ def sync_finalized_grade_to_collection(job_id: str) -> Optional[str]:
             collection_item.id,
         )
         return str(collection_item.id)
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.exception(
             "[auto-save] failed to sync job_id=%s to collection: %s",
             job_id,
@@ -700,7 +700,7 @@ def _validate_dev_upload_body(
     try:
         image = Image.open(io.BytesIO(body))
         image.verify()
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise HTTPException(status_code=400, detail="Invalid image payload") from exc
 
 
@@ -1540,7 +1540,7 @@ def save_job_to_collection(
         raise HTTPException(status_code=409, detail="A final premium grade is required")
     try:
         result = s3_client.load_result(user_id, job_id)
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.warning("Collection retry could not load job_id=%s: %s", job_id, exc)
         raise HTTPException(
             status_code=503,
@@ -1593,7 +1593,7 @@ async def get_job_image(
 
     try:
         data = await asyncio.to_thread(_load_job_image_bytes, image_key)
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.warning("Failed to load image for job=%s slot=%s: %s", job_id, slot, exc)
         raise HTTPException(status_code=404, detail="Uploaded image not found") from exc
 
@@ -1625,7 +1625,7 @@ async def get_uploaded_object(
 
     try:
         data = await asyncio.to_thread(_load_job_image_bytes, image_key)
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.warning("Failed to load uploaded object %s: %s", image_key, exc)
         raise HTTPException(status_code=404, detail="Uploaded image not found") from exc
 

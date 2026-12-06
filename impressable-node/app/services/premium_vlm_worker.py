@@ -211,7 +211,7 @@ async def run_finalization_worker(
 
                 sync_finalized_grade_to_collection(job_id)
                 return
-            except (Exception, asyncio.CancelledError) as caught:  # noqa: BLE001
+            except (Exception, asyncio.CancelledError) as caught:
                 # A cancelled call under the job (a model call its client dropped) is the job's
                 # failure, not the worker's; only a cancellation of this task itself passes
                 # through, re-raised by as_call_failure.
@@ -517,7 +517,7 @@ async def _run_finalization(job_id: str, user_id: str) -> Dict[str, Any]:
         job_store.update_job(
             job_id, triage_stage="complete", triage_candidates_remaining="0"
         )
-    except Exception:  # noqa: BLE001
+    except Exception:
         # The paid run is finished. A status line that cannot be written (Redis
         # dropped while the models ran) must not throw its result away.
         logger.warning(

@@ -201,7 +201,7 @@ class ExperienceMemoryStore:
                     continue
                 try:
                     record = JudgeExperienceRecord.model_validate_json(line)
-                except Exception as exc:  # noqa: BLE001
+                except Exception as exc:
                     raise ValueError(f"Invalid experience record at {self.path}:{line_no}") from exc
                 if (
                     not include_save_book_auto_accept

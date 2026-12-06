@@ -5165,7 +5165,7 @@ class HarnessPipelineService(PremiumPipelineService):
                     for evidence in view_evidences
                 },
             )
-        except Exception as exc:  # noqa: BLE001 - telemetry only
+        except Exception as exc:  # telemetry only
             logger.exception("same_photo_merge_shadow failed; grading continues")
             same_photo_merge_shadow_record = {
                 "policy": SAME_PHOTO_MERGE_SHADOW_POLICY,

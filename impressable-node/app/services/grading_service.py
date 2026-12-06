@@ -45,7 +45,7 @@ class GradingService:
         try:
             with target_path.open("wb") as buffer:
                 shutil.copyfileobj(file.file, buffer)
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             raise HTTPException(
                 status_code=500, detail=f"Failed to save image: {exc}"
             ) from exc
@@ -56,7 +56,7 @@ class GradingService:
         ensemble = get_ensemble()
         try:
             result = await ensemble.run(str(target_path), role=view, comic_id=comic_id)
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             raise HTTPException(
                 status_code=500, detail=f"Ensemble inference failed: {exc}"
             ) from exc

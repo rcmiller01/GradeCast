@@ -67,7 +67,7 @@ from app.core.provenance import ProvenanceHeader
 
 # TrustTier is canonical in trust_engine; import from there instead of defining locally.
 # workspace_read_model uses HIGH / CONFIRMED / MARGINAL — all present in trust_engine.TrustTier.
-from app.services.trust_engine import TrustTier  # noqa: F401
+from app.services.trust_engine import TrustTier
 
 if TYPE_CHECKING:  # annotation-only names; the functions import them where they run
     from app.core.defect_mapper import SAHIDetection

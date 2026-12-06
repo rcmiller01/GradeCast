@@ -4551,7 +4551,7 @@ class FamilyLaneRuntime:
                 crop=verify_crop,
                 prompt=prompt,
             )
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             if self._vlm_provider == "openrouter" and openrouter_evaluation_enabled():
                 if isinstance(exc, OpenRouterEvaluationTerminalError):
                     raise
@@ -8750,7 +8750,7 @@ class FamilyLaneRuntime:
                 )
         except OpenRouterJobBudgetExceeded:
             raise
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             if (
                 self._qwen_codex_second_pass_backend == "openrouter"
                 and openrouter_evaluation_enabled()
@@ -8912,7 +8912,7 @@ class FamilyLaneRuntime:
                     )
             except OpenRouterJobBudgetExceeded:
                 raise
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:
                 if (
                     self._qwen_codex_kimi_disagreement_backend == "openrouter"
                     and openrouter_evaluation_enabled()
@@ -11399,7 +11399,7 @@ class FamilyLaneRuntime:
                 crop=crop,
                 prompt=prompt,
             )
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             if self._vlm_provider == "openrouter" and openrouter_evaluation_enabled():
                 if isinstance(exc, OpenRouterEvaluationTerminalError):
                     raise

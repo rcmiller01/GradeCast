@@ -105,7 +105,7 @@ def require_store_that_reports_absence(store: CaptureObjectStore) -> None:
     probe = "users/worker-probe/submissions/none/pipeline/none/attempt-0.json"
     try:
         present = _present(store, probe)
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise AttemptRecordUnavailable(
             "the photo store did not say whether a missing object exists "
             f"({exc.__class__.__name__}: {exc}). Check that it is reachable and that this key may "
@@ -152,7 +152,7 @@ def record_start(
             "message_id": message_id,
             "started_at": float(started_at),
         })
-    except Exception as exc:  # noqa: BLE001 - every cause means the same thing here
+    except Exception as exc:  # every cause means the same thing here
         raise AttemptRecordUnavailable(
             f"capture attempt {attempt} of job {job_id} could not be put on record"
         ) from exc
@@ -180,7 +180,7 @@ def record_completed(
             "result_byte_size": int(result_byte_size),
             "worker_started_at": None if worker_started_at is None else float(worker_started_at),
         })
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise AttemptRecordUnavailable(f"capture result of job {job_id} could not be put on record") from exc
 
 
@@ -212,5 +212,5 @@ def recorded_result(store: CaptureObjectStore, folder: str, job_id: str) -> Reco
             result_byte_size=int(record["result_byte_size"]),
             worker_started_at=None if started is None else float(started),
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise AttemptRecordUnavailable(f"capture result record of job {job_id} cannot be trusted") from exc

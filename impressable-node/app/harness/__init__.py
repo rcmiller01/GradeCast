@@ -1,6 +1,6 @@
 """GradeCast harness packages and premium-pipeline compatibility exports."""
 
-from app.harness.contracts import (  # noqa: F401
+from app.harness.contracts import (
     BaseFamilyLane,
     ChallengerOutput,
     CropBundle,
@@ -12,7 +12,7 @@ from app.harness.contracts import (  # noqa: F401
     SeverityOutput,
     TrustTier,
 )
-from app.harness.crop_service import CropService  # noqa: F401
+from app.harness.crop_service import CropService
 
 __all__ = [
     "TrustTier",

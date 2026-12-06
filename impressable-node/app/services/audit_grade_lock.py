@@ -126,7 +126,7 @@ async def lock_audited_grade(
 
     try:
         source_result = PremiumGradeResult.model_validate(source.grade_result)
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise AuditGradeLockError(
             "Source grade record does not contain a replayable premium result.",
             status_code=422,
@@ -248,7 +248,7 @@ def _level_grade(
     try:
         items = [item for _view, _proposal, item in _level_entries(proposals, sessions, active_defects)]
         result = grade_levels(items, page_quality)
-    except Exception as exc:  # noqa: BLE001 - reported to the tester as a lock that did not happen
+    except Exception as exc:  # reported to the tester as a lock that did not happen
         logger.error("level grade could not be worked out: %s: %s", type(exc).__name__, exc)
         raise AuditGradeLockError(
             "the grade could not be worked out from this audit. Nothing was locked; try again, "

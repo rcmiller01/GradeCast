@@ -780,7 +780,7 @@ class _LegacyClaimRefresh:
                 return
             try:
                 owned = job_store.refresh_capture_job_claim(self.message_id, self.consumer)
-            except Exception:  # noqa: BLE001  a Redis blip; the next tick retries
+            except Exception:  # a Redis blip; the next tick retries
                 logger.warning("capture claim refresh failed message_id=%s", self.message_id, exc_info=True)
                 continue
             if not owned:
