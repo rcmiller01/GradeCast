@@ -1,0 +1,32 @@
+family_bucket: writing_markings
+version: "1"
+family_ruleset_version: "1.0"
+description: Pen, pencil, marker, date stamps, and other deliberate writing or marks.
+impostor_patterns:
+  - printed_cover_text_or_signature_print
+  - production_registration_mark
+  - scanner_streak_or_dust
+  - scanner_color_noise
+  - stain_or_discoloration_line
+boundary_guidance:
+  printed_text_or_signature_print: Prefer veto when the mark aligns with known printed typography, logo treatment, or repeated printed signature style.
+  scanner_color_noise: Prefer review when the apparent marking is low-coherence, color-speckled, or capture-artifact-like rather than stroke-like.
+  real_marking: Prefer acceptance when stroke continuity, instrument contrast, and deliberate placement are all visible.
+severity_guidance:
+  trace: { score_range: "1-2", description: Tiny faint notation visible only on close review. }
+  minor: { score_range: "3-4", description: Small pen or pencil mark with limited impact. }
+  moderate: { score_range: "5-6", description: Obvious writing or multiple marks. }
+  major: { score_range: "7-8", description: Large writing, price marks, or bold marker intrusion. }
+  severe: { score_range: "9-10", description: Extensive writing dominating visual appeal. }
+severity_policy_note: Keep severity conservative when scanner-noise or print-vs-marking ambiguity remains unresolved.
+note_themes:
+  - writing instrument and contrast
+  - whether mark overlaps artwork or logo
+  - isolated notation versus repeated marks
+note_examples:
+  - Pencil arrival date on top border, light but legible.
+  - Thick marker price notation across logo area.
+model_version_refs:
+  detector: writing_markings_v3
+  challenger: writing_markings_challenger_v1_stub
+  severity: writing_markings_severity_v1_stub

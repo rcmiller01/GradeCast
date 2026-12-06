@@ -1,0 +1,41 @@
+.market-value { display: grid; gap: var(--space-2); margin-top: var(--space-4); padding: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface-raised); font-size: 14px; }
+.market-value h2 { display: flex; align-items: baseline; gap: var(--space-2); margin: 0; font-size: 18px; }
+.market-value__source { font-size: 12px; font-weight: 500; color: var(--text-muted); }
+/* Inside the book page's facts column, whose own dl rule is more specific than a single class. */
+.market-value dl.market-value__lines { display: grid; grid-template-columns: 1fr max-content; gap: var(--space-1) 0; margin: 0; }
+.market-value dl.market-value__lines dt { color: var(--text-secondary); }
+.market-value dl.market-value__lines dd { margin: 0; padding-left: var(--space-4); text-align: right; font-variant-numeric: tabular-nums; }
+.market-value dl.market-value__lines .market-value__average { padding-top: var(--space-1); border-top: 1px solid var(--border); font-weight: 600; color: var(--text-primary); }
+.market-value__note { margin: 0; font-size: 12px; color: var(--text-muted); }
+.market-value__matched { margin: 0; color: var(--text-secondary); }
+.market-value__pick { display: grid; gap: var(--space-2); }
+.market-value__pick label { font-size: 13px; color: var(--text-secondary); }
+.market-value__search { display: flex; gap: var(--space-2); }
+.market-value__search input { flex: 1; min-width: 0; min-height: 44px; padding: var(--space-2) var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text-primary); background: var(--surface); font: inherit; box-sizing: border-box; }
+.market-value__candidates { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.market-value__candidates li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-1) 0; border-bottom: 1px solid var(--border); }
+.market-value__button { min-height: 36px; padding: var(--space-1) var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text-primary); font: inherit; cursor: pointer; }
+.market-value__button:disabled { opacity: 0.5; cursor: default; }
+.market-value__button--quiet { justify-self: start; border-color: transparent; background: transparent; color: var(--text-secondary); text-decoration: underline; }
+.market-value__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.market-value__problem { margin: 0; color: var(--danger, #b42318); }
+/* Picking by cover (14 Nov): the owner's photo first, then PriceCharting's covers, closest first. */
+.market-value__ask { margin: 0; font-weight: 600; color: var(--text-primary); }
+.market-value__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: var(--space-3); }
+.market-value__tile { display: grid; grid-template-rows: auto 1fr; gap: var(--space-1); margin: 0; padding: var(--space-2); border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); }
+.market-value__tile img, .market-value__no-cover { width: 100%; aspect-ratio: 2 / 3; object-fit: contain; border-radius: 4px; background: var(--surface-raised); }
+.market-value__no-cover { display: grid; place-items: center; padding: var(--space-2); box-sizing: border-box; text-align: center; font-size: 12px; color: var(--text-muted); }
+.market-value__tile figcaption { display: grid; gap: var(--space-1); align-content: start; font-size: 12px; color: var(--text-secondary); }
+.market-value__tile figcaption .market-value__button { justify-self: stretch; }
+.market-value__tile--yours { border-color: var(--text-secondary); }
+.market-value__tile--yours figcaption { font-weight: 600; color: var(--text-primary); }
+.market-value__tile--closest { border-color: var(--accent, #3fb8a0); box-shadow: 0 0 0 1px var(--accent, #3fb8a0); }
+.market-value__badge { justify-self: start; padding: 1px 6px; border-radius: 999px; font-size: 11px; font-weight: 600; color: var(--surface); background: var(--accent, #3fb8a0); }
+.market-value__matched-cover { float: left; width: 48px; margin: 0 var(--space-2) 0 0; border-radius: 3px; }
+/* The value over time (15 Nov). Not teal: teal is only for what can be pressed. */
+.market-chart { display: grid; gap: var(--space-1); margin: 0; }
+.market-chart__plot { width: 100%; height: auto; max-height: 160px; overflow: visible; }
+.market-chart__line { fill: none; stroke: var(--text-secondary); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.market-chart__point { fill: var(--surface-raised); stroke: var(--text-secondary); stroke-width: 1.5; }
+.market-chart__caption { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.market-chart__change { font-weight: 600; color: var(--text-secondary); }

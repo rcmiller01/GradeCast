@@ -1,0 +1,64 @@
+{
+  "schema_version": "family_grade_points.v1",
+  "status": "shadow_only",
+  "calibration_status": "domain_seed_not_promotion_calibrated",
+  "notes": [
+    "A condition score of 100 is perfect; condition_score = 100 - condition_penalty.",
+    "Confidence is intentionally excluded. It controls review, not deduction size.",
+    "Rows sharing a final continuous-defect ID within one family are deducted once.",
+    "The point grid is a transparent domain seed. It must pass grouped calibration and a fresh sealed slice before production activation.",
+    "Physical grade caps are supplied only by independently verified condition-state evidence; family or confidence alone cannot create a cap."
+  ],
+  "family_aliases": {
+    "spine_split": "spine_issue",
+    "spine_stress": "spine_issue",
+    "staple_detached": "staple_issue"
+  },
+  "excluded_families": [
+    "color_fading"
+  ],
+  "family_severity_points": {
+    "color_fading": {"negligible": 0.5, "minor": 2.0, "moderate": 8.0, "major": 14.0, "severe": 22.0},
+    "corner_wear": {"negligible": 0.375, "minor": 1.5, "moderate": 6.0, "major": 10.5, "severe": 16.5},
+    "crease_bend": {"negligible": 0.5, "minor": 2.0, "moderate": 8.0, "major": 14.0, "severe": 22.0},
+    "detached_cover": {"negligible": 0.75, "minor": 3.0, "moderate": 12.0, "major": 21.0, "severe": 33.0},
+    "foxing": {"negligible": 0.4, "minor": 1.6, "moderate": 6.4, "major": 11.2, "severe": 17.6},
+    "missing_piece": {"negligible": 0.675, "minor": 2.7, "moderate": 10.8, "major": 18.9, "severe": 29.7},
+    "spine_issue": {"negligible": 0.425, "minor": 1.7, "moderate": 6.8, "major": 11.9, "severe": 18.7},
+    "stain": {"negligible": 0.5, "minor": 2.0, "moderate": 8.0, "major": 14.0, "severe": 22.0},
+    "staple_issue": {"negligible": 0.6, "minor": 2.4, "moderate": 9.6, "major": 16.8, "severe": 26.4},
+    "surface_wear": {"negligible": 0.4, "minor": 1.6, "moderate": 6.4, "major": 11.2, "severe": 17.6},
+    "tape": {"negligible": 0.55, "minor": 2.2, "moderate": 8.8, "major": 15.4, "severe": 24.2},
+    "tear_chip": {"negligible": 0.525, "minor": 2.1, "moderate": 8.4, "major": 14.7, "severe": 23.1},
+    "water_damage": {"negligible": 0.625, "minor": 2.5, "moderate": 10.0, "major": 17.5, "severe": 27.5},
+    "writing_marking": {"negligible": 0.375, "minor": 1.5, "moderate": 6.0, "major": 10.5, "severe": 16.5}
+  },
+  "recurrence_multipliers": [1.0, 0.45, 0.35, 0.25],
+  "recurrence_tail_multiplier": 0.15,
+  "points_to_grade_thresholds": [
+    {"grade": 10.0, "max_points": 0.0},
+    {"grade": 9.9, "max_points": 0.9},
+    {"grade": 9.8, "max_points": 2.5},
+    {"grade": 9.6, "max_points": 4.0},
+    {"grade": 9.4, "max_points": 6.0},
+    {"grade": 9.2, "max_points": 8.0},
+    {"grade": 9.0, "max_points": 10.0},
+    {"grade": 8.5, "max_points": 15.0},
+    {"grade": 8.0, "max_points": 20.0},
+    {"grade": 7.5, "max_points": 25.0},
+    {"grade": 7.0, "max_points": 30.0},
+    {"grade": 6.5, "max_points": 35.0},
+    {"grade": 6.0, "max_points": 40.0},
+    {"grade": 5.5, "max_points": 45.0},
+    {"grade": 5.0, "max_points": 50.0},
+    {"grade": 4.5, "max_points": 55.0},
+    {"grade": 4.0, "max_points": 60.0},
+    {"grade": 3.5, "max_points": 65.0},
+    {"grade": 3.0, "max_points": 70.0},
+    {"grade": 2.5, "max_points": 75.0},
+    {"grade": 2.0, "max_points": 80.0},
+    {"grade": 1.5, "max_points": 85.0},
+    {"grade": 1.0, "max_points": 90.0},
+    {"grade": 0.5, "max_points": null}
+  ]
+}

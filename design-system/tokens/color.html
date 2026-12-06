@@ -1,0 +1,71 @@
+<!-- @dsCard group="Foundations" -->
+<link rel="stylesheet" href="../_tokens.css">
+<link rel="stylesheet" href="../_kit.css">
+<style>
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: var(--space-3); }
+  .sw { border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden; }
+  .sw__chip { height: 56px; }
+  .sw__meta { padding: 8px 10px; background: var(--surface); }
+  .sw__name { font-size: 11px; font-weight: 600; }
+  .sw__hex { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); }
+  .ladder { display: flex; border-radius: var(--r-lg); overflow: hidden; border: 1px solid var(--border); }
+  .ladder > div { flex: 1; height: 46px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px; font-family: var(--font-mono); font-size: 9px; color: rgb(0 0 0 / .62); font-weight: 700; }
+  .sect { margin-top: var(--space-8); }
+</style>
+
+<div class="sheet">
+  <p class="sheet__title">Colour</p>
+
+  <p class="label">Surfaces — four levels. Depth comes from these, not from shadow.</p>
+  <div class="swatches" style="margin-top:10px">
+    <div class="sw"><div class="sw__chip" style="background:#05070d"></div><div class="sw__meta"><div class="sw__name">bg</div><div class="sw__hex">#05070d</div></div></div>
+    <div class="sw"><div class="sw__chip" style="background:#0f1524"></div><div class="sw__meta"><div class="sw__name">surface</div><div class="sw__hex">#0f1524</div></div></div>
+    <div class="sw"><div class="sw__chip" style="background:#141d31"></div><div class="sw__meta"><div class="sw__name">surface-2</div><div class="sw__hex">#141d31</div></div></div>
+    <div class="sw"><div class="sw__chip" style="background:#1b2740"></div><div class="sw__meta"><div class="sw__name">border</div><div class="sw__hex">#1b2740</div></div></div>
+  </div>
+
+  <div class="sect">
+    <p class="label">Text — four levels of emphasis</p>
+    <div class="swatches" style="margin-top:10px">
+      <div class="sw"><div class="sw__chip" style="background:#e7ecf4"></div><div class="sw__meta"><div class="sw__name">text</div><div class="sw__hex">#e7ecf4</div></div></div>
+      <div class="sw"><div class="sw__chip" style="background:#b7c2d4"></div><div class="sw__meta"><div class="sw__name">text-2</div><div class="sw__hex">#b7c2d4</div></div></div>
+      <div class="sw"><div class="sw__chip" style="background:#8695ac"></div><div class="sw__meta"><div class="sw__name">text-muted</div><div class="sw__hex">#8695ac</div></div></div>
+      <div class="sw"><div class="sw__chip" style="background:#5e6c85"></div><div class="sw__meta"><div class="sw__name">text-faint</div><div class="sw__hex">#5e6c85</div></div></div>
+    </div>
+  </div>
+
+  <div class="sect">
+    <p class="label">Accents — teal is the only action colour</p>
+    <div class="swatches" style="margin-top:10px">
+      <div class="sw"><div class="sw__chip" style="background:#2dd4bf"></div><div class="sw__meta"><div class="sw__name">teal · action</div><div class="sw__hex">#2dd4bf</div></div></div>
+      <div class="sw"><div class="sw__chip" style="background:#3b82f6"></div><div class="sw__meta"><div class="sw__name">blue · info</div><div class="sw__hex">#3b82f6</div></div></div>
+      <div class="sw"><div class="sw__chip" style="background:#ffd23f"></div><div class="sw__meta"><div class="sw__name">yellow · warn</div><div class="sw__hex">#ffd23f</div></div></div>
+      <div class="sw"><div class="sw__chip" style="background:#f87171"></div><div class="sw__meta"><div class="sw__name">danger</div><div class="sw__hex">#f87171</div></div></div>
+      <div class="sw"><div class="sw__chip" style="background:#a855f7"></div><div class="sw__meta"><div class="sw__name">purple</div><div class="sw__hex">#a855f7</div></div></div>
+      <div class="sw"><div class="sw__chip" style="background:#ec40c4"></div><div class="sw__meta"><div class="sw__name">pink</div><div class="sw__hex">#ec40c4</div></div></div>
+    </div>
+  </div>
+
+  <div class="sect">
+    <p class="label">Grade scale — reserved</p>
+    <div class="ladder" style="margin-top:10px">
+      <div style="background:#10b981">GEM</div>
+      <div style="background:#22c55e">NM</div>
+      <div style="background:#84cc16">VF</div>
+      <div style="background:#eab308">FN</div>
+      <div style="background:#f97316">VG</div>
+      <div style="background:#ef4444">GD</div>
+      <div style="background:#dc2626">FR</div>
+      <div style="background:#991b1b">PR</div>
+    </div>
+  </div>
+
+  <p class="note">
+    <strong>Two rules keep this from becoming noise.</strong>
+    Teal is the only colour that means "you can act here" — if something is teal and
+    not tappable, the system is lying. And the grade scale is reserved: those eight
+    hues encode a numeric grade and must never be borrowed for decoration, charts, or
+    status. A collector who learns that orange means Very Good should never see orange
+    meaning anything else.
+  </p>
+</div>

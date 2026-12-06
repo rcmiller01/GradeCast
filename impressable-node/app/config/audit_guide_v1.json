@@ -1,0 +1,229 @@
+{
+  "version": "audit_guide_v1_20261111",
+  "source": "docs/PLAN_20261111_grade_level_table_draft.md, section 3",
+  "notes": "What each band looks like for each kind, for the audit to show beside the choice. It says what to look for and never what a band costs. A test keeps the descriptions equal to the document's table and the kinds equal to the level table's.",
+  "bands": [
+    "Trace",
+    "Minor",
+    "Moderate",
+    "Major",
+    "Severe"
+  ],
+  "check_by_eye": [
+    "stains",
+    "foxing",
+    "surface wear",
+    "fading",
+    "water damage"
+  ],
+  "offered_in_audit": ["spine_issue", "spine_roll", "spine_split", "corner_wear", "tear_chip", "crease_bend", "missing_piece", "staple_issue", "detached_cover", "stain", "water_damage", "foxing", "surface_wear", "edge_wear", "writing_marking", "tape", "color_fading"],
+  "kinds": {
+    "spine_stress": {
+      "label": "Spine ticks",
+      "measured_by": "run",
+      "descriptions": [
+        "one or two ticks",
+        "a few, up to 1 in",
+        "a light run, up to 2 1/2 in",
+        "up to half the spine",
+        "most of the spine"
+      ]
+    },
+    "spine_issue": {
+      "label": "Spine damage",
+      "measured_by": "count",
+      "graded_as": "spine_stress",
+      "count_bands": [2, 5, 10, 20],
+      "descriptions": [
+        "1 or 2 ticks",
+        "3 to 5 ticks",
+        "6 to 10 ticks",
+        "11 to 20 ticks",
+        "more than 20 ticks"
+      ]
+    },
+    "spine_roll": {
+      "label": "Spine roll",
+      "measured_by": "width",
+      "descriptions": [
+        "just visible",
+        "slight, up to 1/8 in",
+        "up to 1/4 in",
+        "up to 1/2 in",
+        "heavy, 1 in or more"
+      ]
+    },
+    "spine_split": {
+      "label": "Spine split",
+      "measured_by": "length",
+      "descriptions": [
+        "under 1/8 in",
+        "up to 1/4 in",
+        "up to 1/2 in",
+        "up to 1 in",
+        "up to 2 in"
+      ]
+    },
+    "corner_wear": {
+      "label": "Corner wear",
+      "measured_by": "each",
+      "descriptions": [
+        "barely blunted",
+        "lightly blunted",
+        "blunted or rubbed, colour not broken",
+        "creased with the colour broken, or crushed",
+        "rounded, or paper gone at the tip"
+      ]
+    },
+    "tear_chip": {
+      "label": "Tear or chip",
+      "measured_by": "length",
+      "descriptions": [
+        "up to 1/8 in",
+        "up to 1/4 in",
+        "up to 1/2 in",
+        "up to 1 in",
+        "up to 2 in"
+      ]
+    },
+    "crease_bend": {
+      "label": "Crease or bend",
+      "measured_by": "length",
+      "descriptions": [
+        "up to 1/8 in",
+        "up to 1/4 in",
+        "up to 1/2 in",
+        "up to 1 in",
+        "up to 2 in"
+      ]
+    },
+    "missing_piece": {
+      "label": "Missing piece",
+      "measured_by": "length",
+      "descriptions": [
+        "a fleck",
+        "up to 1/8 in",
+        "up to 1/4 in",
+        "up to 1/2 in",
+        "up to 1 in"
+      ]
+    },
+    "staple_issue": {
+      "label": "Staple",
+      "measured_by": "each",
+      "descriptions": [
+        "discoloured",
+        "light rust, or a hairline tear at it",
+        "rust with a stain round it, a tear up to 1/4 in, or popped",
+        "cover or centerfold off this staple, or heavy rust with paper damage",
+        "staple missing"
+      ]
+    },
+    "stain": {
+      "label": "Stain",
+      "measured_by": "area",
+      "descriptions": [
+        "a faint spot under a dime",
+        "up to 1 sq in",
+        "up to 5%",
+        "up to 15%",
+        "up to 40%"
+      ]
+    },
+    "water_damage": {
+      "label": "Water damage",
+      "measured_by": "area",
+      "descriptions": [
+        "a faint spot under a dime",
+        "up to 1 sq in",
+        "up to 5%",
+        "up to 15%",
+        "up to 40%"
+      ]
+    },
+    "foxing": {
+      "label": "Foxing",
+      "measured_by": "area",
+      "descriptions": [
+        "a few faint spots",
+        "light, in one area",
+        "darker spots, or light over a quarter",
+        "dark, or over half",
+        "most of the cover"
+      ]
+    },
+    "surface_wear": {
+      "label": "Surface wear",
+      "measured_by": "area",
+      "descriptions": [
+        "up to 1%",
+        "up to 3%",
+        "up to 10%",
+        "up to 30%",
+        "large parts of a cover"
+      ]
+    },
+    "edge_wear": {
+      "label": "Edge wear",
+      "measured_by": "length",
+      "descriptions": [
+        "up to 1 in, slight rubbing",
+        "up to 3 in, light wear, colour intact",
+        "up to one edge, or small colour breaks",
+        "more than one edge, or frayed",
+        "most edges, or worn through to paper"
+      ]
+    },
+    "writing_marking": {
+      "label": "Writing or marking",
+      "measured_by": "judgement",
+      "descriptions": [
+        "arrival date, pencilled initials",
+        "small stamp or pencil mark",
+        "a name in ink, or several stamps",
+        "marker or large writing on the front",
+        "scribble or tracing over the art"
+      ]
+    },
+    "tape": {
+      "label": "Tape",
+      "measured_by": "length",
+      "descriptions": [
+        "a little residue",
+        "one small piece, up to 1 in",
+        "two or three pieces, up to 3 in",
+        "up to 6 in",
+        "a strip along the spine"
+      ]
+    },
+    "color_fading": {
+      "label": "Fading or tanning",
+      "measured_by": "area",
+      "descriptions": [
+        "faint at the edges",
+        "light",
+        "clearly darker edges or dulled colour",
+        "heavy",
+        "extreme, most of the cover"
+      ]
+    },
+    "detached_cover": {
+      "label": "Detached cover",
+      "measured_by": "state",
+      "states": [
+        {
+          "id": "one_staple",
+          "label": "Off one staple"
+        },
+        {
+          "id": "detached",
+          "label": "Fully off"
+        },
+        {
+          "id": "detached_split",
+          "label": "Fully off, and the spine is split through"
+        }
+      ]
+    }
+  }
+}

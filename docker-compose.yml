@@ -1,0 +1,285 @@
+# GradeCast on one computer: the API, the web app and what they need. See README.md.
+#
+#   cp .env.example .env        then fill in the values .env.example marks as required
+#   docker compose up -d --build
+#
+# Only the web app (http://localhost:8080) and the API (http://localhost:5031) are published, and only to
+# this computer; WEB_PORT and API_PORT in .env move them. The worker that grades comics starts only with
+# the "grading" profile (README, "Grading").
+#
+# The images are pinned to the versions the hosted service runs (compose.control-plane.yml).
+
+name: gradecast
+
+x-api: &api
+  image: gradecast-api:local
+  build:
+    context: .
+    dockerfile: impressable-node/Dockerfile
+  environment: &api-environment
+    APP_ENV: production
+    AUTH_PROVIDER: local
+    AUTH_STRICT_ENABLED: "true"
+    BETA_AUTH_STRICT: "true"
+    ALLOW_DEV_AUTH_FALLBACKS: "false"
+    ALLOW_X_USER_ID_AUTH: "false"
+    JWT_SECRET_KEY: ${JWT_SECRET_KEY:?set JWT_SECRET_KEY in .env}
+    # The first account is made with scripts/accounts.py first-user; its id goes here (README, step 4).
+    OPERATOR_USER_IDS: ${OPERATOR_USER_IDS:-}
+    # Sign-up with an invite code. It also needs final Terms of Use and Privacy Notice documents.
+    AUTH_REGISTRATION_ENABLED: ${AUTH_REGISTRATION_ENABLED:-false}
+    APP_BASE_URL: ${PUBLIC_WEB_ORIGIN:-http://localhost:${WEB_PORT:-8080}}
+    CORS_ALLOWED_ORIGINS: ${PUBLIC_WEB_ORIGIN:-http://localhost:${WEB_PORT:-8080}}
+    # "console" writes emails (confirm and reset links) to the API's log instead of sending them.
+    EMAIL_BACKEND: ${EMAIL_BACKEND:-console}
+    NODE_TIMEZONE: ${TIMEZONE:-UTC}
+    # The phone app keeps the server's collection: its comics, edits and deletes sync (off turns that off).
+    COLLECTION_SYNC_DEFAULT: ${COLLECTION_SYNC_DEFAULT:-full}
+    DATABASE_URL: postgresql://gradecast:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/gradecast
+    JOB_QUEUE_MODE: redis
+    JOB_STORE_REQUIRE_REDIS: "true"
+    REDIS_URL: redis://:${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}@redis:6379/0
+    CAPTURE_STORE_BACKEND: s3
+    CAPTURE_S3_BUCKET: gradecast-photos
+    CAPTURE_S3_PREFIX: capture-archive
+    S3_BUCKET: gradecast-photos
+    S3_ENDPOINT_URL: http://store:9000
+    S3_FORCE_PATH_STYLE: "true"
+    AWS_ACCESS_KEY_ID: ${STORE_ACCESS_KEY:?set STORE_ACCESS_KEY in .env}
+    AWS_SECRET_ACCESS_KEY: ${STORE_SECRET_KEY:?set STORE_SECRET_KEY in .env}
+    AWS_REGION: us-east-1
+    DOWNLOAD_MODELS_ON_START: "false"
+    SLAB_AUTO_SWITCH: "0"
+    PREMIUM_AUDIT_HIDE_DUPLICATES: "true"
+  restart: unless-stopped
+  networks: [gradecast]
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg17-bookworm@sha256:cf134a767f474095eeba57e0117be8e568e011a63f33fbf252f14c9b760f8e6f
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: gradecast
+      POSTGRES_USER: gradecast
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gradecast -d gradecast"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+    networks: [gradecast]
+
+  redis:
+    image: redis:8-alpine@sha256:becdda6c7f4b3fb42e42fd7f120bbf5c54c4caaaf16f26da24e4563d2c1f0576
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}"]
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+    networks: [gradecast]
+
+  # The photo store (S3-compatible). Its data folder must belong to the store's user (10001).
+  store-permissions:
+    image: alpine:3.20
+    user: root
+    volumes:
+      - store-data:/data
+    command: ["chown", "-R", "10001:10001", "/data"]
+    restart: "no"
+    networks: [gradecast]
+
+  store:
+    image: rustfs/rustfs:1.0.0-beta.12@sha256:41fe89380f4120a337790c02af192c3fe7bb55c3edc2e6e9357b487b47c6ab21
+    restart: unless-stopped
+    depends_on:
+      store-permissions: { condition: service_completed_successfully }
+    environment:
+      RUSTFS_ACCESS_KEY: ${STORE_ACCESS_KEY:?set STORE_ACCESS_KEY in .env}
+      RUSTFS_SECRET_KEY: ${STORE_SECRET_KEY:?set STORE_SECRET_KEY in .env}
+      RUSTFS_ADDRESS: ":9000"
+      RUSTFS_CONSOLE_ADDRESS: ":9001"
+    volumes:
+      - store-data:/data
+    networks: [gradecast]
+
+  # Runs on every `up` and exits: the database schema, then the photo store's bucket. The API and the
+  # ingester start only after it finished without an error (scripts/self_host_setup.py).
+  setup:
+    <<: *api
+    command: ["python", "scripts/self_host_setup.py"]
+    entrypoint: []
+    restart: "no"
+    healthcheck:
+      disable: true
+    depends_on:
+      postgres: { condition: service_healthy }
+      store: { condition: service_started }
+
+  api:
+    <<: *api
+    ports:
+      - "127.0.0.1:${API_PORT:-5031}:5031"
+    environment:
+      <<: *api-environment
+      BIND_HOST: 0.0.0.0
+      BIND_PORT: "5031"
+    depends_on:
+      setup: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  # Turns finished grading jobs into results. It waits for work until a GPU worker is running.
+  capture-ingester:
+    <<: *api
+    command: ["python", "scripts/capture_result_ingester.py"]
+    entrypoint: []
+    healthcheck:
+      disable: true
+    depends_on:
+      setup: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  # Grades uploaded comics. Off unless asked for: docker compose --profile grading up -d (README,
+  # "Grading"). It runs on the CPU, from the API image. Where its proposals come from is DETECTORS in
+  # .env: none, rfdetr (your own model in MODEL_FOLDER) or remote (a detection service); MODELS.md.
+  # Its grading settings are the hosted worker's (compose.gpu-worker.yml), apart from the detector,
+  # the model folder and the floors, which are each copy's own.
+  worker:
+    <<: *api
+    profiles: [grading]
+    command: ["python", "scripts/capture_gpu_worker.py"]
+    entrypoint: []
+    healthcheck:
+      disable: true
+    environment:
+      <<: *api-environment
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      # The Jev router settles some boxes before the judge. Without this key every box goes to the judge.
+      TYPESAFE_API_KEY: ${TYPESAFE_API_KEY:-}
+      PREMIUM_REMOTE_DETECTOR_URL: ${DETECTOR_URL:-}
+      PREMIUM_REMOTE_DETECTOR_KEY: ${DETECTOR_KEY:-}
+      PREMIUM_RFDETR_MODEL_DIRS: /app/models
+      PREMIUM_MAX_OPENROUTER_ATTEMPTS_PER_JOB: ${MAX_MODEL_CALLS_PER_COMIC:-4000}
+      CAPTURE_WORKER_NAME: self-hosted-1
+      CAPTURE_JOB_RECLAIM_IDLE_MS: "30000"
+      CAPTURE_JOB_MAX_RUN_SECONDS: "18000"
+      NO_ALBUMENTATIONS_UPDATE: "1"
+      YOLO_CONFIG_DIR: /app/data/ultralytics
+      HF_HOME: /app/data/huggingface
+      PREMIUM_PROPOSAL_DETECTORS: ${DETECTORS:-none}
+      PREMIUM_RFDETR_MIN_MAP50: "0.20"
+      PREMIUM_RFDETR_CONF_THRESHOLD: "0.10"
+      PREMIUM_MIN_REGION_SCORE: "0.002"
+      PREMIUM_ENABLE_COVER_FOOTPRINT_GATE: "true"
+      PREMIUM_COVER_EDGE_SNAP: "true"
+      PREMIUM_COVER_SCAN_GUARD: "true"
+      PREMIUM_COVER_CLIP_MARGIN: "0.011"
+      PREMIUM_COVER_MIN_ON_COVER: "0.05"
+      PREMIUM_LOCKED_COVER_STAGES: "true"
+      PREMIUM_CROSS_VIEW_ANCHOR: "true"
+      SPINE_SIDE_FROM_GATE: "1"
+      PREMIUM_PRE_VLM_DUPLICATE_COMPACTOR: "true"
+      PREMIUM_TEAR_CHIP_PRE_VLM_PREFILTER: "true"
+      PREMIUM_PRE_VLM_LEARNED_PRUNING: active
+      PREMIUM_STAGED_TRIAGE_MODE: active
+      PREMIUM_STAGED_TRIAGE_REGION_POLICY: seed
+      PREMIUM_STAGED_TRIAGE_LEDGER_DIR: /app/data/staged_triage_ledger
+      PREMIUM_FAMILY_PACKET_PRUNING: "off"
+      PREMIUM_MAX_REVIEW_CANDIDATES_PER_VIEW: "1000"
+      PREMIUM_VLM_PROVIDER: openrouter
+      PREMIUM_VLM_JUDGE_PROVIDER: openrouter
+      PREMIUM_DESCRIBE_MODEL: google/gemini-3.8-flash
+      PREMIUM_DESCRIBE_PROMPT: features
+      PREMIUM_DESCRIBE_REASONING_EFFORT: minimal
+      PREMIUM_DESCRIBE_FULL_REASONING_CLASSES: "tear_chip,corner_wear,missing_piece"
+      VLM_DESCRIBE_MAX_TOKENS: "4000"
+      PREMIUM_JUDGE_MODEL: google/gemini-3.8-flash
+      PREMIUM_JUDGE_SINGLE_CALL: "true"
+      PREMIUM_JUDGE_DESCRIBER_CONTEXT: "true"
+      PREMIUM_JUDGE_LOCKED_RULES: "true"
+      PREMIUM_OPENROUTER_JUDGE_MAX_TOKENS: "8000"
+      PREMIUM_REQUIRE_VLM_CONFIRMATION: "true"
+      PREMIUM_JEV_ROUTER: active
+      PREMIUM_JEV_ROUTER_MAX_RISK: "0.4"
+      PREMIUM_JEV_REVIEW_READ: "true"
+      PREMIUM_PIPELINE_PROFILE: qwen235b_sonnet_guarded
+      PREMIUM_QWEN_CODEX_JUDGE_FLOW: "on"
+      PREMIUM_QWEN_CODEX_SINGLE_PRIMARY_PASS: "true"
+      PREMIUM_QWEN_CODEX_PRIMARY_MODEL_ROUTER_ENABLED: "false"
+      PREMIUM_QWEN_CODEX_SECOND_PASS_PROVIDER: kimi
+      PREMIUM_QWEN_CODEX_KIMI_SECOND_PASS_POLICY: rare_defect_verifier
+      PREMIUM_QWEN_CODEX_SECOND_PASS_MODEL: anthropic/claude-sonnet-5
+      PREMIUM_QWEN_CODEX_SECOND_PASS_BACKEND: openrouter
+      PREMIUM_QWEN_CODEX_KIMI_DISAGREEMENT_CRITIC_ENABLED: "true"
+      PREMIUM_QWEN_CODEX_KIMI_DISAGREEMENT_MODEL: anthropic/claude-sonnet-5
+      PREMIUM_QWEN_CODEX_KIMI_DISAGREEMENT_BACKEND: openrouter
+      PREMIUM_QWEN_CODEX_KIMI_CONFIRM_MODE: review
+      PREMIUM_QWEN_CODEX_EDGE_CONSENSUS_REVIEW_RESCUE: "true"
+      PREMIUM_JUDGE_CRITIC_MODE: observe
+      PREMIUM_HIGH_IMPACT_MISSING_QA_ENABLED: "true"
+      PREMIUM_HIGH_IMPACT_MISSING_QA_CLASSES: "water_damage,staple_issue"
+      PREMIUM_HUMAN_QA_LARGE_MODEL_TRIAGE_ENABLED: "true"
+      PREMIUM_EXPERIENCE_MEMORY_RECORDING_ENABLED: "false"
+      PREMIUM_EXPERIENCE_MEMORY_ENABLED: "false"
+      PREMIUM_EXPERIENCE_MEMORY_SHADOW_JUDGE_ENABLED: "false"
+      OPENROUTER_VLM_MODEL: qwen/qwen3-vl-235b-a22b-instruct
+      VLM_DESCRIBE_MODEL: qwen/qwen3-vl-235b-a22b-instruct
+      PREMIUM_VLM_JUDGE_MODEL: qwen/qwen3-vl-235b-a22b-instruct
+      PREMIUM_VLM_PARALLEL_LANES_ENABLED: "true"
+      PREMIUM_VLM_MAX_PARALLEL_QWEN: "48"
+      PREMIUM_VLM_MAX_PARALLEL_HIGH_HIT: "48"
+      PREMIUM_VLM_MAX_PARALLEL_DEFAULT: "24"
+      PREMIUM_VLM_MAX_PARALLEL_RARE: "48"
+      PREMIUM_VLM_MAX_PARALLEL_CRITIC: "8"
+      PREMIUM_OPENROUTER_MODEL_RPM: google/gemini-3.8-flash=270
+      PREMIUM_OPENROUTER_PROVIDER_ORDER: "google/gemini-3.8-flash=Google AI Studio|Google"
+      PREMIUM_OPENROUTER_TIMEOUT_SEC: "180"
+      PREMIUM_OPENROUTER_MAX_ATTEMPTS: "3"
+      PREMIUM_LOCKED_DEFECT_MERGE: combine
+      PREMIUM_AUDIT_HIDE_DUPLICATES: "true"
+      INTAKE_IDENTITY_OCR_ENABLED: "true"
+      INTAKE_IDENTITY_OCR_FUSION_ENABLED: "true"
+      INTAKE_RAW_OCR_MODEL: google/gemma-3-27b-it
+      INTAKE_IDENTITY_OCR_CACHE_DIR: /app/data/rapidocr/3.9.2
+      SLAB_OCR_PROVIDER: openrouter
+      GOCOLLECT_CLEAN_REFERENCE_ENABLED: "false"
+      CLEAN_REFERENCE_FETCH_ENABLED: "false"
+    volumes:
+      - ${MODEL_FOLDER:-./models}:/app/models:ro
+      - worker-data:/app/data
+    depends_on:
+      setup: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  web:
+    image: gradecast-web:local
+    build:
+      context: .
+      dockerfile: impressable-pwa/Dockerfile
+      args:
+        # The address the browser uses to reach the API.
+        VITE_API_URL: ${PUBLIC_API_ORIGIN:-http://localhost:${API_PORT:-5031}}
+        VITE_APP_ENV: production
+        VITE_BETA_AUTH_STRICT: "true"
+        VITE_ALLOW_DEV_AUTH_FALLBACKS: "false"
+        VITE_ALLOW_X_USER_ID_AUTH: "false"
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:80"
+    networks: [gradecast]
+
+volumes:
+  postgres-data:
+  redis-data:
+  store-data:
+  worker-data:
+
+networks:
+  gradecast:

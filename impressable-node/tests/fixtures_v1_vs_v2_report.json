@@ -1,0 +1,122 @@
+[
+  {
+    "fixture": "clean",
+    "v1_grade": 10.0,
+    "v2_grade": 10.0,
+    "v2_score": 100.0,
+    "shift": 0.0,
+    "v1_caps": [],
+    "v2_caps": [],
+    "attribution_lines": 0,
+    "reconciles": true
+  },
+  {
+    "fixture": "minor_corner_edge",
+    "v1_grade": 9.6,
+    "v2_grade": 9.4,
+    "v2_score": 95.28,
+    "shift": -0.2,
+    "v1_caps": [],
+    "v2_caps": [],
+    "attribution_lines": 2,
+    "reconciles": true
+  },
+  {
+    "fixture": "moderate_wear",
+    "v1_grade": 8.5,
+    "v2_grade": 8.5,
+    "v2_score": 84.51,
+    "shift": 0.0,
+    "v1_caps": [],
+    "v2_caps": [],
+    "attribution_lines": 3,
+    "reconciles": true
+  },
+  {
+    "fixture": "spine_heavy",
+    "v1_grade": 8.5,
+    "v2_grade": 8.5,
+    "v2_score": 85.3,
+    "shift": 0.0,
+    "v1_caps": [],
+    "v2_caps": [],
+    "attribution_lines": 2,
+    "reconciles": true
+  },
+  {
+    "fixture": "structural_severe",
+    "v1_grade": 4.0,
+    "v2_grade": 4.0,
+    "v2_score": 37.0,
+    "shift": 0.0,
+    "v1_caps": [
+      "structural_damage_severe"
+    ],
+    "v2_caps": [
+      "structural_damage_severe",
+      "structural_damage_moderate"
+    ],
+    "attribution_lines": 2,
+    "reconciles": true
+  },
+  {
+    "fixture": "structural_moderate",
+    "v1_grade": 6.5,
+    "v2_grade": 6.0,
+    "v2_score": 58.0,
+    "shift": -0.5,
+    "v1_caps": [
+      "structural_damage_moderate"
+    ],
+    "v2_caps": [
+      "structural_damage_moderate"
+    ],
+    "attribution_lines": 1,
+    "reconciles": true
+  },
+  {
+    "fixture": "restoration_case",
+    "v1_grade": 6.0,
+    "v2_grade": 6.0,
+    "v2_score": 58.0,
+    "shift": 0.0,
+    "v1_caps": [
+      "restoration_detected"
+    ],
+    "v2_caps": [
+      "restoration_detected"
+    ],
+    "attribution_lines": 2,
+    "reconciles": true
+  },
+  {
+    "fixture": "contamination_severe",
+    "v1_grade": 5.0,
+    "v2_grade": 5.0,
+    "v2_score": 47.5,
+    "shift": 0.0,
+    "v1_caps": [
+      "contamination_severe"
+    ],
+    "v2_caps": [
+      "contamination_severe"
+    ],
+    "attribution_lines": 2,
+    "reconciles": true
+  },
+  {
+    "fixture": "heavy_all_over",
+    "v1_grade": 3.5,
+    "v2_grade": 3.0,
+    "v2_score": 34.11,
+    "shift": -0.5,
+    "v1_caps": [
+      "structural_damage_moderate"
+    ],
+    "v2_caps": [
+      "structural_damage_moderate"
+    ],
+    "attribution_lines": 7,
+    "reconciles": true
+  }
+]

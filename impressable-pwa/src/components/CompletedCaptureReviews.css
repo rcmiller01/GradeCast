@@ -1,0 +1,9 @@
+.completed-capture-reviews { margin: 1.5rem 0; padding: 1.25rem; border: 1px solid var(--border-strong); border-radius: 12px; }
+.completed-capture-reviews header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+.completed-capture-reviews h2 { margin: 0; }
+.completed-capture-reviews label { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.completed-capture-reviews input { max-width: 100%; padding: .5rem; }
+.completed-capture-reviews ul { list-style: none; margin: 1rem 0; padding: 0; }
+.completed-capture-reviews li { display: flex; flex-direction: column; gap: .35rem; padding: .85rem 0; border-bottom: 1px solid var(--border-strong); overflow-wrap: anywhere; }
+.completed-capture-reviews li a { font-weight: 600; }
+.completed-capture-reviews li span, .completed-capture-reviews li small { font-size: .875rem; }

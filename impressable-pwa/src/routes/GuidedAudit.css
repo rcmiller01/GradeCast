@@ -1,0 +1,79 @@
+.guided-audit { max-width: 640px; margin: 0 auto; padding: 8px 16px 32px; }
+.guided-audit h2 { margin: 2px 0 0; font-size: clamp(20px, 5vw, 26px); line-height: 1.2; color: var(--text-primary); text-wrap: balance; }
+.guided-progress { margin: 0 0 12px; font-size: 14px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.guided-heading { margin-bottom: 12px; }
+.guided-view-name { margin: 0; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--text-secondary); }
+.guided-tag { display: inline-block; margin-top: 8px; padding: 2px 10px; border: 1px solid var(--warning-border); border-radius: 999px; background: var(--warning-subtle); color: var(--text-primary); font-size: 13px; }
+
+.guided-box, .guided-draw { position: relative; width: 100%; margin: 0 auto 12px; overflow: hidden; border: 1px solid var(--border-input); border-radius: 8px; background: var(--surface-raised); }
+.guided-box img { position: absolute; max-width: none; user-select: none; }
+.guided-draw { touch-action: none; cursor: crosshair; }
+.guided-draw img { display: block; width: 100%; height: auto; user-select: none; pointer-events: none; }
+.guided-box-outline { position: absolute; border: 2px solid var(--accent); border-radius: 3px; box-shadow: 0 0 0 1px rgb(0 0 0 / .55); pointer-events: none; }
+
+.guided-note { margin: 0 0 12px; font-size: 14px; color: var(--text-secondary); }
+.guided-note p { margin: 0 0 4px; }
+.guided-note__saw { color: var(--text-primary); }
+.guided-note__by { font-size: 13px; color: var(--text-muted); }
+.guided-note__full { margin-top: 6px; font-size: 13px; }
+.guided-note__full summary { cursor: pointer; color: var(--text-secondary); min-height: 32px; display: flex; align-items: center; }
+.guided-note__full p { margin-top: 6px; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text-muted); }
+.guided-hint { margin: 8px 0; font-size: 14px; color: var(--text-secondary); }
+.guided-question { margin: 16px 0; display: grid; gap: 8px; }
+.guided-question > p { margin: 0; font-weight: 600; color: var(--text-primary); }
+.guided-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+.guided-answer, .guided-choice, .guided-step, .guided-primary, .guided-secondary, .guided-view {
+  min-height: 44px; padding: 10px 16px; border: 1px solid var(--border-input); border-radius: 8px;
+  background: var(--surface-raised); color: var(--text-primary); font: inherit; text-align: left; cursor: pointer;
+}
+.guided-answer { flex: 1 1 140px; text-align: center; font-weight: 600; }
+.guided-choice { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.guided-choice span { color: var(--text-secondary); font-size: 14px; }
+.guided-row .guided-choice { flex: 1 1 96px; justify-content: center; }
+.guided-answer[aria-pressed="true"], .guided-choice[aria-checked="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.guided-answer:focus-visible, .guided-choice:focus-visible, .guided-step:focus-visible, .guided-primary:focus-visible,
+.guided-secondary:focus-visible, .guided-view:focus-visible, .guided-field select:focus-visible, .guided-field input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.guided-field { display: grid; gap: 6px; margin: 16px 0; font-weight: 600; color: var(--text-primary); }
+.guided-field select, .guided-field input { min-height: 44px; padding: 8px 12px; border: 1px solid var(--border-input); border-radius: 8px; background: var(--surface-raised); color: var(--text-primary); font: inherit; font-weight: 400; }
+.guided-count-value { min-width: 3ch; text-align: center; font-size: 20px; font-variant-numeric: tabular-nums; color: var(--text-primary); }
+.guided-step { min-width: 44px; text-align: center; font-size: 20px; line-height: 1; }
+
+.guided-nav { display: flex; gap: 8px; justify-content: space-between; margin-top: 24px; }
+.guided-primary { flex: 1 1 auto; max-width: 320px; margin-left: auto; text-align: center; font-weight: 600; border-color: transparent; background: var(--accent); color: var(--text-on-accent); }
+.guided-secondary { text-align: center; }
+.guided-primary:disabled, .guided-secondary:disabled, .guided-step:disabled { opacity: .45; cursor: not-allowed; }
+.guided-foot { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border-input); }
+.guided-foot .guided-hint { margin: 0; }
+
+.guided-by-eye { display: grid; gap: 12px; justify-items: start; margin: 16px 0; padding: 16px 20px; border: 1px solid var(--warning-border); border-radius: 8px; background: var(--warning-subtle); }
+.guided-by-eye p { margin: 0; color: var(--text-primary); }
+.guided-check { display: flex; gap: 10px; align-items: center; min-height: 44px; color: var(--text-primary); }
+.guided-check input { width: 20px; height: 20px; }
+.guided-error { margin: 12px 0; padding: 12px 16px; border: 1px solid var(--danger-border); border-radius: 8px; background: var(--danger-subtle); color: var(--text-primary); }
+
+.guided-views { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; margin: 16px 0; }
+.guided-view { display: grid; gap: 8px; justify-items: center; text-align: center; }
+.guided-view img { width: 100%; max-height: 180px; object-fit: contain; border-radius: 4px; }
+
+/* Photo zoom and ruler above the focused photo (13 Nov 2026). */
+.guided-photo-tools { display: flex; align-items: center; gap: 8px; margin: 0 auto 8px; flex-wrap: wrap; }
+.guided-photo-tools .guided-zoom-value { min-width: 5ch; text-align: center; font-variant-numeric: tabular-nums; color: var(--text-primary); }
+/* The frame keeps its size; the zoomed photo moves inside it by dragging (14 Nov 2026). */
+.guided-zoom { position: relative; width: 100%; margin: 0 auto 12px; overflow: hidden; border: 1px solid var(--border-input); border-radius: 8px; background: var(--surface-raised); }
+.guided-zoom > .guided-box { position: absolute; top: 0; left: 0; margin: 0; border: 0; border-radius: 0; transform-origin: 0 0; }
+.guided-zoom-pan { cursor: grab; touch-action: none; }
+.guided-zoom-pan:active { cursor: grabbing; }
+.guided-counted-band { display: block; }
+
+/* Every kept finding on the last screen (13 Nov 2026). */
+.guided-kept { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 6px; }
+.guided-kept li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid var(--border-input); border-radius: 6px; }
+.guided-kept li > span:first-child { flex: 1 1 16rem; color: var(--text-primary); }
+
+/* Redraw a box over the photo (14 Nov 2026). */
+.guided-zoom-draw { cursor: crosshair; touch-action: none; }
+.guided-box-sketch { border-style: dashed; }
+.guided-resize { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; }
+.guided-resize .guided-hint { flex: 1 1 100%; margin: 0; }

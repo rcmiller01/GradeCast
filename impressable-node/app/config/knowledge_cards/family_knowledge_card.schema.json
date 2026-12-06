@@ -1,0 +1,204 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://im-pressable.local/schemas/family_knowledge_cards.v1.json",
+  "title": "Comic Grader Family Knowledge Cards v1",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "card_set_id",
+    "locked",
+    "locked_at",
+    "locked_for",
+    "source_refs",
+    "score_model",
+    "vlm_packet_contract",
+    "cards"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "family_knowledge_cards.v1"
+    },
+    "card_set_id": {
+      "type": "string"
+    },
+    "locked": {
+      "const": true
+    },
+    "locked_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "locked_for": {
+      "type": "string"
+    },
+    "source_refs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "url", "usage"],
+        "properties": {
+          "id": {"type": "string"},
+          "url": {"type": "string"},
+          "usage": {"type": "string"}
+        }
+      }
+    },
+    "score_model": {
+      "type": "object",
+      "required": [
+        "score_name",
+        "starting_score",
+        "minimum_score",
+        "deduction_units",
+        "grade_x_bands",
+        "severity_labels"
+      ],
+      "properties": {
+        "score_name": {"const": "score_s"},
+        "starting_score": {"const": 1000},
+        "minimum_score": {"const": 0},
+        "deduction_units": {"const": "negative_points"},
+        "grade_x_bands": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["grade_x", "min_score", "max_score", "label"],
+            "properties": {
+              "grade_x": {"type": "number"},
+              "min_score": {"type": "integer"},
+              "max_score": {"type": "integer"},
+              "label": {"type": "string"}
+            }
+          }
+        },
+        "severity_labels": {
+          "type": "array",
+          "items": {
+            "enum": ["trace", "minor", "moderate", "major", "severe"]
+          }
+        }
+      }
+    },
+    "vlm_packet_contract": {
+      "type": "object",
+      "required": ["task", "response_schema_version", "required_candidate_fields", "required_response_fields"],
+      "properties": {
+        "task": {"const": "verify_defect_family"},
+        "response_schema_version": {"const": "vlm_defect_verification.v1"},
+        "required_candidate_fields": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "required_response_fields": {
+          "type": "array",
+          "items": {"type": "string"}
+        }
+      }
+    },
+    "cards": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "family_id",
+          "card_version",
+          "status",
+          "canonical_classes",
+          "cgc_alignment",
+          "definition",
+          "positive_cues",
+          "negative_cues",
+          "impostors",
+          "severity_axes",
+          "pressability",
+          "view_policy",
+          "vlm_prompt_guidance",
+          "vlm_response_constraints",
+          "deduction_points",
+          "review_triggers",
+          "training_notes"
+        ],
+        "properties": {
+          "family_id": {"type": "string"},
+          "card_version": {"const": "1.0"},
+          "status": {"const": "locked"},
+          "canonical_classes": {
+            "type": "array",
+            "items": {"type": "string"},
+            "minItems": 1
+          },
+          "cgc_alignment": {
+            "type": "object",
+            "required": ["guide_categories", "guide_terms"],
+            "properties": {
+              "guide_categories": {"type": "array", "items": {"type": "string"}},
+              "guide_terms": {"type": "array", "items": {"type": "string"}}
+            }
+          },
+          "definition": {"type": "string"},
+          "positive_cues": {"type": "array", "items": {"type": "string"}},
+          "negative_cues": {"type": "array", "items": {"type": "string"}},
+          "impostors": {"type": "array", "items": {"type": "string"}},
+          "severity_axes": {"type": "array", "items": {"type": "string"}},
+          "pressability": {
+            "type": "object",
+            "required": ["default", "notes"],
+            "properties": {
+              "default": {
+                "enum": ["pressable", "not_pressable", "sometimes", "unknown"]
+              },
+              "notes": {"type": "string"}
+            }
+          },
+          "view_policy": {
+            "type": "object",
+            "required": ["primary_views", "supporting_views"],
+            "properties": {
+              "primary_views": {"type": "array", "items": {"type": "string"}},
+              "supporting_views": {"type": "array", "items": {"type": "string"}}
+            }
+          },
+          "vlm_prompt_guidance": {
+            "type": "object",
+            "required": ["confirm", "reject", "questions"],
+            "properties": {
+              "confirm": {"type": "array", "items": {"type": "string"}},
+              "reject": {"type": "array", "items": {"type": "string"}},
+              "questions": {"type": "array", "items": {"type": "string"}}
+            }
+          },
+          "vlm_response_constraints": {
+            "type": "object",
+            "required": ["allowed_subtypes", "allowed_impostor_hypotheses"],
+            "properties": {
+              "allowed_subtypes": {"type": "array", "items": {"type": "string"}},
+              "allowed_impostor_hypotheses": {"type": "array", "items": {"type": "string"}}
+            }
+          },
+          "deduction_points": {
+            "type": "object",
+            "required": ["trace", "minor", "moderate", "major", "severe"],
+            "properties": {
+              "trace": {"type": "integer", "maximum": 0},
+              "minor": {"type": "integer", "maximum": 0},
+              "moderate": {"type": "integer", "maximum": 0},
+              "major": {"type": "integer", "maximum": 0},
+              "severe": {"type": "integer", "maximum": 0}
+            }
+          },
+          "review_triggers": {"type": "array", "items": {"type": "string"}},
+          "training_notes": {
+            "type": "object",
+            "required": ["hard_negatives", "positive_mining", "preferred_proposal_sources"],
+            "properties": {
+              "hard_negatives": {"type": "array", "items": {"type": "string"}},
+              "positive_mining": {"type": "array", "items": {"type": "string"}},
+              "preferred_proposal_sources": {"type": "array", "items": {"type": "string"}}
+            }
+          }
+        }
+      }
+    }
+  }
+}

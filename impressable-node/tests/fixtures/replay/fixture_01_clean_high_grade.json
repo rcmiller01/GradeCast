@@ -1,0 +1,102 @@
+{
+  "fixture_id": "clean_high_grade",
+  "description": "Clean high-grade comic. Two minor defects — both confirmed by all three pipeline stages. Expected grade 9.0+.",
+  "expected_grade_min": 9.0,
+  "expected_grade_max": 10.0,
+  "intake": {
+    "submission_id": "sub-clean-001",
+    "comic_id": "comic-clean-001",
+    "requested_views": ["front_flat", "back_flat"]
+  },
+  "metadata": {
+    "title": "Amazing Spider-Man",
+    "issue_number": "129",
+    "publisher": "Marvel",
+    "year": "1974",
+    "variant": null,
+    "confirmed": true
+  },
+  "scout_output": [
+    {
+      "detection_id": "det-c1-001",
+      "bbox": [10.0, 50.0, 8.0, 6.0],
+      "confidence": 0.82,
+      "class_name": "corner_wear",
+      "class_id": 1,
+      "source": "yolo",
+      "view": "front_flat"
+    },
+    {
+      "detection_id": "det-c1-002",
+      "bbox": [100.0, 200.0, 30.0, 15.0],
+      "confidence": 0.71,
+      "class_name": "surface_wear",
+      "class_id": 6,
+      "source": "yolo",
+      "view": "front_flat"
+    }
+  ],
+  "lane_outputs": {
+    "det-c1-001": {
+      "detector": {"detection_id": "det-c1-001", "bbox": [10.0, 50.0, 8.0, 6.0], "confidence": 0.82, "class_name": "corner_wear", "class_id": 1, "source": "yolo", "view": "front_flat"},
+      "challenger": {"detection_id": "det-c1-001", "verdict": "confirm", "adjusted_confidence": 0.87, "adjusted_severity": 1, "color_break": false, "pressable": true, "reason": "Minor corner blunting consistent with age", "challenger_name": "qwen_judge"},
+      "severity": {"detection_id": "det-c1-001", "severity_level": "minor", "color_break": false, "pressable": true, "description": "Light corner blunting at top-left, no color break", "confidence": 0.87}
+    },
+    "det-c1-002": {
+      "detector": {"detection_id": "det-c1-002", "bbox": [100.0, 200.0, 30.0, 15.0], "confidence": 0.71, "class_name": "surface_wear", "class_id": 6, "source": "yolo", "view": "front_flat"},
+      "challenger": {"detection_id": "det-c1-002", "verdict": "confirm", "adjusted_confidence": 0.73, "adjusted_severity": 1, "color_break": false, "pressable": false, "reason": "Minor surface abrasion to glossy cover", "challenger_name": "qwen_judge"},
+      "severity": {"detection_id": "det-c1-002", "severity_level": "minor", "color_break": false, "pressable": false, "description": "Light surface wear to center of cover", "confidence": 0.73}
+    }
+  },
+  "defects": [
+    {
+      "id": "def-c1-001",
+      "defect_type": "corner_wear",
+      "class_id": 1,
+      "view": "front_flat",
+      "bbox": [10.0, 50.0, 8.0, 6.0],
+      "confidence": 0.87,
+      "severity": "minor",
+      "color_break": false,
+      "consensus_count": 3,
+      "consensus_sources": ["yolo", "vlm", "clean_diff"],
+      "detection_source": "fused",
+      "proximity_zones": ["corner_tl"],
+      "normalized_center": [0.015, 0.055],
+      "geometry": {"area_px": 48.0, "area_pct": 0.006, "length_px": 8.0, "width_px": 6.0, "aspect_ratio": 1.33, "perimeter_px": 28.0},
+      "vlm_severity": "minor",
+      "vlm_description": "Minor corner blunting at top-left, slight rounding, no color break",
+      "vlm_confidence_adjustment": 0.05,
+      "depth_assessment": "surface",
+      "pressing_difficulty": "easy",
+      "is_duplicate": false
+    },
+    {
+      "id": "def-c1-002",
+      "defect_type": "surface_wear",
+      "class_id": 6,
+      "view": "front_flat",
+      "bbox": [100.0, 200.0, 30.0, 15.0],
+      "confidence": 0.73,
+      "severity": "minor",
+      "color_break": false,
+      "consensus_count": 2,
+      "consensus_sources": ["yolo", "vlm"],
+      "detection_source": "fused",
+      "proximity_zones": ["center"],
+      "normalized_center": [0.144, 0.208],
+      "geometry": {"area_px": 450.0, "area_pct": 0.056, "length_px": 30.0, "width_px": 15.0, "aspect_ratio": 2.0, "perimeter_px": 90.0},
+      "vlm_severity": "minor",
+      "vlm_description": "Light surface abrasion to gloss coat, no print damage",
+      "vlm_confidence_adjustment": 0.02,
+      "depth_assessment": "surface",
+      "is_duplicate": false
+    }
+  ],
+  "review_decisions": [],
+  "result_meta": {
+    "views_processed": 2,
+    "page_quality": "white",
+    "warnings": []
+  }
+}

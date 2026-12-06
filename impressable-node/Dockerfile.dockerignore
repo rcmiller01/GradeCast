@@ -1,0 +1,25 @@
+# Build from the repository root; send only the runtime/build inputs.
+# Excludes Git history, private captures, model weights, caches and credentials.
+**
+!impressable-node/
+!impressable-node/pyproject.toml
+!impressable-node/app/
+!impressable-node/app/**
+!impressable-node/scripts/
+!impressable-node/scripts/**
+!impressable-node/data/
+!impressable-node/data/defect_taxonomy.json
+!impressable-node/data/styles/
+!impressable-node/data/styles/**
+!impressable-node/alembic.ini
+!impressable-node/migrations/
+!impressable-node/migrations/**
+!impressable-node/entrypoint.sh
+!scripts/
+!scripts/clean_cover_diff.py
+!config/
+!config/audit_family_policy.json
+**/__pycache__/**
+**/*.pyc
+**/.env
+**/.env.*

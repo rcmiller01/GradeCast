@@ -1,0 +1,18 @@
+.account-uploads { margin: 1.5rem 0; padding: 1.25rem; border: 1px solid var(--border-strong); border-radius: 12px; }
+.account-uploads header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+.account-uploads h2 { margin: 0; }
+.account-uploads ul { list-style: none; margin: 1rem 0; padding: 0; }
+/* Fixed widths, so the state, the date and the audit link line up from row to row. */
+.account-uploads li { display: grid; grid-template-columns: minmax(0, 1fr) 12.5rem 10rem 9.5rem; align-items: baseline; gap: .35rem 1rem; padding: .85rem 0; border-bottom: 1px solid var(--border-strong); overflow-wrap: anywhere; }
+.account-uploads li a { font-weight: 600; }
+.account-uploads li a.account-uploads__audit { font-weight: 400; font-size: .875rem; white-space: nowrap; }
+.account-uploads__state { font-size: .875rem; color: var(--text-secondary); white-space: nowrap; }
+.account-uploads__state--completed { color: var(--text-primary); font-weight: 600; font-variant-numeric: tabular-nums; }
+.account-uploads__state--needs_attention { color: var(--warning); }
+.account-uploads__when { font-size: .875rem; color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.account-uploads button { min-height: 40px; padding: 6px 14px; border: 1px solid var(--border); border-radius: 6px; color: var(--text-primary); background: var(--surface-raised); font: inherit; cursor: pointer; }
+.account-uploads button:disabled { opacity: .55; cursor: default; }
+@media (max-width: 640px) {
+  .account-uploads li { grid-template-columns: 1fr; }
+  .account-uploads__state, .account-uploads__when { white-space: normal; }
+}

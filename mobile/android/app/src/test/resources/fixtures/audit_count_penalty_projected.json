@@ -1,0 +1,73 @@
+{
+ "metadata": {
+  "comic_id": "comic-9"
+ },
+ "grade_report": {
+  "comic_id": "comic-9",
+  "current_grade": "7.0",
+  "potential_grade": "9.0",
+  "grade_confidence": 1.0,
+  "grade_range": null,
+  "grading_status": "complete",
+  "audit_lock_required": false,
+  "audit_locked": false,
+  "dimension_scores": {},
+  "breakdown_by_category": [],
+  "worst_defects": [],
+  "defects_accepted": 0,
+  "defects_pending_review": 0,
+  "views_analyzed": 1,
+  "analysis_complete": false,
+  "pressing_recommendation": null,
+  "pressing_improvement": null,
+  "pressable_defect_ids": [],
+  "non_pressable_defect_ids": [],
+  "estimated_current_value": null,
+  "estimated_pressed_value": null,
+  "estimated_pressing_cost": null,
+  "estimated_grading_fee": null,
+  "pressing_roi_percentage": null,
+  "caps_applied": [
+   "tape"
+  ],
+  "per_defect_attribution": [
+   {
+    "detection_id": "det-001",
+    "defect_type": "tape",
+    "source_class": "tape",
+    "severity_band": "severe",
+    "points": 2.6
+   },
+   {
+    "detection_id": "det-002",
+    "defect_type": "spine_stress",
+    "source_class": "spine_issue",
+    "severity_band": "moderate",
+    "points": 1.8
+   }
+  ],
+  "cap_absorptions": [
+   {
+    "category": "tape",
+    "absorbed_points": 0.9
+   }
+  ],
+  "current_score": 72.0,
+  "total_deduction": 4.6,
+  "gross_deduction": 5.5,
+  "warnings": [],
+  "provenance": null
+ },
+ "provenance": {
+  "schema_version": "1.0.0",
+  "rubric_version": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "policy_version": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "harness_version": "unknown",
+  "model_refs": {
+   "yolo": "yolo26s",
+   "qwen": "qwen3-vl-235b-a22b-instruct"
+  },
+  "pipeline_run_id": "00000000-0000-4000-8000-000000000001",
+  "created_at": "2026-08-23T00:00:00+00:00"
+ }
+}

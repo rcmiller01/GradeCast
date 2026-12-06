@@ -1,0 +1,114 @@
+<!-- @dsCard group="Components" -->
+<link rel="stylesheet" href="../_tokens.css">
+<link rel="stylesheet" href="../_kit.css">
+<style>
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(268px, 1fr)); gap: var(--space-5); align-items: start; }
+  .sect { margin-top: var(--space-6); }
+  .sect:first-of-type { margin-top: 0; }
+  .tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-3); }
+  .art__src { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .src { font-family: var(--font-mono); font-size: 10px; color: var(--blue); border-bottom: 1px solid rgb(59 130 246 / .35); }
+  .gridcovers { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
+  .cv { aspect-ratio: 2/3; border-radius: var(--r-sm); background: linear-gradient(160deg, #1d2942, #0b1220); border: 1px solid var(--border-strong); position: relative; }
+  .cv__g { position: absolute; left: 4px; bottom: 4px; font-family: var(--font-mono); font-size: 9px; font-weight: 600; padding: 1px 5px; border-radius: 3px; background: rgb(4 7 14 / .85); }
+</style>
+
+<div class="sheet">
+  <p class="sheet__title">Cards &amp; rows</p>
+
+  <div class="cols">
+    <div>
+      <p class="label">Stat tiles — financial view</p>
+      <div class="tiles" style="margin-top:10px">
+        <div class="stat"><div class="stat__k">Collection value</div><div class="stat__v">$14,280</div><div class="stat__d up">▲ $412 · 7d</div></div>
+        <div class="stat"><div class="stat__k">Cost basis</div><div class="stat__v">$9,140</div><div class="stat__d" style="color:var(--text-muted)">63 of 340 books</div></div>
+        <div class="stat"><div class="stat__k">Unrealised</div><div class="stat__v up">+$5,140</div><div class="stat__d up">▲ 56.2%</div></div>
+        <div class="stat"><div class="stat__k">Graded</div><div class="stat__v">63</div><div class="stat__d" style="color:var(--text-muted)">18% coverage</div></div>
+      </div>
+    </div>
+
+    <div>
+      <p class="label">List rows — collection</p>
+      <div class="card card--flush" style="margin-top:10px">
+        <div class="rowitem">
+          <div class="rowitem__thumb"></div>
+          <div class="rowitem__body">
+            <div class="rowitem__title">Amazing Spider-Man #300</div>
+            <div class="rowitem__meta">Marvel · 1988 · 1st Venom</div>
+          </div>
+          <div class="rowitem__right">
+            <div class="grade grade--very-fine"><span class="grade__n">7.5</span></div>
+            <div class="mono" style="font-size:var(--text-xs);color:var(--text-muted);margin-top:3px">$880</div>
+          </div>
+        </div>
+        <div class="rowitem">
+          <div class="rowitem__thumb"></div>
+          <div class="rowitem__body">
+            <div class="rowitem__title">Incredible Hulk #181</div>
+            <div class="rowitem__meta">Marvel · 1974 · 1st Wolverine</div>
+          </div>
+          <div class="rowitem__right">
+            <div class="grade grade--fine"><span class="grade__n">6.5</span></div>
+            <div class="mono" style="font-size:var(--text-xs);color:var(--text-muted);margin-top:3px">$4,100</div>
+          </div>
+        </div>
+        <div class="rowitem">
+          <div class="rowitem__thumb"></div>
+          <div class="rowitem__body">
+            <div class="rowitem__title">New Mutants #98</div>
+            <div class="rowitem__meta">Marvel · 1991 · <span style="color:var(--yellow)">self-graded</span></div>
+          </div>
+          <div class="rowitem__right">
+            <div class="grade grade--near-mint"><span class="grade__n">9.0</span></div>
+            <div class="mono" style="font-size:var(--text-xs);color:var(--text-muted);margin-top:3px">$690</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sect cols">
+    <div>
+      <p class="label">Cover grid — collector view</p>
+      <div class="gridcovers" style="margin-top:10px">
+        <div class="cv"><span class="cv__g" style="color:var(--grade-very-fine)">7.5</span></div>
+        <div class="cv"><span class="cv__g" style="color:var(--grade-fine)">6.5</span></div>
+        <div class="cv"><span class="cv__g" style="color:var(--grade-near-mint)">9.0</span></div>
+        <div class="cv"><span class="cv__g" style="color:var(--grade-gem)">9.8</span></div>
+        <div class="cv"><span class="cv__g" style="color:var(--grade-very-good)">4.0</span></div>
+        <div class="cv"></div>
+      </div>
+    </div>
+
+    <div>
+      <p class="label">Brief card — Market Pulse</p>
+      <div class="card" style="margin-top:10px">
+        <div class="row" style="justify-content:space-between">
+          <span class="badge badge--dot" style="color:var(--purple)">Market Pulse</span>
+          <span class="label">30 Jul</span>
+        </div>
+        <div class="h-display h3" style="margin-top:10px;font-size:var(--text-lg)">Venom casting rumour moves ASM #300</div>
+        <p style="font-size:var(--text-sm);color:var(--text-2);margin:8px 0 0">
+          Mention volume up 4.2× against its own 30-day baseline, with seven sales at 9.4
+          clearing $2,100 — above the prior 90-day band.
+        </p>
+        <div class="art__src">
+          <span class="src">r/comicbooks</span>
+          <span class="src">Deadline</span>
+          <span class="src">GoCollect · 9.4 comps</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="note">
+    <strong>Coverage is stated, not hidden.</strong> "63 of 340 books" sits directly under
+    the cost-basis figure because a total computed over part of a collection has to say so
+    — and it quietly makes the case for grading more of them.
+    <br><br>
+    <strong>Sources are links, not a stored corpus.</strong> Making an alert an article
+    whose receipts are hyperlinks removes the evidence-storage problem entirely, lets the
+    reader judge the sources themselves, and collapses alerts and articles into one
+    pipeline instead of two things to sustain.
+  </p>
+</div>

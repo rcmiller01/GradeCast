@@ -1,0 +1,94 @@
+<!-- @dsCard group="Components" -->
+<link rel="stylesheet" href="../_tokens.css">
+<link rel="stylesheet" href="../_kit.css">
+<style>
+  .wrap { display: grid; grid-template-columns: 260px 1fr; gap: var(--space-5); align-items: start; }
+  .cover { position: relative; aspect-ratio: 2/3; border-radius: var(--r-lg); background: linear-gradient(160deg, #1d2942, #0b1220); border: 1px solid var(--border-strong); overflow: hidden; }
+  .box { position: absolute; border: 2px solid; border-radius: 3px; }
+  .box__t { position: absolute; top: -9px; left: -2px; font-family: var(--font-mono); font-size: 9px; padding: 1px 5px; border-radius: 3px; color: #04070e; font-weight: 600; white-space: nowrap; }
+  .b-major { border-color: var(--danger); } .b-major .box__t { background: var(--danger); }
+  .b-mod   { border-color: var(--yellow); } .b-mod   .box__t { background: var(--yellow); }
+  .b-min   { border-color: var(--blue); }   .b-min   .box__t { background: var(--blue); }
+  .toggle { position: absolute; right: 8px; top: 8px; font-family: var(--font-mono); font-size: 10px; padding: 5px 10px; border-radius: var(--r-full); background: rgb(4 7 14 / .86); border: 1px solid var(--border-strong); color: var(--text-2); }
+  .dl { border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden; background: var(--surface); }
+  .d { display: flex; align-items: center; gap: var(--space-3); padding: 10px var(--space-3); border-bottom: 1px solid var(--border); }
+  .d:last-child { border-bottom: 0; }
+  .d__b { flex: 1; min-width: 0; }
+  .d__n { font-size: var(--text-sm); font-weight: 600; }
+  .d__m { font-size: var(--text-xs); color: var(--text-muted); }
+  .d__a { display: flex; gap: 4px; flex: none; }
+  .icb { width: 26px; height: 26px; border-radius: var(--r-sm); border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text-muted); font-size: 13px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .icb--ok { color: var(--success); border-color: rgb(52 211 153 / .4); }
+  .icb--no { color: var(--danger); border-color: rgb(248 113 113 / .4); }
+  .tot { display: flex; justify-content: space-between; align-items: center; padding: 10px var(--space-3); background: var(--surface-2); }
+</style>
+
+<div class="sheet">
+  <p class="sheet__title">Defect evidence</p>
+
+  <div class="wrap">
+    <div>
+      <div class="cover">
+        <span class="toggle">Hide boxes</span>
+        <div class="box b-major" style="left:6%;top:5%;width:26%;height:11%"><span class="box__t">corner_wear</span></div>
+        <div class="box b-mod"   style="left:8%;top:34%;width:12%;height:31%"><span class="box__t">spine_issue</span></div>
+        <div class="box b-min"   style="left:52%;top:62%;width:30%;height:13%"><span class="box__t">crease_bend</span></div>
+      </div>
+      <p class="label" style="text-align:center;margin-top:8px">front · flat</p>
+    </div>
+
+    <div>
+      <div class="dl">
+        <div class="d">
+          <div class="d__b">
+            <div class="d__n">Corner wear <span class="sev sev--major" style="margin-left:6px">Major</span></div>
+            <div class="d__m">Top-left · colour-breaking · not pressable</div>
+          </div>
+          <span class="conf conf--high"><i class="conf__bar"></i><i class="conf__bar"></i><i class="conf__bar"></i></span>
+          <span class="impact">−1.0</span>
+          <span class="d__a"><span class="icb icb--ok">✓</span><span class="icb icb--no">✕</span></span>
+        </div>
+        <div class="d">
+          <div class="d__b">
+            <div class="d__n">Spine stress <span class="sev sev--moderate" style="margin-left:6px">Moderate</span></div>
+            <div class="d__m">Upper spine · pressable</div>
+          </div>
+          <span class="conf conf--high"><i class="conf__bar"></i><i class="conf__bar"></i><i class="conf__bar"></i></span>
+          <span class="impact">−0.5</span>
+          <span class="d__a"><span class="icb icb--ok">✓</span><span class="icb icb--no">✕</span></span>
+        </div>
+        <div class="d">
+          <div class="d__b">
+            <div class="d__n">Crease bend <span class="sev sev--minor" style="margin-left:6px">Minor</span></div>
+            <div class="d__m">Lower right · non-colour-breaking · pressable</div>
+          </div>
+          <span class="conf conf--low"><i class="conf__bar"></i><i class="conf__bar"></i><i class="conf__bar"></i></span>
+          <span class="impact">−0.5</span>
+          <span class="d__a"><span class="icb icb--ok">✓</span><span class="icb icb--no">✕</span></span>
+        </div>
+        <div class="tot">
+          <span class="label">3 defects · base 9.4</span>
+          <span class="row" style="gap:8px"><span class="impact">−2.0</span><span class="grade grade--very-fine"><span class="grade__n">7.4</span><span class="grade__t">VF</span></span></span>
+        </div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn btn--primary btn--sm">Save changes</button>
+        <button class="btn btn--ghost btn--sm">+ Add missed defect</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="note">
+    <strong>The numbers reconcile, visibly.</strong> Three impacts summing to −2.0 against
+    a 9.4 base gives the 7.4 shown. A collector who adds them up and gets a different
+    answer loses trust on the one screen where trust is the entire product — so where a
+    rules cap binds and the arithmetic stops being additive, that has to be stated rather
+    than papered over.
+    <br><br>
+    <strong>Hide boxes is not a convenience.</strong> The user needs to see their actual
+    book; an overlay that cannot be dismissed obscures the very thing being assessed.
+    <br><br>
+    On mobile, editing is accept / reject / adjust severity / flag a missed defect — all
+    tap-scale, all producing the calibration signal. Precise box geometry stays on web.
+  </p>
+</div>

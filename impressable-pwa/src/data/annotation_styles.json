@@ -1,0 +1,194 @@
+{
+  "spine_stress": {
+    "label": "Spine Stress",
+    "category": "spine_binding",
+    "stroke": "#FF5252",
+    "fill": "rgba(255, 82, 82, 0.2)"
+  },
+  "corner_wear": {
+    "label": "Corner Wear",
+    "category": "corners",
+    "stroke": "#FF9100",
+    "fill": "rgba(255, 145, 0, 0.2)"
+  },
+  "crease_bend": {
+    "label": "Crease / Bend",
+    "category": "surface",
+    "stroke": "#FFD600",
+    "fill": "rgba(255, 214, 0, 0.2)"
+  },
+  "tear_chip": {
+    "label": "Tear / Chip",
+    "category": "tears",
+    "stroke": "#FF3D00",
+    "fill": "rgba(255, 61, 0, 0.2)"
+  },
+  "surface_wear": {
+    "label": "Surface Wear",
+    "category": "surface",
+    "stroke": "#78909C",
+    "fill": "rgba(120, 144, 156, 0.2)"
+  },
+  "tape": {
+    "label": "Tape",
+    "category": "restoration",
+    "stroke": "#42A5F5",
+    "fill": "rgba(66, 165, 245, 0.2)"
+  },
+  "color_fading": {
+    "label": "Color Fading",
+    "category": "color_paper",
+    "stroke": "#CE93D8",
+    "fill": "rgba(206, 147, 216, 0.2)"
+  },
+  "staple_issue": {
+    "label": "Staple Issue",
+    "category": "staples",
+    "stroke": "#E53935",
+    "fill": "rgba(229, 57, 53, 0.2)"
+  },
+  "spine_tick": {
+    "label": "Spine Tick",
+    "category": "spine_binding",
+    "stroke": "#FF6B6B",
+    "fill": "rgba(255, 107, 107, 0.2)"
+  },
+  "spine_roll": {
+    "label": "Spine Roll",
+    "category": "spine_binding",
+    "stroke": "#FF8787",
+    "fill": "rgba(255, 135, 135, 0.2)"
+  },
+  "spine_issue": {
+    "label": "Spine Issue",
+    "category": "spine_binding",
+    "stroke": "#C92A2A",
+    "fill": "rgba(201, 42, 42, 0.2)"
+  },
+  "corner_crease": {
+    "label": "Corner Crease",
+    "category": "corners",
+    "stroke": "#FFA94D",
+    "fill": "rgba(255, 169, 77, 0.2)"
+  },
+  "corner_blunting": {
+    "label": "Corner Blunting",
+    "category": "corners",
+    "stroke": "#FFB347",
+    "fill": "rgba(255, 179, 71, 0.2)"
+  },
+  "cover_fold": {
+    "label": "Cover Fold",
+    "category": "surface",
+    "stroke": "#FFD43B",
+    "fill": "rgba(255, 212, 59, 0.2)"
+  },
+  "color_loss": {
+    "label": "Color Loss",
+    "category": "color_paper",
+    "stroke": "#DDA0DD",
+    "fill": "rgba(221, 160, 221, 0.2)"
+  },
+  "foxing": {
+    "label": "Foxing",
+    "category": "surface",
+    "stroke": "#8B4513",
+    "fill": "rgba(139, 69, 19, 0.2)"
+  },
+  "stain": {
+    "label": "Stain",
+    "category": "surface",
+    "stroke": "#A0522D",
+    "fill": "rgba(160, 82, 45, 0.2)"
+  },
+  "surface_dirt": {
+    "label": "Surface Dirt",
+    "category": "surface",
+    "stroke": "#696969",
+    "fill": "rgba(105, 105, 105, 0.2)"
+  },
+  "staple_rust": {
+    "label": "Staple Rust",
+    "category": "staples",
+    "stroke": "#B22222",
+    "fill": "rgba(178, 34, 34, 0.2)"
+  },
+  "cover_tear": {
+    "label": "Cover Tear",
+    "category": "tears",
+    "stroke": "#FF4500",
+    "fill": "rgba(255, 69, 0, 0.2)"
+  },
+  "page_tear": {
+    "label": "Page Tear",
+    "category": "tears",
+    "stroke": "#FF6347",
+    "fill": "rgba(255, 99, 71, 0.2)"
+  },
+  "detached_cover": {
+    "label": "Detached Cover",
+    "category": "structural",
+    "stroke": "#8B0000",
+    "fill": "rgba(139, 0, 0, 0.2)"
+  },
+  "loose_page": {
+    "label": "Loose Page",
+    "category": "interior",
+    "stroke": "#CD5C5C",
+    "fill": "rgba(205, 92, 92, 0.2)"
+  },
+  "rust_migration": {
+    "label": "Rust Migration",
+    "category": "interior",
+    "stroke": "#BC8F8F",
+    "fill": "rgba(188, 143, 143, 0.2)"
+  },
+  "tape_glue": {
+    "label": "Tape / Glue",
+    "category": "restoration",
+    "stroke": "#4169E1",
+    "fill": "rgba(65, 105, 225, 0.2)"
+  },
+  "ink_touchup": {
+    "label": "Ink Touch-up",
+    "category": "restoration",
+    "stroke": "#6A5ACD",
+    "fill": "rgba(106, 90, 205, 0.2)"
+  },
+  "reinserted_page": {
+    "label": "Re-inserted Page",
+    "category": "restoration",
+    "stroke": "#7B68EE",
+    "fill": "rgba(123, 104, 238, 0.2)"
+  },
+  "missing_piece": {
+    "label": "Missing Piece",
+    "category": "tears",
+    "stroke": "#FF1744",
+    "fill": "rgba(255, 23, 68, 0.2)"
+  },
+  "staple_detached": {
+    "label": "Staple Detached",
+    "category": "staples",
+    "stroke": "#D50000",
+    "fill": "rgba(213, 0, 0, 0.2)"
+  },
+  "staple_missing": {
+    "label": "Staple Missing",
+    "category": "staples",
+    "stroke": "#C62828",
+    "fill": "rgba(198, 40, 40, 0.2)"
+  },
+  "water_damage": {
+    "label": "Water Damage",
+    "category": "surface",
+    "stroke": "#1E88E5",
+    "fill": "rgba(30, 136, 229, 0.2)"
+  },
+  "writing_marking": {
+    "label": "Writing / Marking",
+    "category": "restoration",
+    "stroke": "#5C6BC0",
+    "fill": "rgba(92, 107, 192, 0.2)"
+  }
+}

@@ -1,0 +1,50 @@
+.capture-queue { max-width: 1400px; margin: 0 auto; padding: 24px; color: var(--text-primary); }
+.capture-queue h1 { margin: 4px 0 12px; font-size: clamp(28px, 3vw, 40px); }
+.capture-queue h2 { font-size: 18px; margin: 0 0 8px; overflow-wrap: anywhere; }
+.capture-queue p { line-height: 1.55; color: var(--text-secondary); }
+.capture-queue button, .capture-queue a { min-height: 44px; }
+.capture-queue button, .capture-queue-shortcuts a, .capture-queue-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px; border: 1px solid var(--border-input); border-radius: 8px; background: var(--surface-raised); color: var(--text-primary); text-decoration: none; cursor: pointer; font: inherit; }
+.capture-queue button:disabled { opacity: .6; cursor: wait; }
+.capture-queue :is(button, a, input):focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
+.capture-queue button[aria-pressed=true], a.capture-queue-primary { background: var(--accent); color: var(--text-on-accent); border-color: var(--accent); font-weight: 650; }
+.capture-queue-header, .capture-queue-shortcuts, .capture-queue-filters { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.capture-queue-header { justify-content: space-between; align-items: flex-start; }
+.capture-queue-header > div { max-width: 780px; }
+.capture-queue-eyebrow { color: var(--accent) !important; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+.capture-queue-shortcuts, .capture-queue-filters { margin: 20px 0; }
+.capture-queue-filters span { font-variant-numeric: tabular-nums; }
+.capture-queue-search { display: flex; flex-direction: column; gap: 8px; max-width: 480px; margin: 24px 0; }
+.capture-queue-search input { padding: 12px; background: var(--surface-raised); color: var(--text-primary); border: 1px solid var(--border-input); border-radius: 8px; font: inherit; }
+.capture-queue-list { list-style: none; padding: 0; margin: 20px 0; display: grid; gap: 12px; }
+.capture-queue-row { display: grid; grid-template-columns: 76px minmax(180px, 1fr) minmax(160px, .65fr) auto; align-items: center; gap: 20px; padding: 20px; border: 1px solid var(--border); background: var(--surface); border-radius: 12px; }
+.capture-queue-thumbnail { width: 76px; height: 106px; object-fit: contain; border-radius: 4px; background: var(--surface-raised); }
+.capture-queue-thumbnail--empty { display: grid; place-items: center; color: var(--text-secondary); }
+.capture-queue-identity p, .capture-queue-progress p { margin: 5px 0; font-size: 13px; }
+.capture-queue-id { color: var(--text-secondary); font-size: 12px; overflow-wrap: anywhere; }
+.capture-queue-status { display: inline-flex; padding: 6px 10px; border-radius: 6px; background: var(--surface-raised); color: var(--text-primary); }
+.capture-queue-status--ready, .capture-queue-status--completed { background: var(--success-subtle); color: var(--success); }
+.capture-queue-status--needs_attention { background: var(--warning-subtle); color: var(--warning); }
+.capture-queue-action { font-size: 14px; }
+.capture-queue-empty { padding: 48px 20px; border: 1px dashed var(--border-input); border-radius: 12px; text-align: center; }
+.capture-queue-error, .capture-queue-attention { padding: 16px; border: 1px solid var(--warning-border); border-radius: 8px; background: var(--warning-subtle); color: var(--warning) !important; }
+.capture-queue-attention button { margin-right: 12px; }
+.capture-queue-footnote { font-size: 13px; max-width: 900px; }
+.capture-review-bar { position: sticky; top: 0; z-index: 20; background: var(--surface); padding: 16px 24px; border-bottom: 1px solid var(--border-input); display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.capture-review-bar a { color: var(--accent); }
+/* On a phone the bar would keep a third of the screen; there it scrolls away with the page. */
+@media (max-width: 640px) { .capture-review-bar { position: static; padding: 12px 16px; gap: 8px 12px; } }
+.capture-review-editor { border: 0; margin: 0; padding: 0; min-width: 0; }
+.capture-review-editor:disabled { opacity: .75; pointer-events: none; }
+.capture-review-error { margin: 12px 24px; }
+.capture-completed-view { margin: 12px 0; padding: 12px; border: 1px solid var(--border-input); border-radius: 8px; }
+.capture-completed-view summary { cursor: pointer; padding: 8px; }
+.capture-completed-view img { display: block; max-width: min(100%, 360px); max-height: 480px; object-fit: contain; margin-top: 12px; }
+.capture-queue-badge { margin-left: auto; min-width: 20px; padding: 2px 5px; border-radius: 5px; background: var(--accent); color: var(--text-on-accent); font-size: 12px; text-align: center; }
+@media (max-width: 960px) { .capture-queue-row { grid-template-columns: 76px minmax(0, 1fr); } .capture-queue-progress { grid-column: 2; } .capture-queue-action { grid-column: 2; } }
+@media (max-width: 600px) { .capture-queue { padding: 16px; } .capture-queue-row { gap: 12px; padding: 14px; } .capture-queue-header button { width: 100%; } .capture-queue-filters { gap: 8px; } .capture-queue-filters button { font-size: 13px; padding: 10px; } }
+
+/* Remove from queue and its confirm (14 Nov 2026). */
+.capture-queue-action { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.capture-queue-remove { font-size: 13px; }
+.capture-queue-confirm { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 0 0; }
+.capture-queue-confirm p { flex: 1 1 100%; margin: 0; }

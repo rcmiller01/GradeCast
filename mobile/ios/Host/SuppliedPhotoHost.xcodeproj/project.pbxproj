@@ -1,0 +1,40 @@
+// !$*UTF8*$!
+{
+    archiveVersion = 1;
+    classes = {};
+    objectVersion = 56;
+    objects = {
+        A00000000000000000000001 = { isa = PBXProject; attributes = { LastUpgradeCheck = 1600; }; buildConfigurationList = A00000000000000000000002; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base); mainGroup = A00000000000000000000003; productRefGroup = A00000000000000000000004; projectDirPath = ""; projectRoot = ""; targets = (A00000000000000000000005, B00000000000000000000001); packageReferences = (A00000000000000000000020); };
+        A00000000000000000000002 = { isa = XCConfigurationList; buildConfigurations = (A00000000000000000000010, A00000000000000000000011); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+        A00000000000000000000003 = { isa = PBXGroup; children = (A00000000000000000000006, B00000000000000000000002, A00000000000000000000004); sourceTree = "<group>"; };
+        A00000000000000000000004 = { isa = PBXGroup; children = (A00000000000000000000007, B00000000000000000000003); name = Products; sourceTree = "<group>"; };
+        A00000000000000000000005 = { isa = PBXNativeTarget; buildConfigurationList = A00000000000000000000012; buildPhases = (A00000000000000000000008, A00000000000000000000009); buildRules = (); dependencies = (); name = SuppliedPhotoHost; packageProductDependencies = (A00000000000000000000021, A00000000000000000000022); productName = SuppliedPhotoHost; productReference = A00000000000000000000007; productType = "com.apple.product-type.application"; };
+        A00000000000000000000006 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SuppliedPhotoHost.swift; sourceTree = "<group>"; };
+        A00000000000000000000007 = { isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SuppliedPhotoHost.app; sourceTree = BUILT_PRODUCTS_DIR; };
+        A00000000000000000000008 = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A00000000000000000000014); runOnlyForDeploymentPostprocessing = 0; };
+        A00000000000000000000009 = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (A00000000000000000000023, A00000000000000000000024); runOnlyForDeploymentPostprocessing = 0; };
+        A00000000000000000000010 = { isa = XCBuildConfiguration; buildSettings = { SDKROOT = iphoneos; SWIFT_VERSION = 5.0; IPHONEOS_DEPLOYMENT_TARGET = 16.0; }; name = Debug; };
+        A00000000000000000000011 = { isa = XCBuildConfiguration; buildSettings = { SDKROOT = iphoneos; SWIFT_VERSION = 5.0; IPHONEOS_DEPLOYMENT_TARGET = 16.0; }; name = Release; };
+        A00000000000000000000012 = { isa = XCConfigurationList; buildConfigurations = (A00000000000000000000015, A00000000000000000000016); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+        A00000000000000000000014 = { isa = PBXBuildFile; fileRef = A00000000000000000000006; };
+        A00000000000000000000015 = { isa = XCBuildConfiguration; buildSettings = { PRODUCT_BUNDLE_IDENTIFIER = org.comicgrader.SuppliedPhotoPreview; PRODUCT_NAME = "$(TARGET_NAME)"; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_UILaunchScreen_Generation = YES; INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES; TARGETED_DEVICE_FAMILY = "1,2"; SWIFT_EMIT_LOC_STRINGS = YES; }; name = Debug; };
+        A00000000000000000000016 = { isa = XCBuildConfiguration; buildSettings = { PRODUCT_BUNDLE_IDENTIFIER = org.comicgrader.SuppliedPhotoPreview; PRODUCT_NAME = "$(TARGET_NAME)"; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_UILaunchScreen_Generation = YES; INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES; TARGETED_DEVICE_FAMILY = "1,2"; SWIFT_EMIT_LOC_STRINGS = YES; }; name = Release; };
+        A00000000000000000000020 = { isa = XCLocalSwiftPackageReference; relativePath = ..; };
+        A00000000000000000000021 = { isa = XCSwiftPackageProductDependency; package = A00000000000000000000020; productName = SuppliedPhotoCore; };
+        A00000000000000000000022 = { isa = XCSwiftPackageProductDependency; package = A00000000000000000000020; productName = SuppliedPhotoUI; };
+        A00000000000000000000023 = { isa = PBXBuildFile; productRef = A00000000000000000000021; };
+        A00000000000000000000024 = { isa = PBXBuildFile; productRef = A00000000000000000000022; };
+
+        B00000000000000000000001 = { isa = PBXNativeTarget; buildConfigurationList = B00000000000000000000004; buildPhases = (B00000000000000000000005); buildRules = (); dependencies = (B00000000000000000000010); name = SuppliedPhotoHostUITests; productName = SuppliedPhotoHostUITests; productReference = B00000000000000000000003; productType = "com.apple.product-type.bundle.ui-testing"; };
+        B00000000000000000000002 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SuppliedPhotoHostUITests.swift; sourceTree = "<group>"; };
+        B00000000000000000000003 = { isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SuppliedPhotoHostUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+        B00000000000000000000004 = { isa = XCConfigurationList; buildConfigurations = (B00000000000000000000007, B00000000000000000000008); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+        B00000000000000000000005 = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (B00000000000000000000006); runOnlyForDeploymentPostprocessing = 0; };
+        B00000000000000000000006 = { isa = PBXBuildFile; fileRef = B00000000000000000000002; };
+        B00000000000000000000007 = { isa = XCBuildConfiguration; buildSettings = { PRODUCT_BUNDLE_IDENTIFIER = org.comicgrader.SuppliedPhotoPreview.UITests; PRODUCT_NAME = "$(TARGET_NAME)"; GENERATE_INFOPLIST_FILE = YES; TEST_TARGET_NAME = SuppliedPhotoHost; TARGETED_DEVICE_FAMILY = "1,2"; ALWAYS_SEARCH_USER_PATHS = NO; }; name = Debug; };
+        B00000000000000000000008 = { isa = XCBuildConfiguration; buildSettings = { PRODUCT_BUNDLE_IDENTIFIER = org.comicgrader.SuppliedPhotoPreview.UITests; PRODUCT_NAME = "$(TARGET_NAME)"; GENERATE_INFOPLIST_FILE = YES; TEST_TARGET_NAME = SuppliedPhotoHost; TARGETED_DEVICE_FAMILY = "1,2"; ALWAYS_SEARCH_USER_PATHS = NO; }; name = Release; };
+        B00000000000000000000009 = { isa = PBXContainerItemProxy; containerPortal = A00000000000000000000001; proxyType = 1; remoteGlobalIDString = A00000000000000000000005; remoteInfo = SuppliedPhotoHost; };
+        B00000000000000000000010 = { isa = PBXTargetDependency; target = A00000000000000000000005; targetProxy = B00000000000000000000009; };
+    };
+    rootObject = A00000000000000000000001;
+}

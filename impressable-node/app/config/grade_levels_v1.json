@@ -1,0 +1,41 @@
+{
+  "version": "levels_v1_draft3_20261113",
+  "status": "shadow_only",
+  "source": "docs/PLAN_20261111_grade_level_table_draft.md",
+  "notes": "Draft 3, 13 Nov 2026: edge wear added (Robert: one step lighter than surface wear). Draft 2 of the level table, as Robert read it on 11 Nov 2026 ('the rows read right'; 'i approve the scoring rule as shown'). Nothing in the product reads this file. A test keeps it equal to the table in the document.",
+  "ladder": [9.8, 9.6, 9.4, 9.2, 9.0, 8.5, 8.0, 7.5, 7.0, 6.5, 6.0, 5.5, 5.0, 4.5, 4.0, 3.5, 3.0, 2.5, 2.0, 1.8, 1.5, 1.0, 0.5],
+  "same_kind_exponent": 3,
+  "kinds_exponent": 2,
+  "past_severe_steps_per_doubling": 2,
+  "bend_lighter_by_bands": 1,
+  "kinds": {
+    "spine_stress":    {"levels": [9.8, 9.4, 9.0, 8.0, 7.0], "lowest": 6.0, "combine": "add", "bend_when_colour_not_broken": false},
+    "spine_issue":     {"levels": [9.0, 8.0, 7.5, 7.0, 6.0], "lowest": 1.8, "states": {"through": 1.8}},
+    "spine_roll":      {"levels": [9.4, 9.0, 8.0, 6.0, 4.0], "lowest": 4.0},
+    "spine_split":     {"levels": [9.0, 8.0, 7.5, 7.0, 6.0], "lowest": 1.8, "states": {"through": 1.8}},
+    "corner_wear":     {"levels": [9.6, 9.4, 9.2, 8.5, 7.0], "lowest": 5.0},
+    "tear_chip":       {"levels": [9.6, 9.2, 8.5, 7.5, 6.5], "lowest": 3.5},
+    "crease_bend":     {"levels": [9.6, 9.2, 8.5, 8.0, 7.0], "lowest": 4.5, "bend_when_colour_not_broken": true},
+    "missing_piece":   {"levels": [9.6, 9.0, 8.0, 6.5, 5.0], "lowest": 0.5, "states": {"third_of_cover": 0.5, "cover": 0.5}},
+    "staple_issue":    {"levels": [9.6, 9.2, 8.5, 7.0, 6.0], "lowest": 3.5, "two_at_severe": 3.5},
+    "detached_cover":  {"states": {"one_staple": 7.0, "detached": 4.0, "detached_split": 1.8}, "default_state": "detached", "lowest": 1.8, "combine": "worst"},
+    "stain":           {"levels": [9.0, 8.5, 7.5, 6.0, 4.5], "lowest": 2.0},
+    "water_damage":    {"levels": [9.0, 8.5, 7.5, 6.0, 4.5], "lowest": 2.0},
+    "foxing":          {"levels": [9.4, 9.0, 8.0, 7.0, 5.0], "lowest": 4.0},
+    "surface_wear":    {"levels": [9.4, 9.0, 8.5, 7.5, 6.0], "lowest": 6.0},
+    "edge_wear":       {"levels": [9.6, 9.2, 9.0, 8.0, 7.0], "lowest": 6.5},
+    "writing_marking": {"levels": [9.8, 9.4, 8.5, 7.5, 6.0], "lowest": 6.0},
+    "tape":            {"levels": [9.0, 8.0, 7.0, 5.5, 4.0], "lowest": 3.0},
+    "color_fading":    {"levels": [9.4, 9.0, 8.5, 6.0, 4.5], "lowest": 4.0}
+  },
+  "aliases": {
+    "staple_detached": {"kind": "staple_issue", "min_band": 4}
+  },
+  "page_quality_caps": {"light_tan": 8.5, "tan": 7.5, "slightly_brittle": 6.5, "brittle": 3.5},
+  "pressing": {
+    "notes": "From CGC's Grader Notes Guide: bends, and stress lines that do not break the colour, press out; most spine rolls press out; anything that breaks the colour keeps its effect. A defect whose colour break is not told is treated as broken.",
+    "removed": ["spine_roll"],
+    "removed_when_colour_not_broken": ["crease_bend", "spine_stress"]
+  },
+  "bands": {"negligible": 1, "trace": 1, "minor": 2, "moderate": 3, "major": 4, "severe": 5}
+}

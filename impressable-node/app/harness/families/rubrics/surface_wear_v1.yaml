@@ -1,0 +1,30 @@
+family_bucket: surface_wear
+version: "1"
+family_ruleset_version: "1.0"
+description: Surface scuffing, abrasion, gloss loss, and rub wear with broken color.
+impostor_patterns:
+  - lighting_sheen_without_color_break
+  - printed_texture_or_ink_gradient
+  - stain_discoloration_patch
+  - foxing_like_spotting
+boundary_guidance:
+  sheen_boundary: Strong challenger veto when the signal is lighting sheen or gloss change without a convincing color break.
+  stain_boundary: Prefer review when the patch reads tonal or residue-like rather than abrasion-driven.
+  foxing_boundary: Prefer review when spotting may be age-related rather than rub/scuff damage.
+severity_guidance:
+  trace: { score_range: "1-2", description: Tiny isolated rub or gloss disturbance. }
+  minor: { score_range: "3-4", description: Small scuffing visible on inspection. }
+  moderate: { score_range: "5-6", description: Clear abrasion or multiple scuffs with moderate spread. }
+  major: { score_range: "7-8", description: Broad wear zone or strong color loss. }
+  severe: { score_range: "9-10", description: Heavy abrasion dominating the cover presentation. }
+note_themes:
+  - color break presence
+  - amount of affected area
+  - concentrated rub versus widespread scuffing
+note_examples:
+  - Green front cover has broken-color scuff near logo box.
+  - Multiple broad rub zones across black background with paper exposure.
+model_version_refs:
+  detector: surface_wear_detector_v1_stub
+  challenger: surface_wear_challenger_v1_stub
+  severity: surface_wear_severity_v1_stub

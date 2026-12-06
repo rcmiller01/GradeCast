@@ -1,0 +1,68 @@
+<!-- @dsCard group="Foundations" -->
+<link rel="stylesheet" href="../_tokens.css">
+<link rel="stylesheet" href="../_kit.css">
+<style>
+  .bars div { display: flex; align-items: center; gap: var(--space-4); padding: 3px 0; }
+  .bars .k { font-family: var(--font-mono); font-size: 10px; color: var(--text-faint); width: 92px; flex: none; }
+  .bars .b { height: 12px; background: var(--teal); border-radius: 2px; opacity: .8; }
+  .radii { display: flex; gap: var(--space-3); flex-wrap: wrap; }
+  .radii div { width: 74px; height: 74px; background: var(--surface-2); border: 1px solid var(--border-strong); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px; font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); }
+  .elev { display: flex; gap: var(--space-4); flex-wrap: wrap; }
+  .elev div { width: 118px; height: 74px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); }
+  .sect { margin-top: var(--space-8); }
+</style>
+
+<div class="sheet">
+  <p class="sheet__title">Space · Radius · Elevation</p>
+
+  <p class="label">Spacing — a 4px rhythm</p>
+  <div class="bars" style="margin-top:10px">
+    <div><span class="k">1 · 4px</span><span class="b" style="width:4px"></span></div>
+    <div><span class="k">2 · 8px</span><span class="b" style="width:8px"></span></div>
+    <div><span class="k">3 · 12px</span><span class="b" style="width:12px"></span></div>
+    <div><span class="k">4 · 16px</span><span class="b" style="width:16px"></span></div>
+    <div><span class="k">6 · 24px</span><span class="b" style="width:24px"></span></div>
+    <div><span class="k">8 · 32px</span><span class="b" style="width:32px"></span></div>
+    <div><span class="k">12 · 48px</span><span class="b" style="width:48px"></span></div>
+  </div>
+
+  <div class="sect">
+    <p class="label">Radius</p>
+    <div class="radii" style="margin-top:10px">
+      <div style="border-radius:6px">sm 6</div>
+      <div style="border-radius:9px">md 9</div>
+      <div style="border-radius:12px">lg 12</div>
+      <div style="border-radius:16px">xl 16</div>
+      <div style="border-radius:20px">2xl 20</div>
+      <div style="border-radius:999px">full</div>
+    </div>
+  </div>
+
+  <div class="sect">
+    <p class="label">Elevation — used sparingly</p>
+    <div class="elev" style="margin-top:10px">
+      <div style="box-shadow:var(--sh-sm)">sm</div>
+      <div style="box-shadow:var(--sh-md)">md</div>
+      <div style="box-shadow:var(--sh-lg)">lg</div>
+    </div>
+  </div>
+
+  <div class="sect">
+    <p class="label">Native chrome</p>
+    <div class="row" style="margin-top:10px">
+      <span class="badge">bottom nav · 68px</span>
+      <span class="badge">top bar · 72px</span>
+      <span class="badge">phone frame · 375px</span>
+    </div>
+  </div>
+
+  <p class="note">
+    <strong>On a dark UI, borders do the work shadows do elsewhere.</strong> Four surface
+    levels plus a one-pixel border separate everything; elevation is reserved for things
+    that genuinely float above the page — sheets, the capture overlay, toasts. Reaching
+    for a shadow to separate two adjacent panels is the first step toward mud.
+    <br><br>
+    Radius carries hierarchy too: <strong>full</strong> for actions, <strong>xl</strong>
+    for cards, <strong>sm/md</strong> for dense inline chips. Three roles, not six choices.
+  </p>
+</div>

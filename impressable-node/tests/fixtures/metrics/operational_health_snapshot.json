@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "window_hours": 168,
+  "headline": {
+    "total_jobs": 22,
+    "total_defects_in": 286,
+    "total_defects_out": 37,
+    "high_trust_pct": 73.0,
+    "review_queue_families": 2
+  },
+  "review_burden_by_family": [
+    {
+      "family": "stain",
+      "review_required": 5,
+      "review_rate": 1.0
+    },
+    {
+      "family": "foxing",
+      "review_required": 5,
+      "review_rate": 1.0
+    }
+  ],
+  "challenger_veto_rate_by_family": [
+    {
+      "family": "stain",
+      "combined_fp_rate": 0.8,
+      "m2f_rejection_rate": 0.8,
+      "vlm_refute_rate": 0.0
+    },
+    {
+      "family": "foxing",
+      "combined_fp_rate": 0.6,
+      "m2f_rejection_rate": 0.5,
+      "vlm_refute_rate": 1.0
+    },
+    {
+      "family": "writing_marking",
+      "combined_fp_rate": 0.3333,
+      "m2f_rejection_rate": 0.4,
+      "vlm_refute_rate": 0.0
+    },
+    {
+      "family": "crease_bend",
+      "combined_fp_rate": 0.2857,
+      "m2f_rejection_rate": 0.3333,
+      "vlm_refute_rate": 0.0
+    },
+    {
+      "family": "spine_stress",
+      "combined_fp_rate": 0.25,
+      "m2f_rejection_rate": 0.2857,
+      "vlm_refute_rate": 0.0
+    }
+  ],
+  "severity_disagreement_by_family": [
+    {
+      "family": "crease_bend",
+      "compared": 5,
+      "disagrees": 5,
+      "disagree_rate": 1.0,
+      "mean_gap": 2.0
+    },
+    {
+      "family": "writing_marking",
+      "compared": 5,
+      "disagrees": 5,
+      "disagree_rate": 1.0,
+      "mean_gap": 2.0
+    },
+    {
+      "family": "tape",
+      "compared": 3,
+      "disagrees": 3,
+      "disagree_rate": 1.0,
+      "mean_gap": 1.0
+    },
+    {
+      "family": "corner_wear",
+      "compared": 5,
+      "disagrees": 0,
+      "disagree_rate": 0.0,
+      "mean_gap": 0.0
+    }
+  ],
+  "top_impostors_by_family": [
+    {
+      "family": "writing_marking",
+      "impostor_hypothesis": "scanner_color_noise",
+      "count": 5
+    },
+    {
+      "family": "stain",
+      "impostor_hypothesis": "uncertain_age_toning",
+      "count": 5
+    },
+    {
+      "family": "foxing",
+      "impostor_hypothesis": "stain_like_irregular_patch",
+      "count": 5
+    }
+  ],
+  "trust_tier_distribution": {
+    "confirmed": {
+      "count": 0,
+      "pct": 0.0
+    },
+    "high": {
+      "count": 27,
+      "pct": 73.0
+    },
+    "marginal": {
+      "count": 5,
+      "pct": 13.5
+    },
+    "untrusted": {
+      "count": 5,
+      "pct": 13.5
+    }
+  },
+  "provenance_coverage_rate": 1.0,
+  "bridge_retirement_eligible": false,
+  "bridge_retirement_failures": [
+    "family_coverage_rate"
+  ]
+}

@@ -1,0 +1,26 @@
+family_bucket: tear_chip_loss
+version: "1"
+family_ruleset_version: "1.0"
+description: Tears, edge nicks, chips, and missing-paper loss defects.
+impostor_patterns:
+  - corner_edge_wear_without_material_loss
+  - printed_white_border_or_art_boundary
+  - scanner_crop_edge
+  - staple_shadow_or_fold_line
+severity_guidance:
+  trace: { score_range: "1-2", description: Micronick or tiny edge lift with negligible loss. }
+  minor: { score_range: "3-4", description: Small tear or chip with limited visibility. }
+  moderate: { score_range: "5-6", description: Clear tear or chip affecting presentation. }
+  major: { score_range: "7-8", description: Large tear, corner loss, or multiple missing-paper events. }
+  severe: { score_range: "9-10", description: Structural loss that strongly caps grade. }
+note_themes:
+  - exact location and orientation
+  - whether paper is actually missing
+  - propagation from edge, corner, or interior
+note_examples:
+  - Small bottom-edge chip with missing paper and rough fiber edge.
+  - Long top-edge tear extending inward from border into artwork.
+model_version_refs:
+  detector: tear_chip_loss_detector_v1_stub
+  challenger: tear_chip_loss_challenger_v1_stub
+  severity: tear_chip_loss_severity_v1_stub

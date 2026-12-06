@@ -1,0 +1,73 @@
+{
+ "metadata": {
+  "comic_id": "comic-pending"
+ },
+ "grade_report": {
+  "comic_id": "comic-pending",
+  "current_grade": null,
+  "potential_grade": null,
+  "grade_confidence": 1.0,
+  "grade_range": null,
+  "grading_status": "pending_audit",
+  "audit_lock_required": true,
+  "audit_locked": false,
+  "dimension_scores": {},
+  "breakdown_by_category": [],
+  "worst_defects": [],
+  "defects_accepted": 0,
+  "defects_pending_review": 0,
+  "views_analyzed": 2,
+  "analysis_complete": false,
+  "pressing_recommendation": null,
+  "pressing_improvement": null,
+  "pressable_defect_ids": [],
+  "non_pressable_defect_ids": [],
+  "estimated_current_value": null,
+  "estimated_pressed_value": null,
+  "estimated_pressing_cost": null,
+  "estimated_grading_fee": null,
+  "pressing_roi_percentage": null,
+  "caps_applied": [],
+  "per_defect_attribution": [
+   {
+    "detection_id": "det-101",
+    "defect_type": "spine_stress",
+    "source_class": "spine_issue",
+    "severity_band": "light",
+    "points": 0.6
+   },
+   {
+    "detection_id": "det-102",
+    "defect_type": "corner_wear",
+    "source_class": "corner_wear",
+    "severity_band": "light",
+    "points": 0.2
+   },
+   {
+    "detection_id": "det-103",
+    "defect_type": "foxing",
+    "source_class": "foxing",
+    "severity_band": "light",
+    "points": 0.1
+   }
+  ],
+  "cap_absorptions": [],
+  "current_score": 93.0,
+  "total_deduction": 0.9,
+  "gross_deduction": 0.9,
+  "warnings": [],
+  "provenance": null
+ },
+ "provenance": {
+  "schema_version": "1.0.0",
+  "rubric_version": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "policy_version": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "harness_version": "unknown",
+  "model_refs": {
+   "yolo": "yolo26s",
+   "qwen": "qwen3-vl-235b-a22b-instruct"
+  },
+  "pipeline_run_id": "00000000-0000-4000-8000-000000000002",
+  "created_at": "2026-08-23T00:00:00+00:00"
+ }
+}

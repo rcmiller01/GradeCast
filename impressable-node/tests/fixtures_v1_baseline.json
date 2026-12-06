@@ -1,0 +1,104 @@
+{
+  "clean": {
+    "current_grade": 10.0,
+    "potential_grade": 10.0,
+    "total_deduction": 0,
+    "caps_applied": [],
+    "breakdown": {}
+  },
+  "minor_corner_edge": {
+    "current_grade": 9.6,
+    "potential_grade": 9.6,
+    "total_deduction": 0.45000000000000007,
+    "caps_applied": [],
+    "breakdown": {
+      "edge_integrity": 0.15000000000000002,
+      "corner_integrity": 0.30000000000000004
+    }
+  },
+  "moderate_wear": {
+    "current_grade": 8.5,
+    "potential_grade": 8.5,
+    "total_deduction": 1.4749999999999999,
+    "caps_applied": [],
+    "breakdown": {
+      "surface_integrity": 0.5,
+      "edge_integrity": 0.44999999999999996,
+      "corner_integrity": 0.5249999999999999
+    }
+  },
+  "spine_heavy": {
+    "current_grade": 8.5,
+    "potential_grade": 8.5,
+    "total_deduction": 1.4000000000000001,
+    "caps_applied": [],
+    "breakdown": {
+      "edge_integrity": 0.30000000000000004,
+      "derived.spine_integrity": 1.1
+    }
+  },
+  "structural_severe": {
+    "current_grade": 4.0,
+    "potential_grade": 4.0,
+    "total_deduction": 3.0,
+    "caps_applied": [
+      "structural_damage_severe"
+    ],
+    "breakdown": {
+      "surface_integrity": 1.0,
+      "structural_integrity": 2.0
+    }
+  },
+  "structural_moderate": {
+    "current_grade": 6.5,
+    "potential_grade": 6.5,
+    "total_deduction": 1.25,
+    "caps_applied": [
+      "structural_damage_moderate"
+    ],
+    "breakdown": {
+      "structural_integrity": 1.25
+    }
+  },
+  "restoration_case": {
+    "current_grade": 6.0,
+    "potential_grade": 6.0,
+    "total_deduction": 1.5,
+    "caps_applied": [
+      "restoration_detected"
+    ],
+    "breakdown": {
+      "surface_integrity": 0.6,
+      "manufacturing_anomalies": 0.8999999999999999
+    }
+  },
+  "contamination_severe": {
+    "current_grade": 5.0,
+    "potential_grade": 5.0,
+    "total_deduction": 1.25,
+    "caps_applied": [
+      "contamination_severe"
+    ],
+    "breakdown": {
+      "surface_integrity": 0.4,
+      "surface_contamination": 0.85
+    }
+  },
+  "heavy_all_over": {
+    "current_grade": 3.5,
+    "potential_grade": 4.0,
+    "total_deduction": 6.2749999999999995,
+    "caps_applied": [
+      "structural_damage_moderate"
+    ],
+    "breakdown": {
+      "surface_integrity": 1.4,
+      "edge_integrity": 0.8999999999999999,
+      "corner_integrity": 0.8999999999999999,
+      "structural_integrity": 1.125,
+      "surface_contamination": 0.4,
+      "derived.spine_integrity": 1.3,
+      "derived.staple_condition": 0.25
+    }
+  }
+}

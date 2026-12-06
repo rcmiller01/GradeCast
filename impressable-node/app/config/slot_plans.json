@@ -1,0 +1,278 @@
+{
+    "capture_submission_default_required_slots": ["front_flat", "back_flat"],
+    "plans": {
+        "raw_premium_v2": {
+            "version": 1,
+            "deprecated": false,
+            "capture_api_enabled": true,
+            "slab_switches_to": "slab_v1",
+            "slots": [
+                {
+                    "id": "front_flat",
+                    "archetype": "flat",
+                    "order": 1,
+                    "required_for_capture": true,
+                    "required_for_finalization": true,
+                    "guide_text_key": "guide.front_flat"
+                },
+                {
+                    "id": "front_angled",
+                    "archetype": "angled",
+                    "order": 2,
+                    "required_for_capture": true,
+                    "required_for_finalization": true,
+                    "guide_text_key": "guide.front_angled"
+                },
+                {
+                    "id": "back_flat",
+                    "archetype": "flat",
+                    "order": 3,
+                    "required_for_capture": true,
+                    "required_for_finalization": true,
+                    "guide_text_key": "guide.back_flat"
+                },
+                {
+                    "id": "back_angled",
+                    "archetype": "angled",
+                    "order": 4,
+                    "required_for_capture": true,
+                    "required_for_finalization": true,
+                    "guide_text_key": "guide.back_angled"
+                },
+                {
+                    "id": "centerfold",
+                    "archetype": "centerfold",
+                    "order": 5,
+                    "required_for_capture": true,
+                    "required_for_finalization": true,
+                    "guide_text_key": "guide.centerfold"
+                }
+            ]
+        },
+        "five_view_acquisition_v1": {
+            "version": 1,
+            "deprecated": false,
+            "capture_api_enabled": true,
+            "capture_submission_required_slots": [
+                "front_flat",
+                "front_angled",
+                "back_flat",
+                "back_angled",
+                "centerfold"
+            ],
+            "slab_switches_to": null,
+            "slots": [
+                {
+                    "id": "front_flat",
+                    "archetype": "flat",
+                    "order": 1,
+                    "required_for_capture": true,
+                    "required_for_finalization": true,
+                    "guide_text_key": "guide.front_flat"
+                },
+                {
+                    "id": "front_angled",
+                    "archetype": "angled",
+                    "order": 2,
+                    "required_for_capture": true,
+                    "required_for_finalization": true,
+                    "guide_text_key": "guide.front_angled"
+                },
+                {
+                    "id": "back_flat",
+                    "archetype": "flat",
+                    "order": 3,
+                    "required_for_capture": true,
+                    "required_for_finalization": true,
+                    "guide_text_key": "guide.back_flat"
+                },
+                {
+                    "id": "back_angled",
+                    "archetype": "angled",
+                    "order": 4,
+                    "required_for_capture": true,
+                    "required_for_finalization": true,
+                    "guide_text_key": "guide.back_angled"
+                },
+                {
+                    "id": "centerfold",
+                    "archetype": "centerfold",
+                    "order": 5,
+                    "required_for_capture": true,
+                    "required_for_finalization": true,
+                    "guide_text_key": "guide.centerfold"
+                }
+            ]
+        },
+        "raw_premium_v1": {
+            "version": 1,
+            "deprecated": true,
+            "deprecation_note": "Prior mobile spec; superseded by raw_premium_v2 (spine slot dropped per PRD Q4). Kept for continuity.",
+            "slab_switches_to": "slab_v1",
+            "slots": [
+                {
+                    "id": "front_flat",
+                    "archetype": "flat",
+                    "order": 1,
+                    "required_for_capture": true,
+                    "required_for_finalization": true,
+                    "guide_text_key": "guide.front_flat"
+                },
+                {
+                    "id": "front_angled",
+                    "archetype": "angled",
+                    "order": 2,
+                    "required_for_capture": true,
+                    "required_for_finalization": true,
+                    "guide_text_key": "guide.front_angled"
+                },
+                {
+                    "id": "back_flat",
+                    "archetype": "flat",
+                    "order": 3,
+                    "required_for_capture": true,
+                    "required_for_finalization": true,
+                    "guide_text_key": "guide.back_flat"
+                },
+                {
+                    "id": "back_angled",
+                    "archetype": "angled",
+                    "order": 4,
+                    "required_for_capture": true,
+                    "required_for_finalization": true,
+                    "guide_text_key": "guide.back_angled"
+                },
+                {
+                    "id": "spine",
+                    "archetype": "spine",
+                    "order": 5,
+                    "required_for_capture": true,
+                    "required_for_finalization": true,
+                    "guide_text_key": "guide.spine"
+                },
+                {
+                    "id": "centerfold",
+                    "archetype": "centerfold",
+                    "order": 6,
+                    "required_for_capture": true,
+                    "required_for_finalization": true,
+                    "guide_text_key": "guide.centerfold"
+                }
+            ]
+        },
+        "slab_v1": {
+            "version": 1,
+            "deprecated": false,
+            "capture_api_enabled": false,
+            "slab_switches_to": null,
+            "slots": [
+                {
+                    "id": "front_flat",
+                    "archetype": "flat",
+                    "order": 1,
+                    "required_for_capture": true,
+                    "required_for_finalization": true,
+                    "guide_text_key": "guide.slab_front"
+                },
+                {
+                    "id": "back_flat",
+                    "archetype": "flat",
+                    "order": 2,
+                    "required_for_capture": true,
+                    "required_for_finalization": true,
+                    "guide_text_key": "guide.slab_back"
+                }
+            ]
+        },
+        "web_import_v1": {
+            "version": 1,
+            "deprecated": false,
+            "capture_api_enabled": false,
+            "slab_switches_to": null,
+            "slots": [
+                {
+                    "id": "front_flat",
+                    "archetype": "flat",
+                    "order": 1,
+                    "required_for_capture": false,
+                    "required_for_finalization": true,
+                    "guide_text_key": "guide.web_front"
+                },
+                {
+                    "id": "back_flat",
+                    "archetype": "flat",
+                    "order": 2,
+                    "required_for_capture": false,
+                    "required_for_finalization": true,
+                    "guide_text_key": "guide.web_back"
+                }
+            ]
+        },
+        "legacy_premium_v1": {
+            "version": 1,
+            "deprecated": true,
+            "deprecation_note": "Documents routes_premium_jobs.py behavior exactly: four uploadable slots, only front+back gate finalization. Migrated by wo20260822C.",
+            "slab_switches_to": null,
+            "slots": [
+                {
+                    "id": "front_flat",
+                    "archetype": "flat",
+                    "order": 1,
+                    "required_for_capture": false,
+                    "required_for_finalization": true,
+                    "guide_text_key": "guide.front_flat"
+                },
+                {
+                    "id": "back_flat",
+                    "archetype": "flat",
+                    "order": 2,
+                    "required_for_capture": false,
+                    "required_for_finalization": true,
+                    "guide_text_key": "guide.back_flat"
+                },
+                {
+                    "id": "front_angled",
+                    "archetype": "angled",
+                    "order": 3,
+                    "required_for_capture": false,
+                    "required_for_finalization": false,
+                    "guide_text_key": "guide.front_angled"
+                },
+                {
+                    "id": "centerfold",
+                    "archetype": "centerfold",
+                    "order": 4,
+                    "required_for_capture": false,
+                    "required_for_finalization": false,
+                    "guide_text_key": "guide.centerfold"
+                }
+            ]
+        },
+        "audit_single_v1": {
+            "version": 1,
+            "deprecated": false,
+            "capture_api_enabled": false,
+            "deprecation_note": "Amended by wo20260822C: back_flat added as uploadable-but-not-required because the existing audit_single flow accepts EITHER flat cover (exactly one). Requiredness stays front_flat only.",
+            "slab_switches_to": null,
+            "slots": [
+                {
+                    "id": "front_flat",
+                    "archetype": "flat",
+                    "order": 1,
+                    "required_for_capture": false,
+                    "required_for_finalization": true,
+                    "guide_text_key": "guide.audit_single"
+                },
+                {
+                    "id": "back_flat",
+                    "archetype": "flat",
+                    "order": 2,
+                    "required_for_capture": false,
+                    "required_for_finalization": false,
+                    "guide_text_key": "guide.audit_single_back"
+                }
+            ]
+        }
+    },
+    "default_plan": null
+}

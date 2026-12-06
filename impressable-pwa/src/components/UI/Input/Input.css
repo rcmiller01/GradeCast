@@ -1,0 +1,138 @@
+/* Input Component Styles */
+
+.input-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.input-full {
+  width: 100%;
+}
+
+.input-label {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+.input-container {
+  display: flex;
+  align-items: stretch;
+  position: relative;
+  background-color: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  transition: all var(--transition-fast);
+  overflow: hidden;
+}
+
+.input-container:hover {
+  border-color: var(--color-text-muted);
+}
+
+.input-container:focus-within {
+  border-color: var(--accent-teal);
+  box-shadow: 0 0 0 3px var(--focus-glow);
+}
+
+.input-container.input-error {
+  border-color: var(--color-error);
+}
+
+.input-container.input-error:focus-within {
+  box-shadow: 0 0 0 3px var(--color-error-light);
+}
+
+.input-field {
+  flex: 1;
+  height: 40px;
+  padding: 0 var(--space-3);
+  border: none;
+  background: transparent;
+  font-size: var(--text-sm);
+  color: var(--color-text);
+  outline: none;
+  min-width: 0;
+}
+
+.input-field::placeholder {
+  color: var(--color-text-muted);
+}
+
+.input-field:disabled {
+  background-color: var(--color-surface);
+  cursor: not-allowed;
+}
+
+/* Icons */
+.input-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+.input-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.input-icon-left {
+  padding-left: var(--space-3);
+}
+
+.input-icon-right {
+  padding-right: var(--space-3);
+}
+
+.input-has-left-icon .input-field {
+  padding-left: var(--space-1);
+}
+
+.input-has-right-icon .input-field {
+  padding-right: var(--space-1);
+}
+
+/* Addons */
+.input-addon {
+  display: flex;
+  align-items: center;
+  padding: 0 var(--space-3);
+  background-color: var(--color-surface);
+  border-color: var(--color-border);
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.input-addon-left {
+  border-right: 1px solid var(--color-border);
+}
+
+.input-addon-right {
+  border-left: 1px solid var(--color-border);
+}
+
+/* Messages */
+.input-message {
+  font-size: var(--text-sm);
+  margin-top: var(--space-1);
+}
+
+.input-message-error {
+  color: var(--color-error);
+}
+
+.input-message-hint {
+  color: var(--color-text-muted);
+}
+
+/* Textarea variant using same styles */
+textarea.input-field {
+  height: auto;
+  min-height: 80px;
+  padding: var(--space-3);
+  resize: vertical;
+}

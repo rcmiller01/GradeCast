@@ -1,0 +1,121 @@
+{
+  "fixture_id": "spine_dominant",
+  "description": "Spine-dominant damage: spine_stress (major, HIGH) + spine_stress (moderate, CONFIRMED) + minor corner_wear. Tests spine family gate and grade caps.",
+  "expected_grade_min": 3.0,
+  "expected_grade_max": 7.5,
+  "intake": {
+    "submission_id": "sub-spine-001",
+    "comic_id": "comic-spine-001",
+    "requested_views": ["front_flat", "back_flat", "front_angled"]
+  },
+  "metadata": {
+    "title": "Fantastic Four",
+    "issue_number": "1",
+    "publisher": "Marvel",
+    "year": "1961",
+    "variant": null,
+    "confirmed": true
+  },
+  "scout_output": [
+    {"detection_id": "det-s-001", "bbox": [3.0, 80.0, 12.0, 450.0], "confidence": 0.93, "class_name": "spine_stress", "class_id": 0, "source": "yolo", "view": "front_flat"},
+    {"detection_id": "det-s-002", "bbox": [0.0, 200.0, 8.0, 180.0], "confidence": 0.85, "class_name": "spine_stress", "class_id": 0, "source": "yolo", "view": "front_flat"},
+    {"detection_id": "det-s-003", "bbox": [780.0, 10.0, 12.0, 12.0], "confidence": 0.77, "class_name": "corner_wear", "class_id": 1, "source": "yolo", "view": "front_flat"}
+  ],
+  "lane_outputs": {
+    "det-s-001": {
+      "detector": {"detection_id": "det-s-001", "bbox": [3.0, 80.0, 12.0, 450.0], "confidence": 0.93, "class_name": "spine_stress", "class_id": 0, "source": "yolo", "view": "front_flat"},
+      "challenger": {"detection_id": "det-s-001", "verdict": "confirm", "adjusted_confidence": 0.94, "adjusted_severity": 3, "color_break": true, "pressable": false, "reason": "Major spine stress with heavy color roll throughout", "challenger_name": "qwen_judge"},
+      "severity": {"detection_id": "det-s-001", "severity_level": "major", "color_break": true, "pressable": false, "description": "Major spine stress, full length with color breaks", "confidence": 0.94}
+    },
+    "det-s-002": {
+      "detector": {"detection_id": "det-s-002", "bbox": [0.0, 200.0, 8.0, 180.0], "confidence": 0.85, "class_name": "spine_stress", "class_id": 0, "source": "yolo", "view": "front_flat"},
+      "challenger": {"detection_id": "det-s-002", "verdict": "confirm", "adjusted_confidence": 0.86, "adjusted_severity": 2, "color_break": true, "pressable": false, "reason": "Partial spine split in mid-section", "challenger_name": "qwen_judge"},
+      "severity": {"detection_id": "det-s-002", "severity_level": "moderate", "color_break": true, "pressable": false, "description": "Partial spine split, moderate length", "confidence": 0.86}
+    },
+    "det-s-003": {
+      "detector": {"detection_id": "det-s-003", "bbox": [780.0, 10.0, 12.0, 12.0], "confidence": 0.77, "class_name": "corner_wear", "class_id": 1, "source": "yolo", "view": "front_flat"},
+      "challenger": {"detection_id": "det-s-003", "verdict": "confirm", "adjusted_confidence": 0.78, "adjusted_severity": 1, "color_break": false, "pressable": true, "reason": "Minor corner blunting, no color break", "challenger_name": "qwen_judge"},
+      "severity": {"detection_id": "det-s-003", "severity_level": "minor", "color_break": false, "pressable": true, "description": "Minor top-right corner blunting", "confidence": 0.78}
+    }
+  },
+  "defects": [
+    {
+      "id": "def-s-001",
+      "defect_type": "spine_stress",
+      "class_id": 0,
+      "view": "front_flat",
+      "bbox": [3.0, 80.0, 12.0, 450.0],
+      "confidence": 0.94,
+      "severity": "major",
+      "color_break": true,
+      "consensus_count": 3,
+      "consensus_sources": ["yolo", "vlm", "clean_diff"],
+      "detection_source": "fused",
+      "proximity_zones": ["spine"],
+      "normalized_center": [0.01, 0.5],
+      "geometry": {"area_px": 5400.0, "area_pct": 0.675, "length_px": 450.0, "width_px": 12.0, "aspect_ratio": 37.5, "perimeter_px": 924.0},
+      "vlm_severity": "major",
+      "vlm_description": "Major spine stress with heavy roll and color breaks throughout length",
+      "vlm_confidence_adjustment": 0.01,
+      "gemma_description": "Severe spine rolling with pronounced color breaks, full length affected",
+      "gemma_severity": 7,
+      "gemma_likely_defect": true,
+      "depth_assessment": "deep",
+      "pressing_difficulty": "difficult",
+      "is_duplicate": false
+    },
+    {
+      "id": "def-s-002",
+      "defect_type": "spine_stress",
+      "class_id": 0,
+      "view": "front_flat",
+      "bbox": [0.0, 200.0, 8.0, 180.0],
+      "confidence": 0.86,
+      "severity": "moderate",
+      "color_break": true,
+      "consensus_count": 2,
+      "consensus_sources": ["yolo", "vlm"],
+      "detection_source": "fused",
+      "proximity_zones": ["spine"],
+      "normalized_center": [0.005, 0.29],
+      "geometry": {"area_px": 1440.0, "area_pct": 0.18, "length_px": 180.0, "width_px": 8.0, "aspect_ratio": 22.5, "perimeter_px": 376.0},
+      "vlm_severity": "moderate",
+      "vlm_description": "Partial spine split in upper-middle section, approximately 2 inches",
+      "vlm_confidence_adjustment": 0.01,
+      "depth_assessment": "structural",
+      "pressing_difficulty": "impossible",
+      "is_duplicate": false
+    },
+    {
+      "id": "def-s-003",
+      "defect_type": "corner_wear",
+      "class_id": 1,
+      "view": "front_flat",
+      "bbox": [780.0, 10.0, 12.0, 12.0],
+      "confidence": 0.78,
+      "severity": "minor",
+      "color_break": false,
+      "consensus_count": 2,
+      "consensus_sources": ["yolo", "vlm"],
+      "detection_source": "fused",
+      "proximity_zones": ["corner_tr"],
+      "normalized_center": [0.99, 0.016],
+      "geometry": {"area_px": 144.0, "area_pct": 0.018, "length_px": 12.0, "width_px": 12.0, "aspect_ratio": 1.0, "perimeter_px": 48.0},
+      "vlm_severity": "minor",
+      "vlm_description": "Minor top-right corner blunting, no color break",
+      "vlm_confidence_adjustment": 0.01,
+      "gemma_description": "Slight corner rounding, minimal wear",
+      "gemma_severity": 2,
+      "gemma_likely_defect": true,
+      "depth_assessment": "surface",
+      "pressing_difficulty": "easy",
+      "is_duplicate": false
+    }
+  ],
+  "review_decisions": [],
+  "result_meta": {
+    "views_processed": 3,
+    "page_quality": "off-white",
+    "warnings": []
+  }
+}

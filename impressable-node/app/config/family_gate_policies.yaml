@@ -1,0 +1,384 @@
+# family_gate_policies.yaml
+# Per-family existence gate policies for the premium detection pipeline.
+#
+# The FamilyExistenceGate uses these policies to decide whether a detection
+# should be accepted (HIGH/CONFIRMED), escalated to review (REVIEW), or
+# rejected (REJECTED). Policies are keyed by family name and each defect class
+# belongs to exactly one family.
+#
+# Fields per family:
+#   family_name                  : Identifier used in ExistenceGateResult
+#   classes                      : Defect class names this family owns
+#   iou_stability_min            : Minimum IoU with any reference bbox to claim
+#                                  stable localization. Below this threshold,
+#                                  the tier is capped at CONFIRMED.
+#   trust_blocking_impostors     : Challenger labels that BLOCK Tier A (HIGH).
+#                                  If VLM or heuristics identify any of these,
+#                                  the tier drops to at most REVIEW.
+#   severity_disagreement_max    : Maximum severity levels apart (0–4 scale:
+#                                  NEGLIGIBLE=0, MINOR=1, MODERATE=2, MAJOR=3,
+#                                  SEVERE=4) before routing to REVIEW.
+#   escalation_impostors         : Challenger labels that trigger escalation.
+#                                  Weaker than trust_blocking — prevents
+#                                  CONFIRMED but allows HIGH if confidence is
+#                                  strong and localization is stable.
+#   high_tier_min_confidence     : Minimum yolo_confidence to achieve HIGH tier.
+#   confirmed_tier_min_confidence: Minimum confidence for CONFIRMED (else REVIEW).
+#
+# Severity scale used for disagreement computation:
+#   NEGLIGIBLE=0, MINOR=1, MODERATE=2, MAJOR=3, SEVERE=4
+
+version: "1.0"
+families:
+
+  # -------------------------------------------------------------------------
+  # SpineLane — spine_stress, spine_issue
+  #
+  # Spine defects are narrow, elongated structures along the book spine.
+  # IoU stability is set low: spine ticks are sub-mm features and YOLO bboxes
+  # are inherently imprecise on narrow structures.
+  #
+  # Key impostors:
+  #   binding_shadow   — dark vertical line cast by book binding curvature
+  #   fold_line        — legitimate spine fold visible in every book
+  #   scanner_artifact — edge artifacts from flatbed scanner lip
+  #   book_edge_shadow — shadow at the very edge of the scan area
+  #
+  # Severity disagreement is permissive (max=2): spine severity is harder to
+  # judge because ticks can look similar across severity levels in crops.
+  # -------------------------------------------------------------------------
+  spine:
+    family_name: spine
+    classes:
+      - spine_stress
+      - spine_issue
+    iou_stability_min: 0.20
+    trust_blocking_impostors:
+      - binding_shadow
+      - fold_line
+      - scanner_artifact
+      - book_edge_shadow
+    severity_disagreement_max: 2
+    escalation_impostors:
+      - binding_shadow
+      - fold_line
+      - scanner_artifact
+      - book_edge_shadow
+      - vertical_art_line
+      - barcode_line
+      - staple_crease_line
+    high_tier_min_confidence: 0.55
+    confirmed_tier_min_confidence: 0.35
+
+  # -------------------------------------------------------------------------
+  # CornerLane — corner_wear
+  #
+  # Corner wear is anchored to image corners — spatial priors help localize.
+  # IoU stability is medium: corners are spatially constrained so a well-placed
+  # bbox should overlap any reference well.
+  #
+  # Key impostors:
+  #   page_edge        — scan boundary shadow mimicking corner rounding
+  #   shadow_artifact  — lighting gradient at corners from scan setup
+  #   scanner_vignette — dark vignette from cheap flatbed scanners
+  #   fold_corner      — legitimate fold of the cover (not damage)
+  #
+  # Severity disagreement is tight (max=1): corner wear severity is relatively
+  # binary (worn vs not worn) and VLM/heuristics should agree closely.
+  # -------------------------------------------------------------------------
+  corner:
+    family_name: corner
+    classes:
+      - corner_wear
+    iou_stability_min: 0.30
+    trust_blocking_impostors:
+      - page_edge
+      - shadow_artifact
+      - scanner_vignette
+      - fold_corner
+    severity_disagreement_max: 1
+    escalation_impostors:
+      - page_edge
+      - shadow_artifact
+      - scanner_vignette
+      - fold_corner
+      - lighting_gradient
+      - cover_curl_shadow
+    high_tier_min_confidence: 0.55
+    confirmed_tier_min_confidence: 0.35
+
+  # -------------------------------------------------------------------------
+  # StainFoxingLane — stain, foxing, water_damage, color_fading
+  #
+  # These are blobby / diffuse area defects with relatively well-defined
+  # boundaries. IoU stability is set higher because blobs should be
+  # consistently localized — lower IoU suggests the detector may be finding
+  # a false pattern.
+  #
+  # Key impostors (root causes of >50% M2F challenger veto rate):
+  #   printing_artifact   — halftone rosette or ink bleed from the press
+  #   paper_aging         — uniform yellowing (global toning, not localized stain)
+  #   lighting_artifact   — uneven illumination from scan setup
+  #   halftone_pattern    — the dot pattern of comic printing mistaken for foxing
+  #   printing_halftone   — specific halftone dot grid in printed ink area
+  #   uniform_toning      — even yellowing/browning across entire visible area;
+  #                         paper age effect, not a localized stain
+  #   scanner_glare       — bright specular highlight or color cast from scan lamp
+  #
+  # trust_blocking_impostors also extended: any of these three clear negatives
+  # must block Tier A (HIGH) because they are unambiguous non-defects.
+  #
+  # Severity disagreement is tight (max=1): stain/foxing severity is more
+  # objective (area-based) and both VLM and heuristics should agree closely.
+  # -------------------------------------------------------------------------
+  stain_foxing:
+    family_name: stain_foxing
+    classes:
+      - stain
+      - foxing
+      - water_damage
+    iou_stability_min: 0.35
+    trust_blocking_impostors:
+      - printing_artifact
+      - paper_aging
+      - lighting_artifact
+      - halftone_pattern
+      - printing_halftone
+      - uniform_toning
+      - scanner_glare
+    severity_disagreement_max: 1
+    escalation_impostors:
+      - printing_artifact
+      - paper_aging
+      - lighting_artifact
+      - halftone_pattern
+      - printing_halftone
+      - uniform_toning
+      - scanner_glare
+      - artwork_shading
+      - ink_bleed
+      - scan_noise
+      - toning_gradient
+    high_tier_min_confidence: 0.55
+    confirmed_tier_min_confidence: 0.38
+
+  # -------------------------------------------------------------------------
+  # TearCreaseLane — tear_chip, crease_bend, missing_piece
+  #
+  # Sharp-boundary defects from physical damage. IoU stability is medium:
+  # tears have hard edges but their extent varies — some bboxes are tight,
+  # others include surrounding deformation.
+  #
+  # Key impostors:
+  #   fold_line              — legitimate spine/cover fold (not damage)
+  #   page_boundary          — scan boundary mistaken for a paper edge tear
+  #   art_line               — dark line in the artwork (panel border, bold art)
+  #   cover_art_crease       — intentional fold in the cover art design
+  #
+  # Severity disagreement is tight (max=1): with the explicit crease rubric
+  # criteria (trace/minor/moderate/major/severe defined by structural depth and
+  # color-break status rather than area alone), VLM and heuristics should agree.
+  # The heuristic uses aspect-ratio-aware bands for crease_bend so that elongated
+  # linear creases (aspect_ratio > 3) are rated at least MODERATE when visible,
+  # matching VLM judgment that a cross-cover crease is not merely MINOR.
+  # -------------------------------------------------------------------------
+  tear_crease:
+    family_name: tear_crease
+    classes:
+      - tear_chip
+      - crease_bend
+      - missing_piece
+    iou_stability_min: 0.30
+    trust_blocking_impostors:
+      - fold_line
+      - page_boundary
+      - art_line
+      - cover_art_crease
+    severity_disagreement_max: 1
+    escalation_impostors:
+      - fold_line
+      - page_boundary
+      - art_line
+      - cover_art_crease
+      - binding_impression
+      - print_registration_line
+      - staple_hole
+    high_tier_min_confidence: 0.55
+    confirmed_tier_min_confidence: 0.35
+
+  # -------------------------------------------------------------------------
+  # SurfaceWearLane — surface_wear
+  #
+  # Scuffing, abrasion, and rub wear distributed across the cover.  Unlike
+  # spine or corner damage, surface wear has no fixed spatial anchor — it
+  # can appear anywhere.  IoU stability is moderate because scuff bboxes
+  # are typically diffuse and imprecisely bounded.
+  #
+  # Key impostors:
+  #   normal_paper_grain    — natural paper texture that looks like light wear
+  #   embossing_texture     — raised printing or embossing patterns on cover
+  #   scanner_sheen         — reflective sheen artifact from glossy covers
+  #   paper_texture_variation — irregular ink absorption giving mottled look
+  #
+  # Severity disagreement is medium (max=2): area judgment requires visual
+  # inspection and VLM/heuristics may reasonably differ on light scuffs.
+  # -------------------------------------------------------------------------
+  surface_wear:
+    family_name: surface_wear
+    classes:
+      - surface_wear
+    iou_stability_min: 0.30
+    trust_blocking_impostors:
+      - normal_paper_grain
+      - embossing_texture
+      - scanner_sheen
+    severity_disagreement_max: 2
+    escalation_impostors:
+      - normal_paper_grain
+      - embossing_texture
+      - scanner_sheen
+      - paper_texture_variation
+      - lighting_sheen_without_color_break
+      - stain_discoloration_patch
+      - foxing_like_spotting
+    high_tier_min_confidence: 0.55
+    confirmed_tier_min_confidence: 0.35
+
+  # -------------------------------------------------------------------------
+  # WritingMarkingsLane — writing_marking
+  #
+  # Pen, pencil, stamp, price sticker residue, and any non-original markings.
+  # IoU stability is moderate: hand-written marks have clear boundaries but
+  # extent can vary if the mark is partially obscured by cover art.
+  #
+  # Key impostors:
+  #   printed_text          — original title, blurb, price, publisher text
+  #   cover_art_text        — speech bubbles, sound effects, credits in art
+  #   barcode               — UPC / barcode symbol on cover
+  #   upc_code              — price/code sticker that is part of original printing
+  #
+  # Severity disagreement is tight (max=1): prominence and location are
+  # relatively objective; VLM and heuristics should agree closely.
+  # -------------------------------------------------------------------------
+  writing_markings:
+    family_name: writing_markings
+    classes:
+      - writing_marking
+    iou_stability_min: 0.30
+    trust_blocking_impostors:
+      - printed_text
+      - cover_art_text
+      - barcode
+      - upc_code
+    severity_disagreement_max: 1
+    escalation_impostors:
+      - printed_text
+      - cover_art_text
+      - barcode
+      - upc_code
+      - printed_cover_text_or_signature_print
+      - scanner_color_noise
+      - original_price_sticker
+    high_tier_min_confidence: 0.55
+    confirmed_tier_min_confidence: 0.35
+
+  # -------------------------------------------------------------------------
+  # TapeRestorationLane — tape, staple_detached, staple_issue
+  #
+  # Amateur repairs (tape) and staple damage/replacement.  Tape is always
+  # grader-significant — the key challenge is distinguishing applied repairs
+  # from original spine reinforcement.  Staple issues range from trace rust
+  # to full detachment.
+  #
+  # Key impostors:
+  #   original_staple       — the book's original staple (not damage)
+  #   spine_reinforcement   — publisher-applied spine binding material
+  #   cover_glossy_element  — shiny printing element mistaken for tape
+  #   printed_spine_feature — spine logo, series stripe, or spine art
+  #
+  # Severity disagreement is medium (max=2): tape is binary (present/absent)
+  # but staple rust severity is more graded and VLM/heuristics may differ.
+  # -------------------------------------------------------------------------
+  tape_restoration:
+    family_name: tape_restoration
+    classes:
+      - tape
+      - staple_detached
+      - staple_issue
+    iou_stability_min: 0.30
+    trust_blocking_impostors:
+      - original_staple
+      - spine_reinforcement
+      - cover_glossy_element
+      - printed_spine_feature
+    severity_disagreement_max: 2
+    escalation_impostors:
+      - original_staple
+      - spine_reinforcement
+      - cover_glossy_element
+      - printed_spine_feature
+      - original_staple_not_replaced
+      - stable_staple_patina
+    high_tier_min_confidence: 0.50
+    confirmed_tier_min_confidence: 0.32
+
+  # -------------------------------------------------------------------------
+  # ColorPrintingLane — color_fading
+  #
+  # Color fade and color break along spine stress lines.  Color assessment
+  # is inherently visual so Gemma describe is active for this lane.
+  # IoU stability is higher because fading is a diffuse area defect and
+  # consistently localized blobs suggest a real defect pattern.
+  #
+  # Key impostors:
+  #   original_printing_effect  — intentional aged / faded art style
+  #   intentional_aging_art     — retro or sepia-toned art design
+  #   variant_cover_coloring    — limited-run color variant intentionally different
+  #   halftone_gradient         — visible halftone causing apparent banding
+  #
+  # Severity disagreement is medium (max=2): color assessment requires
+  # visual judgment and the VLM / heuristic gap can be legitimately wider.
+  # -------------------------------------------------------------------------
+  color_printing:
+    family_name: color_printing
+    classes:
+      - color_fading
+    iou_stability_min: 0.35
+    trust_blocking_impostors:
+      - original_printing_effect
+      - intentional_aging_art
+      - variant_cover_coloring
+    severity_disagreement_max: 2
+    escalation_impostors:
+      - original_printing_effect
+      - intentional_aging_art
+      - variant_cover_coloring
+      - halftone_gradient
+      - printing_ink_style
+      - age_toning_vs_fade
+      - scan_color_shift
+    high_tier_min_confidence: 0.50
+    confirmed_tier_min_confidence: 0.35
+
+  # -------------------------------------------------------------------------
+  # GenericLane — detached_cover (remaining catch-all)
+  #
+  # Default policy for classes without a specialized analyzer.  Uses permissive
+  # thresholds to avoid false rejections on rare / under-trained classes.
+  # Only the most clear-cut scan artifacts trigger blocking.
+  # -------------------------------------------------------------------------
+  generic:
+    family_name: generic
+    classes:
+      - detached_cover
+    iou_stability_min: 0.25
+    trust_blocking_impostors:
+      - scan_artifact
+      - lighting_glare
+    severity_disagreement_max: 2
+    escalation_impostors:
+      - scan_artifact
+      - lighting_glare
+      - artwork_element
+    high_tier_min_confidence: 0.55
+    confirmed_tier_min_confidence: 0.32

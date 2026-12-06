@@ -1,0 +1,154 @@
+name: comic-grader-gpu-worker
+
+services:
+  capture-worker:
+    container_name: comic-grader-primary-gpu-worker
+    image: ${GPU_WORKER_IMAGE:?set GPU_WORKER_IMAGE}
+    build:
+      context: .
+      dockerfile: impressable-node/Dockerfile.gpu
+    restart: unless-stopped
+    env_file: ${GPU_WORKER_SECRET_ENV_FILE:?set GPU_WORKER_SECRET_ENV_FILE}
+    environment:
+      PREMIUM_MAX_OPENROUTER_ATTEMPTS_PER_JOB: ${PREMIUM_MAX_OPENROUTER_ATTEMPTS_PER_JOB:-4000}
+      JOB_QUEUE_MODE: redis
+      JOB_STORE_REQUIRE_REDIS: "true"
+      REDIS_URL: ${REDIS_WORKER_URL:?set REDIS_WORKER_URL}
+      CAPTURE_STORE_BACKEND: s3
+      CAPTURE_S3_BUCKET: ${CAPTURE_S3_BUCKET:?set CAPTURE_S3_BUCKET}
+      CAPTURE_S3_PREFIX: capture-archive
+      S3_BUCKET: ${CAPTURE_S3_BUCKET}
+      S3_ENDPOINT_URL: ${RUSTFS_LAN_ENDPOINT:?set RUSTFS_LAN_ENDPOINT}
+      S3_FORCE_PATH_STYLE: "true"
+      CAPTURE_WORKER_NAME: ${CAPTURE_WORKER_NAME:-rtx5060ti-1}
+      CAPTURE_JOB_RECLAIM_IDLE_MS: "30000"
+      # A legacy run past this ends the process (exit 75); restart: unless-stopped
+      # brings the worker back. Longest recorded run 91 min. 0 disables it.
+      CAPTURE_JOB_MAX_RUN_SECONDS: ${CAPTURE_JOB_MAX_RUN_SECONDS:-18000}
+      NVIDIA_VISIBLE_DEVICES: "0"
+      NVIDIA_DRIVER_CAPABILITIES: compute,utility
+      NO_ALBUMENTATIONS_UPDATE: "1"
+      YOLO_CONFIG_DIR: /app/data/ultralytics
+      HF_HOME: /app/data/huggingface
+      # These settings match what the live worker runs (alpha plan M3, 3.5; read 12 Nov 2026 into
+      # deploy/home/live_settings.json, checked by tests/test_committed_settings_match_live.py).
+      # The secret file holds OPENROUTER_API_KEY, TYPESAFE_API_KEY (the Jev router) and the store keys.
+
+      # --- Which models and floors. Each release sets these three to its own model folder. ---------
+      # Detection: RF-DETR only, one unified model plus the specialists in this folder. YOLO is not a
+      # proposal source; the harness still opens YOLO_MODEL_PATH and records its hash in each result.
+      PREMIUM_PROPOSAL_DETECTORS: rfdetr
+      PREMIUM_RFDETR_SPECIALIST_DIR: /app/models/runs/specialists_20261118_ck1200_corner
+      # Classes taken off the unified model so a specialist serves them.
+      PREMIUM_RFDETR_UNIFIED_EXCLUDE: writing_marking
+      PREMIUM_REGION_SCORE_FLOORS: perfamily_20261110_ck1k_tear
+      PREMIUM_RFDETR_MIN_MAP50: "0.20"
+      PREMIUM_RFDETR_CONF_THRESHOLD: "0.10"
+      PREMIUM_MIN_REGION_SCORE: "0.002"
+      YOLO_MODEL_PATH: /app/models/models/yolov26m_v6_best.pt
+
+      # --- Where boxes may sit: the cover outline, snapped to its edges. --------------------------
+      # The footprint gate is skipped while staged triage (below) is active, as it is here.
+      PREMIUM_ENABLE_COVER_FOOTPRINT_GATE: "true"
+      PREMIUM_COVER_EDGE_SNAP: "true"
+      PREMIUM_COVER_SCAN_GUARD: "true"
+      PREMIUM_COVER_CLIP_MARGIN: "0.011"
+      PREMIUM_COVER_MIN_ON_COVER: "0.05"
+      PREMIUM_LOCKED_COVER_STAGES: "true"
+      PREMIUM_CROSS_VIEW_ANCHOR: "true"
+      SPINE_SIDE_FROM_GATE: "1"
+
+      # --- Before the models look: fewer, cleaner boxes. ------------------------------------------
+      PREMIUM_PRE_VLM_DUPLICATE_COMPACTOR: "true"
+      PREMIUM_TEAR_CHIP_PRE_VLM_PREFILTER: "true"
+      PREMIUM_PRE_VLM_LEARNED_PRUNING: active
+      PREMIUM_STAGED_TRIAGE_MODE: active
+      PREMIUM_STAGED_TRIAGE_REGION_POLICY: seed
+      PREMIUM_STAGED_TRIAGE_LEDGER_DIR: /app/data/staged_triage_ledger
+      PREMIUM_FAMILY_PACKET_PRUNING: "off"
+      PREMIUM_MAX_REVIEW_CANDIDATES_PER_VIEW: "1000"
+
+      # --- The describer and the judge: Gemini 3.8 Flash through OpenRouter. ----------------------
+      PREMIUM_VLM_PROVIDER: openrouter
+      PREMIUM_VLM_JUDGE_PROVIDER: openrouter
+      PREMIUM_DESCRIBE_MODEL: google/gemini-3.8-flash
+      PREMIUM_DESCRIBE_PROMPT: features
+      # Minimal reasoning, except the three families where full reasoning found more.
+      PREMIUM_DESCRIBE_REASONING_EFFORT: minimal
+      PREMIUM_DESCRIBE_FULL_REASONING_CLASSES: tear_chip,corner_wear,missing_piece
+      VLM_DESCRIBE_MAX_TOKENS: "4000"
+      PREMIUM_JUDGE_MODEL: google/gemini-3.8-flash
+      PREMIUM_JUDGE_SINGLE_CALL: "true"
+      PREMIUM_JUDGE_DESCRIBER_CONTEXT: "true"
+      PREMIUM_JUDGE_LOCKED_RULES: "true"
+      PREMIUM_OPENROUTER_JUDGE_MAX_TOKENS: "8000"
+      PREMIUM_REQUIRE_VLM_CONFIRMATION: "true"
+      # The Jev router reads the describer's text and routes each box (needs TYPESAFE_API_KEY).
+      PREMIUM_JEV_ROUTER: active
+      PREMIUM_JEV_ROUTER_MAX_RISK: "0.4"
+      PREMIUM_JEV_REVIEW_READ: "true"
+      # The judge flow. Its settings keep their historical "QWEN_CODEX" names; the model that judges is
+      # PREMIUM_JUDGE_MODEL above. A rare-defect second pass and a disagreement critic use Sonnet.
+      PREMIUM_PIPELINE_PROFILE: qwen235b_sonnet_guarded
+      PREMIUM_QWEN_CODEX_JUDGE_FLOW: "on"
+      PREMIUM_QWEN_CODEX_SINGLE_PRIMARY_PASS: "true"
+      PREMIUM_QWEN_CODEX_PRIMARY_MODEL_ROUTER_ENABLED: "false"
+      PREMIUM_QWEN_CODEX_SECOND_PASS_PROVIDER: kimi
+      PREMIUM_QWEN_CODEX_KIMI_SECOND_PASS_POLICY: rare_defect_verifier
+      PREMIUM_QWEN_CODEX_SECOND_PASS_MODEL: anthropic/claude-sonnet-5
+      PREMIUM_QWEN_CODEX_SECOND_PASS_BACKEND: openrouter
+      PREMIUM_QWEN_CODEX_KIMI_DISAGREEMENT_CRITIC_ENABLED: "true"
+      PREMIUM_QWEN_CODEX_KIMI_DISAGREEMENT_MODEL: anthropic/claude-sonnet-5
+      PREMIUM_QWEN_CODEX_KIMI_DISAGREEMENT_BACKEND: openrouter
+      PREMIUM_QWEN_CODEX_KIMI_CONFIRM_MODE: review
+      PREMIUM_QWEN_CODEX_EDGE_CONSENSUS_REVIEW_RESCUE: "true"
+      PREMIUM_JUDGE_CRITIC_MODE: observe
+      PREMIUM_HIGH_IMPACT_MISSING_QA_ENABLED: "true"
+      PREMIUM_HIGH_IMPACT_MISSING_QA_CLASSES: water_damage,staple_issue
+      PREMIUM_HUMAN_QA_LARGE_MODEL_TRIAGE_ENABLED: "true"
+      PREMIUM_EXPERIENCE_MEMORY_RECORDING_ENABLED: "false"
+      PREMIUM_EXPERIENCE_MEMORY_ENABLED: "false"
+      PREMIUM_EXPERIENCE_MEMORY_SHADOW_JUDGE_ENABLED: "false"
+      # Older settings the code still reads: cover identity reads OPENROUTER_VLM_MODEL, the older
+      # premium path reads PREMIUM_VLM_JUDGE_MODEL, and VLM_DESCRIBE_MODEL is the describer only when
+      # PREMIUM_DESCRIBE_MODEL is unset. None of them grades here.
+      OPENROUTER_VLM_MODEL: qwen/qwen3-vl-235b-a22b-instruct
+      VLM_DESCRIBE_MODEL: qwen/qwen3-vl-235b-a22b-instruct
+      PREMIUM_VLM_JUDGE_MODEL: qwen/qwen3-vl-235b-a22b-instruct
+
+      # --- How hard to call the provider. ---------------------------------------------------------
+      PREMIUM_VLM_PARALLEL_LANES_ENABLED: "true"
+      PREMIUM_VLM_MAX_PARALLEL_QWEN: "48"
+      PREMIUM_VLM_MAX_PARALLEL_HIGH_HIT: "48"
+      PREMIUM_VLM_MAX_PARALLEL_DEFAULT: "24"
+      PREMIUM_VLM_MAX_PARALLEL_RARE: "48"
+      PREMIUM_VLM_MAX_PARALLEL_CRITIC: "8"
+      PREMIUM_OPENROUTER_MODEL_RPM: google/gemini-3.8-flash=270
+      PREMIUM_OPENROUTER_PROVIDER_ORDER: google/gemini-3.8-flash=Google AI Studio|Google
+      PREMIUM_OPENROUTER_TIMEOUT_SEC: "180"
+      PREMIUM_OPENROUTER_MAX_ATTEMPTS: "3"
+
+      # --- After the judge: one box per defect, and the audit page hides duplicates. --------------
+      PREMIUM_LOCKED_DEFECT_MERGE: combine
+      PREMIUM_AUDIT_HIDE_DUPLICATES: "true"
+
+      # --- Which comic it is: the cover reading (OCR) and slab labels. ----------------------------
+      INTAKE_IDENTITY_OCR_ENABLED: ${INTAKE_IDENTITY_OCR_ENABLED:-true}
+      INTAKE_IDENTITY_OCR_FUSION_ENABLED: ${INTAKE_IDENTITY_OCR_FUSION_ENABLED:-true}
+      INTAKE_RAW_OCR_MODEL: ${INTAKE_RAW_OCR_MODEL:-google/gemma-3-27b-it}
+      INTAKE_IDENTITY_OCR_CACHE_DIR: ${INTAKE_IDENTITY_OCR_CACHE_DIR:-/app/data/rapidocr/3.9.2}
+      SLAB_OCR_PROVIDER: ${SLAB_OCR_PROVIDER:-openrouter}
+
+      # --- Never fetch clean reference covers from outside sites. -------------------------------
+      GOCOLLECT_CLEAN_REFERENCE_ENABLED: "false"
+      CLEAN_REFERENCE_FETCH_ENABLED: "false"
+    volumes:
+      - ${GPU_MODEL_ROOT:?set GPU_MODEL_ROOT}:/app/models:ro
+      - ${GPU_SCRATCH_ROOT:?set GPU_SCRATCH_ROOT}:/app/data
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]

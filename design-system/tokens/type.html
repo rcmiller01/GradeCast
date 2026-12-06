@@ -1,0 +1,59 @@
+<!-- @dsCard group="Foundations" -->
+<link rel="stylesheet" href="../_tokens.css">
+<link rel="stylesheet" href="../_kit.css">
+<style>
+  .fam { border: 1px solid var(--border); border-radius: var(--r-lg); padding: var(--space-4); margin-bottom: var(--space-3); background: var(--surface); }
+  .fam__hd { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+  .fam__nm { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); }
+  .fam__use { font-family: var(--font-mono); font-size: 10px; color: var(--text-faint); letter-spacing: .06em; text-transform: uppercase; }
+  .scale div { display: flex; align-items: baseline; gap: var(--space-4); padding: 5px 0; border-bottom: 1px solid var(--border); }
+  .scale div:last-child { border-bottom: 0; }
+  .scale .k { font-family: var(--font-mono); font-size: 10px; color: var(--text-faint); width: 96px; flex: none; }
+  .sect { margin-top: var(--space-8); }
+</style>
+
+<div class="sheet">
+  <p class="sheet__title">Typography</p>
+
+  <div class="fam">
+    <div class="fam__hd"><span class="fam__nm">Space Grotesk</span><span class="fam__use">display · headings · buttons</span></div>
+    <div style="font-family:var(--font-display); font-weight:700; font-style:italic; text-transform:uppercase; font-size:2rem; letter-spacing:-.02em">Premium Grade</div>
+  </div>
+
+  <div class="fam">
+    <div class="fam__hd"><span class="fam__nm">Instrument Sans</span><span class="fam__use">body · everything else</span></div>
+    <div style="font-family:var(--font-body); font-size:1.0625rem; color:var(--text-2)">Capture the front cover flat and square-on. Focus on corners and spine.</div>
+  </div>
+
+  <div class="fam">
+    <div class="fam__hd"><span class="fam__nm">IBM Plex Mono</span><span class="fam__use">grades · money · data</span></div>
+    <div style="font-family:var(--font-mono); font-size:1.0625rem; font-variant-numeric:tabular-nums">7.5 VF−  ·  $1,284.00  ·  −0.5  ·  20 / 60</div>
+  </div>
+
+  <div class="fam">
+    <div class="fam__hd"><span class="fam__nm">Bangers · Alfa Slab One</span><span class="fam__use">marketing only — never in-app</span></div>
+    <div style="font-family:var(--font-decorative); font-size:1.75rem; letter-spacing:.02em; color:var(--text-muted)">Unlock the full power</div>
+  </div>
+
+  <div class="sect">
+    <p class="label">Scale</p>
+    <div class="scale" style="margin-top:8px">
+      <div><span class="k">4xl · 2.25rem</span><span class="h-display h1" style="font-size:2.25rem">Grade</span></div>
+      <div><span class="k">2xl · 1.5rem</span><span class="h-display" style="font-size:1.5rem">Section head</span></div>
+      <div><span class="k">lg · 1.125rem</span><span style="font-size:1.125rem;font-weight:600">Card title</span></div>
+      <div><span class="k">base · 1rem</span><span style="font-size:1rem">Body copy</span></div>
+      <div><span class="k">sm · 0.875rem</span><span style="font-size:.875rem;color:var(--text-2)">Secondary detail</span></div>
+      <div><span class="k">xs · 0.75rem</span><span style="font-size:.75rem;color:var(--text-muted)">Meta, captions</span></div>
+    </div>
+  </div>
+
+  <p class="note">
+    <strong>Mono is not stylistic — it is semantic.</strong> Grades, currency, deltas,
+    and quota counts all sit in tabular figures so digits align in columns and a
+    changing value does not reflow the row beside it. If a number is comparable to
+    another number, it is mono. If it is prose, it is not.
+    <br><br>
+    The decorative faces earn their place on the marketing site and nowhere else. Inside
+    the app they would compete with the covers, which are the actual visual content.
+  </p>
+</div>

@@ -1,0 +1,6 @@
+{
+  "schema_version": "audit_family_policy.v1",
+  "severity_optional_families": [
+    "detached_cover"
+  ]
+}

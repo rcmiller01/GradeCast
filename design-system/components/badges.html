@@ -1,0 +1,77 @@
+<!-- @dsCard group="Components" -->
+<link rel="stylesheet" href="../_tokens.css">
+<link rel="stylesheet" href="../_kit.css">
+<style>
+  .sect { margin-top: var(--space-6); }
+  .sect:first-of-type { margin-top: 0; }
+</style>
+
+<div class="sheet">
+  <p class="sheet__title">Badges</p>
+
+  <div class="sect">
+    <p class="label">Grade — the full scale</p>
+    <div class="row" style="margin-top:10px">
+      <span class="grade grade--gem"><span class="grade__n">9.8</span><span class="grade__t">GEM</span></span>
+      <span class="grade grade--near-mint"><span class="grade__n">9.4</span><span class="grade__t">NM</span></span>
+      <span class="grade grade--very-fine"><span class="grade__n">8.0</span><span class="grade__t">VF</span></span>
+      <span class="grade grade--fine"><span class="grade__n">6.0</span><span class="grade__t">FN</span></span>
+      <span class="grade grade--very-good"><span class="grade__n">4.0</span><span class="grade__t">VG</span></span>
+      <span class="grade grade--good"><span class="grade__n">2.0</span><span class="grade__t">GD</span></span>
+      <span class="grade grade--fair"><span class="grade__n">1.5</span><span class="grade__t">FR</span></span>
+      <span class="grade grade--poor"><span class="grade__n">0.5</span><span class="grade__t">PR</span></span>
+    </div>
+  </div>
+
+  <div class="sect">
+    <p class="label">Provenance — never renders without a grade beside it</p>
+    <div class="row" style="margin-top:10px">
+      <span class="row" style="gap:6px"><span class="grade grade--very-fine"><span class="grade__n">7.5</span></span><span class="prov prov--ai">Graded</span></span>
+      <span class="row" style="gap:6px"><span class="grade grade--near-mint"><span class="grade__n">9.0</span></span><span class="prov prov--adjusted">Graded · user-adjusted</span></span>
+      <span class="row" style="gap:6px"><span class="grade grade--fine"><span class="grade__n">6.5</span></span><span class="prov prov--self">Self-graded</span></span>
+    </div>
+  </div>
+
+  <div class="sect">
+    <p class="label">Severity · confidence · impact</p>
+    <div class="row" style="margin-top:10px">
+      <span class="sev sev--minor">Minor</span>
+      <span class="sev sev--moderate">Moderate</span>
+      <span class="sev sev--major">Major</span>
+      <span style="width:14px"></span>
+      <span class="row" style="gap:6px"><span class="conf conf--high"><i class="conf__bar"></i><i class="conf__bar"></i><i class="conf__bar"></i></span><span class="label">high</span></span>
+      <span class="row" style="gap:6px"><span class="conf conf--med"><i class="conf__bar"></i><i class="conf__bar"></i><i class="conf__bar"></i></span><span class="label">med</span></span>
+      <span class="row" style="gap:6px"><span class="conf conf--low"><i class="conf__bar"></i><i class="conf__bar"></i><i class="conf__bar"></i></span><span class="label">low</span></span>
+      <span style="width:14px"></span>
+      <span class="impact">−0.5</span>
+      <span class="impact">−1.0</span>
+    </div>
+  </div>
+
+  <div class="sect">
+    <p class="label">Entitlement · state</p>
+    <div class="row" style="margin-top:10px">
+      <span class="badge">Free</span>
+      <span class="badge">Starter</span>
+      <span class="badge">Mid</span>
+      <span class="badge" style="color:var(--teal);border-color:var(--teal)">Max</span>
+      <span style="width:14px"></span>
+      <span class="badge badge--dot" style="color:var(--success)">Owned</span>
+      <span class="badge badge--dot" style="color:var(--blue)">Wishlist</span>
+      <span class="badge badge--dot" style="color:var(--purple)">Wantlist</span>
+      <span class="badge badge--dot" style="color:var(--text-faint)">Disposed</span>
+    </div>
+  </div>
+
+  <p class="note">
+    <strong>Confidence is banded, grade impact is numeric.</strong> A collector cannot act
+    on "0.87", but they can act immediately on "this crease costs you half a grade" — so
+    the precise number goes where it is useful and the vague one is compressed to three
+    bars. The impact figures must always reconcile to the displayed grade; where a rules
+    cap binds, say so rather than showing numbers that do not add up.
+    <br><br>
+    <strong>Self-graded is deliberately the loudest of the three provenance chips.</strong>
+    It is the one case where the platform did not assess the book, and that wording has to
+    survive into exports, shares, and generated listings — not just this screen.
+  </p>
+</div>

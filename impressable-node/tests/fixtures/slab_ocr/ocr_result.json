@@ -1,0 +1,25 @@
+{
+  "model": "local_stub_fixture",
+  "confidence": 0.95,
+  "raw_lines": [
+    "CGC Universal Grade",
+    "9.8 White Pages",
+    "Certification No. 1234567890",
+    "Mark Jewelers Insert"
+  ],
+  "fields": {
+    "grade": {
+      "text": "9.8",
+      "confidence": 0.99
+    },
+    "cert_no": {
+      "text": "1234567890",
+      "confidence": 0.98
+    },
+    "page_quality": {
+      "text": "White Pages",
+      "confidence": 0.93
+    }
+  },
+  "source_image": "data/slabs/images/val/1121648483852_png.rf.f58b6667718872ae8af50be6be4d845b.jpg"
+}

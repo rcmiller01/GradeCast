@@ -1,0 +1,143 @@
+---
+# Crease and Fold Defects Family Rubric — v1
+# -------------------------------------------------------------------
+
+family_bucket: crease_fold_defects
+version: "1"
+family_ruleset_version: "1.0"
+
+description: |
+  Defects caused by creasing or folding of the cover. Includes both
+  color-breaking and non-color-breaking creases. Distinct from spine roll
+  (spine_defects) and corner rounding (corner_edge_wear). A crease here
+  is primarily a deformation line running across the cover surface.
+
+included_defect_themes:
+  - cover creases (color-breaking and non-color-breaking)
+  - folds visible through the cover
+  - reading creases
+  - stress lines from improper storage or handling
+
+excluded_defect_themes:
+  - spine deformation/roll (spine_defects family)
+  - corner blunting without accompanying crease line
+  - tears or chips (tear_chip_loss family)
+  - staple-related stress lines
+
+core_rule: |
+  A finding belongs in crease_fold_defects when a visible deformation line
+  or fold is the primary feature, and neither spine- nor corner-anchored.
+
+# -----------
+# Spatial prior
+# -----------
+spatial_prior:
+  strong_location_cues:
+    - visible line or ridge running across cover
+    - line intersects artwork or title area
+    - deformation consistent with being folded over
+  weak_location_cues:
+    - fold partially hidden by staples or coupon area
+
+# -----------
+# Impostor patterns
+# -----------
+impostor_patterns:
+  - print registration line misidentified as crease
+  - artifact from scanner platen pressure
+  - staple stain line
+  - intentional art design lines or panel borders
+  - page curvature artifact from camera angle creating false ridge
+  - glare-induced tone shift appearing as a line
+
+# -----------
+# Severity guidance
+# -----------
+# KEY: The primary discriminator between levels is STRUCTURAL DEPTH, not area.
+# Use these measurement criteria so heuristic and VLM judge agree:
+#
+#   trace  — surface impression only; paper fibers completely intact
+#   minor  — visible ridge/line; NO paper deformation (fibers still flat)
+#   moderate — paper deformation (raised ridge/valley) present; NO color break
+#   major  — paper deformation WITH visible color break (ink compressed/lifted/white showing)
+#   severe — structural compromise: multiple color-breaking creases OR single
+#            crease crossing >50% of cover with color break
+#
+# "Color break" = the ink layer cracks or paper surface whitens along the crease
+# line under normal viewing. Paper deformation = a raised ridge or valley visible
+# without touching the cover. Surface impression = only apparent by texture/sheen.
+# -----------
+severity_guidance:
+  trace:
+    score_range: "1-2"
+    description: |
+      Barely visible surface impression only. Paper fibers completely intact —
+      no raised ridge or valley. Only apparent under raking light or by sheen
+      difference. No paper deformation; no color break.
+  minor:
+    score_range: "3-4"
+    description: |
+      Visible crease line or shallow ridge with NO paper deformation. Paper
+      fibers remain flat — the line is visible as a tonal/sheen change but
+      pressing the cover flat would eliminate the ridge. No color break.
+      Equivalent to "reading crease" visible under direct light.
+  moderate:
+    score_range: "5-6"
+    description: |
+      Paper deformation present (raised ridge or valley visible without
+      raking light) but NO color break. The crease has permanently altered
+      the paper fiber orientation but the ink layer is intact. Obvious grading
+      impact; grade-relevant at 8.0–9.0 threshold.
+  major:
+    score_range: "7-8"
+    description: |
+      Paper deformation WITH visible color break: ink layer compressed, lifted,
+      or cover surface whitens along the crease line. Alternatively, multiple
+      moderate creases through key artwork/title area. Significant structural
+      evidence; usually grade-cap at sub-7.5.
+  severe:
+    score_range: "9-10"
+    description: |
+      Structural compromise: multiple color-breaking creases, OR a single deep
+      color-breaking crease crossing more than 50% of the cover surface. Major
+      visual impact obvious at a glance. Grade-cap sub-6.0.
+
+severity_dimensions:
+  - structural depth (surface impression / fiber intact / paper deformed / color break)
+  - whether color-breaking (most important discriminator)
+  - length relative to cover area
+  - location (intersects title/artwork vs blank space)
+  - number of creases
+  - prominence under normal viewing (not just raking light)
+
+# -----------
+# Note themes
+# -----------
+note_themes:
+  - approximate location on cover (horizontal/diagonal/vertical)
+  - whether color-breaking appears present
+  - whether single or multiple creases
+  - length relative to cover
+  - proximity to title or key artwork
+
+note_examples:
+  - "Diagonal crease across lower-right cover area, non-color-breaking."
+  - "Horizontal crease through title area, appears color-breaking on dark background."
+  - "Two parallel creases running from left edge toward center, light but visible."
+
+# -----------
+# Challenge guidance
+# -----------
+challenger_veto_reasons:
+  - printed design line or panel border
+  - glare or lighting artifact
+  - scanner platen artifact
+  - page curvature causing false ridge appearance
+
+# -----------
+# Model/ruleset version references
+# -----------
+model_version_refs:
+  detector: "crease_fold_detector_v1"
+  challenger: "crease_fold_challenger_v1"
+  severity: "crease_fold_severity_v1"

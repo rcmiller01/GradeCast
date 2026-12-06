@@ -1,0 +1,61 @@
+<!-- @dsCard group="Components" -->
+<link rel="stylesheet" href="../_tokens.css">
+<link rel="stylesheet" href="../_kit.css">
+<style>
+  .lad { border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden; background: var(--surface); max-width: 460px; }
+  .rung { display: flex; align-items: center; gap: var(--space-3); padding: 8px var(--space-3); border-bottom: 1px solid var(--border); position: relative; }
+  .rung:last-child { border-bottom: 0; }
+  .rung__g { font-family: var(--font-mono); font-weight: 600; font-size: var(--text-sm); width: 34px; flex: none; font-variant-numeric: tabular-nums; }
+  .rung__bar { flex: 1; height: 7px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+  .rung__fill { height: 100%; border-radius: 3px; opacity: .55; }
+  .rung__v { font-family: var(--font-mono); font-size: var(--text-sm); font-variant-numeric: tabular-nums; width: 78px; text-align: right; flex: none; }
+  .rung__n { font-family: var(--font-mono); font-size: 10px; color: var(--text-faint); width: 48px; text-align: right; flex: none; }
+  .rung--you { background: rgb(45 212 191 / .07); }
+  .rung--you::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--teal); }
+  .rung--press { background: rgb(168 85 247 / .07); }
+  .rung--press::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--purple); }
+  .tag { font-family: var(--font-mono); font-size: 9px; letter-spacing: .06em; text-transform: uppercase; padding: 2px 6px; border-radius: 3px; }
+  .tag--you { background: var(--teal); color: var(--teal-on); }
+  .tag--press { background: var(--purple); color: #fff; }
+  .hd { display: flex; justify-content: space-between; align-items: baseline; padding: 10px var(--space-3); background: var(--surface-2); }
+</style>
+
+<div class="sheet">
+  <p class="sheet__title">FMV grade ladder</p>
+
+  <div class="lad">
+    <div class="hd">
+      <span style="font-weight:600;font-size:var(--text-sm)">Amazing Spider-Man #300</span>
+      <span class="label">sold comps · 90d</span>
+    </div>
+    <div class="rung"><span class="rung__g" style="color:var(--grade-gem)">9.8</span><span class="rung__bar"><span class="rung__fill" style="width:100%;background:var(--grade-gem)"></span></span><span class="rung__v">$4,200</span><span class="rung__n">n=12</span></div>
+    <div class="rung"><span class="rung__g" style="color:var(--grade-near-mint)">9.4</span><span class="rung__bar"><span class="rung__fill" style="width:52%;background:var(--grade-near-mint)"></span></span><span class="rung__v">$2,180</span><span class="rung__n">n=31</span></div>
+    <div class="rung"><span class="rung__g" style="color:var(--grade-near-mint)">9.0</span><span class="rung__bar"><span class="rung__fill" style="width:38%;background:var(--grade-near-mint)"></span></span><span class="rung__v">$1,590</span><span class="rung__n">n=28</span></div>
+    <div class="rung rung--press"><span class="rung__g" style="color:var(--grade-very-fine)">8.5</span><span class="rung__bar"><span class="rung__fill" style="width:31%;background:var(--grade-very-fine)"></span></span><span class="rung__v">$1,285</span><span class="tag tag--press">after press</span></div>
+    <div class="rung"><span class="rung__g" style="color:var(--grade-very-fine)">8.0</span><span class="rung__bar"><span class="rung__fill" style="width:26%;background:var(--grade-very-fine)"></span></span><span class="rung__v">$1,090</span><span class="rung__n">n=44</span></div>
+    <div class="rung rung--you"><span class="rung__g" style="color:var(--grade-very-fine)">7.5</span><span class="rung__bar"><span class="rung__fill" style="width:21%;background:var(--grade-very-fine)"></span></span><span class="rung__v">$880</span><span class="tag tag--you">your copy</span></div>
+    <div class="rung"><span class="rung__g" style="color:var(--grade-fine)">6.5</span><span class="rung__bar"><span class="rung__fill" style="width:15%;background:var(--grade-fine)"></span></span><span class="rung__v">$610</span><span class="rung__n">n=19</span></div>
+    <div class="rung"><span class="rung__g" style="color:var(--grade-very-good)">4.0</span><span class="rung__bar"><span class="rung__fill" style="width:8%;background:var(--grade-very-good)"></span></span><span class="rung__v">$340</span><span class="rung__n">n=9</span></div>
+  </div>
+
+  <div class="row" style="margin-top:var(--space-4);max-width:460px">
+    <span class="badge">Updated 4 days ago</span>
+    <span class="badge" style="color:var(--purple);border-color:rgb(168 85 247 / .5)">Pressing upside · +$405</span>
+  </div>
+
+  <p class="note">
+    <strong>A ladder instead of a number solves the problem most collections have.</strong>
+    Most rows are bulk-added and ungraded, so a single FMV figure is wrong for them and
+    misleading for the rest. The ladder is useful with no grade at all, becomes precise
+    once a book is graded, and renders pressing upside as the visible gap between two
+    rungs rather than a claim to be taken on faith.
+    <br><br>
+    <strong>The comp count is shown because thin data should look thin.</strong> A rung
+    priced off nine sales deserves less confidence than one priced off forty-four, and
+    hiding that would be the same failure as showing a confident wrong number.
+    <br><br>
+    The "after press" marker is conditional by construction — it is the grade recomputed
+    with pressable defects shifted one severity band, priced at the resulting rung. Never
+    "your book will be an 8.5".
+  </p>
+</div>

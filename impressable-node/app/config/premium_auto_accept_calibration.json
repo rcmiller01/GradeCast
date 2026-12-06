@@ -1,0 +1,1283 @@
+{
+  "families": {
+    "color_fading": {
+      "accept_rate": 0.087,
+      "auto_accept": false,
+      "confidence_bins": [
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.5,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.55,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.6,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.65,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.7,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.75,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.8,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.85,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.9,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.95,
+          "wilson_lower_95": 0.0
+        }
+      ],
+      "confidence_labeled_samples": 0,
+      "detector_negative": 84,
+      "detector_positive": 8,
+      "labeled_samples": 92,
+      "manual_positive": 1,
+      "missing_confidence_samples": 92,
+      "reason": "missing_confidence_scores",
+      "target_precision": 0.85
+    },
+    "corner_wear": {
+      "accept_rate": 0.691,
+      "auto_accept": false,
+      "confidence_bins": [
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.5,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.55,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.6,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.65,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.7,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.75,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.8,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.85,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.9,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.95,
+          "wilson_lower_95": 0.0
+        }
+      ],
+      "confidence_labeled_samples": 0,
+      "detector_negative": 56,
+      "detector_positive": 125,
+      "labeled_samples": 181,
+      "manual_positive": 30,
+      "missing_confidence_samples": 181,
+      "reason": "missing_confidence_scores",
+      "target_precision": 0.85
+    },
+    "crease_bend": {
+      "accept_rate": 0.452,
+      "auto_accept": false,
+      "confidence_bins": [
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.5,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.55,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.6,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.65,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.7,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.75,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.8,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.85,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.9,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.95,
+          "wilson_lower_95": 0.0
+        }
+      ],
+      "confidence_labeled_samples": 0,
+      "detector_negative": 74,
+      "detector_positive": 61,
+      "labeled_samples": 135,
+      "manual_positive": 20,
+      "missing_confidence_samples": 135,
+      "reason": "missing_confidence_scores",
+      "target_precision": 0.85
+    },
+    "foxing": {
+      "accept_rate": 0.0,
+      "auto_accept": false,
+      "confidence_bins": [
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.5,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.55,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.6,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.65,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.7,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.75,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.8,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.85,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.9,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.95,
+          "wilson_lower_95": 0.0
+        }
+      ],
+      "confidence_labeled_samples": 0,
+      "detector_negative": 2,
+      "detector_positive": 0,
+      "labeled_samples": 2,
+      "manual_positive": 11,
+      "missing_confidence_samples": 2,
+      "reason": "missing_confidence_scores",
+      "target_precision": 0.85
+    },
+    "missing_piece": {
+      "accept_rate": 0.0,
+      "auto_accept": false,
+      "confidence_bins": [
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.5,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.55,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.6,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.65,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.7,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.75,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.8,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.85,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.9,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.95,
+          "wilson_lower_95": 0.0
+        }
+      ],
+      "confidence_labeled_samples": 0,
+      "detector_negative": 0,
+      "detector_positive": 0,
+      "labeled_samples": 0,
+      "manual_positive": 13,
+      "missing_confidence_samples": 0,
+      "reason": "insufficient_labeled_samples",
+      "target_precision": 0.85
+    },
+    "spine_stress": {
+      "accept_rate": 0.747,
+      "auto_accept": false,
+      "confidence_bins": [
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.5,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.55,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.6,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.65,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.7,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.75,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.8,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.85,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.9,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.95,
+          "wilson_lower_95": 0.0
+        }
+      ],
+      "confidence_labeled_samples": 0,
+      "detector_negative": 20,
+      "detector_positive": 59,
+      "labeled_samples": 79,
+      "manual_positive": 24,
+      "missing_confidence_samples": 79,
+      "reason": "missing_confidence_scores",
+      "target_precision": 0.85
+    },
+    "stain": {
+      "accept_rate": 0.308,
+      "auto_accept": false,
+      "confidence_bins": [
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.5,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.55,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.6,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.65,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.7,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.75,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.8,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.85,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.9,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.95,
+          "wilson_lower_95": 0.0
+        }
+      ],
+      "confidence_labeled_samples": 0,
+      "detector_negative": 9,
+      "detector_positive": 4,
+      "labeled_samples": 13,
+      "manual_positive": 29,
+      "missing_confidence_samples": 13,
+      "reason": "missing_confidence_scores",
+      "target_precision": 0.85
+    },
+    "staple_issue": {
+      "accept_rate": 0.647,
+      "auto_accept": false,
+      "confidence_bins": [
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.5,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.55,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.6,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.65,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.7,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.75,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.8,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.85,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.9,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.95,
+          "wilson_lower_95": 0.0
+        }
+      ],
+      "confidence_labeled_samples": 0,
+      "detector_negative": 18,
+      "detector_positive": 33,
+      "labeled_samples": 51,
+      "manual_positive": 0,
+      "missing_confidence_samples": 51,
+      "reason": "missing_confidence_scores",
+      "target_precision": 0.85
+    },
+    "surface_wear": {
+      "accept_rate": 0.375,
+      "auto_accept": false,
+      "confidence_bins": [
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.5,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.55,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.6,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.65,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.7,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.75,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.8,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.85,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.9,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.95,
+          "wilson_lower_95": 0.0
+        }
+      ],
+      "confidence_labeled_samples": 0,
+      "detector_negative": 5,
+      "detector_positive": 3,
+      "labeled_samples": 8,
+      "manual_positive": 33,
+      "missing_confidence_samples": 8,
+      "reason": "missing_confidence_scores",
+      "target_precision": 0.85
+    },
+    "tape": {
+      "accept_rate": 0.0,
+      "auto_accept": false,
+      "confidence_bins": [
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.5,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.55,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.6,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.65,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.7,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.75,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.8,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.85,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.9,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.95,
+          "wilson_lower_95": 0.0
+        }
+      ],
+      "confidence_labeled_samples": 0,
+      "detector_negative": 0,
+      "detector_positive": 0,
+      "labeled_samples": 0,
+      "manual_positive": 8,
+      "missing_confidence_samples": 0,
+      "reason": "insufficient_labeled_samples",
+      "target_precision": 0.85
+    },
+    "tear_chip": {
+      "accept_rate": 0.683,
+      "auto_accept": false,
+      "confidence_bins": [
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.5,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.55,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.6,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.65,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.7,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.75,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.8,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.85,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.9,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.95,
+          "wilson_lower_95": 0.0
+        }
+      ],
+      "confidence_labeled_samples": 0,
+      "detector_negative": 106,
+      "detector_positive": 228,
+      "labeled_samples": 334,
+      "manual_positive": 75,
+      "missing_confidence_samples": 334,
+      "reason": "missing_confidence_scores",
+      "target_precision": 0.85
+    },
+    "water_damage": {
+      "accept_rate": 0.085,
+      "auto_accept": false,
+      "confidence_bins": [
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.5,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.55,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.6,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.65,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.7,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.75,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.8,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.85,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.9,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.95,
+          "wilson_lower_95": 0.0
+        }
+      ],
+      "confidence_labeled_samples": 0,
+      "detector_negative": 397,
+      "detector_positive": 37,
+      "labeled_samples": 434,
+      "manual_positive": 12,
+      "missing_confidence_samples": 434,
+      "reason": "missing_confidence_scores",
+      "target_precision": 0.85
+    },
+    "writing_marking": {
+      "accept_rate": 0.538,
+      "auto_accept": false,
+      "confidence_bins": [
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.5,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.55,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.6,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.65,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.7,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.75,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.8,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.85,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.9,
+          "wilson_lower_95": 0.0
+        },
+        {
+          "accept_rate": 0.0,
+          "detector_negative": 0,
+          "detector_positive": 0,
+          "labeled_samples": 0,
+          "min_confidence": 0.95,
+          "wilson_lower_95": 0.0
+        }
+      ],
+      "confidence_labeled_samples": 0,
+      "detector_negative": 6,
+      "detector_positive": 7,
+      "labeled_samples": 13,
+      "manual_positive": 6,
+      "missing_confidence_samples": 13,
+      "reason": "missing_confidence_scores",
+      "target_precision": 0.85
+    }
+  },
+  "generated_at": "2026-06-10T01:15:51+00:00",
+  "notes": [
+    "Generated from completed audit records with holdout enforcement.",
+    "Auto-accept floors use cumulative confidence thresholds and Wilson 95% lower bounds.",
+    "Manual positives are retained as recall signal but excluded from detector precision."
+  ],
+  "policy": {
+    "allowed_detector_sources": [
+      "detector",
+      "fused",
+      "rfdetr",
+      "yolo",
+      "yolo_sahi"
+    ],
+    "consensus_source": "audit_calibration",
+    "default_min_confidence": 0.7,
+    "enabled": true,
+    "excluded_sources": [
+      "clean_diff",
+      "dino_reference_delta"
+    ],
+    "fused_min_confidence": 0.62,
+    "min_labeled_samples": 50,
+    "target_precision": 0.85
+  },
+  "policy_version": "audit_21_pairs_2026_06_10_wilson_v1",
+  "schema_version": "premium_auto_accept_calibration.v2",
+  "source_export": "../artifacts/audit_training_exports/2026-06-10_holdout_excluded_audit_training_candidates.json",
+  "source_export_metadata": {
+    "candidate_count": 1604,
+    "excluded_pair_group_keys": [
+      "premium_bulk_job_0de50b0f-6d60-49db-a9d6-0f5e40a47722",
+      "premium_bulk_job_0ead1040-1897-4849-bdb3-6a054b31602f",
+      "premium_bulk_job_6ce05e90-f60d-46f0-8495-3a981ab09e54",
+      "premium_bulk_job_775dd2ea-5f68-4d8a-b1b9-79b8a1830aaa",
+      "stirring-science-stories-1941-1942-albing-publications-pulp-vol-1-3-fr-1-0",
+      "strange-tales-1951-1st-series-47-fr-1-0",
+      "strange-tales-1951-1st-series-48-fr-1-0",
+      "tales-to-astonish-1959-1968-1st-series-6-fr-1-0"
+    ],
+    "export_filters": {
+      "exclude_pairs": {
+        "holdout_seeds": [
+          "2026-06-09_remaining_audit_ready_pairs_holdout_v1"
+        ],
+        "included_row_count": 4,
+        "lanes": [
+          "holdout"
+        ],
+        "path": "../artifacts/audit_recovery_bundles/2026-06-09_remaining_audit_ready_pairs.csv",
+        "row_count": 24
+      }
+    },
+    "exported_at": "2026-06-10T01:14:06+00:00",
+    "holdout_seed": "2026-06-09_remaining_audit_ready_pairs_holdout_v1",
+    "schema_version": "audit_training_candidates.v1"
+  }
+}

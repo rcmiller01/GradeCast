@@ -1,0 +1,103 @@
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/500.css';
+
+:root {
+  color-scheme: dark;
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --halftone-opacity: 0.04;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { min-width: 320px; color-scheme: dark; }
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  color: var(--text-primary);
+  background-color: var(--bg-0);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+button, input, textarea, select { font: inherit; }
+button { color: inherit; }
+img { display: block; max-width: 100%; }
+a { color: inherit; }
+
+body::before {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  content: '';
+  opacity: var(--halftone-opacity);
+  background-image: url('./assets/halftone.png');
+  background-repeat: repeat;
+}
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+/* Design-system primitives */
+.slab-card {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-1);
+}
+.slab-card--high { border-color: color-mix(in srgb, var(--accent-gold) 48%, var(--border)); box-shadow: 0 0 18px color-mix(in srgb, var(--warning) 12%, transparent); }
+.slab-card--blocked { border-color: var(--accent-berry); }
+.slab-card__cover { position: relative; aspect-ratio: 2 / 3; overflow: hidden; border-radius: 6px; background: var(--bg-2); }
+.slab-card__cover img { width: 100%; height: 100%; object-fit: cover; }
+.slab-card__cover--loading { animation: slab-pulse 1.6s ease-in-out infinite; }
+.slab-card__grade { position: absolute; top: 8px; right: 8px; }
+.slab-card__title { margin: 0; overflow: hidden; font-size: 0.875rem; font-weight: 500; line-height: 1.25; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.slab-card__notes { margin: 0; overflow: hidden; color: var(--text-secondary); font-size: 0.75rem; text-overflow: ellipsis; white-space: nowrap; }
+.slab-card__defects { display: flex; min-height: 8px; gap: 5px; }
+.slab-card__footer { display: flex; align-items: center; justify-content: space-between; gap: 6px; color: var(--text-muted); font-family: var(--font-mono); font-size: 0.625rem; }
+.slab-card__source { display: inline-flex; align-items: center; gap: 4px; }
+.slab-card__pressability { padding: 3px 6px; border: 1px solid var(--border); border-radius: 999px; color: var(--text-secondary); }
+.slab-card__pressability--high { border-color: var(--accent-green); color: var(--accent-green); }
+.slab-card__pressability--medium { border-color: var(--accent-gold); color: var(--accent-gold); }
+.slab-card__pressability--low { border-color: var(--text-muted); }
+.grade-badge { display: inline-flex; min-width: 40px; flex-direction: column; align-items: center; justify-content: center; padding: 4px 7px; border-radius: 7px; background: color-mix(in srgb, var(--surface-raised) 82%, transparent); font-family: var(--font-mono); line-height: 1; }
+.grade-badge__value { font-weight: 500; }
+.grade-badge__label { color: var(--text-primary); font-family: var(--font-mono); font-size: max(0.6rem, 0.4em); font-weight: 600; }
+.grade-badge--small { min-width: 24px; padding: 3px 4px; font-size: 0.75rem; }
+.grade-badge--large { min-width: 48px; min-height: 48px; font-size: 2rem; }
+.grade-badge--hero { min-width: 96px; min-height: 96px; font-size: 4rem; }
+/* Slab Night bands via [data-band]; raw/blocked/no grade has none and stays muted. */
+.grade-badge { color: var(--text-muted); background: var(--surface-raised); }
+.grade-badge[data-band] { color: var(--on-band); background: var(--band); }
+/* Pill (DESIGN.md): number on its band fill, label on surface-raised. Same row at every size. */
+.grade-badge.grade-badge--pill, .grade-badge.grade-badge--pill[data-band] { flex-direction: row; align-items: stretch; gap: 0; padding: 0; overflow: hidden; color: var(--text-primary); background: var(--surface-raised); border: 1px solid var(--border); }
+.grade-badge--pill .grade-badge__value { display: flex; align-items: center; justify-content: center; padding: 3px 6px; font-weight: 600; color: var(--text-muted); }
+.grade-badge--pill[data-band] .grade-badge__value { color: var(--on-band); background: var(--band); }
+.grade-badge--pill .grade-badge__label { display: flex; align-items: center; padding: 3px 6px; }
+
+.defect-dot { display: inline-block; width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; background: currentColor; }
+.defect-dot--low { color: var(--text-secondary); }
+.defect-dot--medium { color: var(--accent-copper); }
+.defect-dot--high { color: var(--accent-berry); }
+.sub-tab-pills { display: flex; gap: 8px; overflow-x: auto; padding: 2px; scrollbar-width: none; }
+.sub-tab-pills::-webkit-scrollbar { display: none; }
+.sub-tab-pill { flex: 0 0 auto; padding: 8px 14px; border: 0; border-radius: 999px; cursor: pointer; font-size: 0.8125rem; }
+.sub-tab-pill--active { color: var(--bg-0); background: var(--accent-ink); }
+.sub-tab-pill--inactive { color: var(--text-secondary); background: var(--bg-2); }
+.action-bar { position: fixed; z-index: 300; right: 0; bottom: 0; left: 0; display: flex; gap: 10px; padding: 12px max(16px, env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); border-top: 1px solid var(--border); background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(12px); }
+.action-bar > * { flex: 1; }
+.action-bar__primary, .action-bar__outline, .action-bar__link { min-height: 44px; border-radius: 8px; cursor: pointer; }
+.action-bar__primary { border: 1px solid var(--accent-ink); color: var(--bg-0); background: var(--accent-ink); }
+.action-bar__outline { border: 1px solid var(--border-strong); color: var(--text-secondary); background: transparent; }
+.action-bar__link { border: 0; color: var(--text-secondary); background: transparent; }
+@keyframes slab-pulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }

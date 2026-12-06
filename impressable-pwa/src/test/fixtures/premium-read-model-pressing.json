@@ -1,0 +1,122 @@
+{
+  "metadata": {
+    "comic_id": "qa-pressing-001",
+    "title": "X-Men",
+    "issue_number": "101",
+    "views_captured": ["front_flat", "back_flat", "front_angled"],
+    "page_quality": null,
+    "confirmed": true,
+    "identity": {
+      "series_name": "X-Men",
+      "issue_number": "101",
+      "source": "cover_ocr",
+      "verification_state": "verified",
+      "gcd_issue_id": 789101
+    }
+  },
+  "accepted_defects": {
+    "total_count": 3,
+    "items": [
+      {
+        "id": "press-01",
+        "defect_type": "spine_stress",
+        "family": "spine",
+        "trust_tier": "high",
+        "view": "front_angled",
+        "location": "spine, middle",
+        "bbox": [40, 320, 150, 610],
+        "severity_label": "Moderate",
+        "severity_score": 5,
+        "confidence": 0.93,
+        "color_break": false,
+        "depth_assessment": "shallow",
+        "pressing_difficulty": "easy",
+        "detection_sources": ["rfdetr", "yolo", "vlm"]
+      },
+      {
+        "id": "press-02",
+        "defect_type": "crease_bend",
+        "family": "crease",
+        "trust_tier": "confirmed",
+        "view": "back_flat",
+        "location": "center",
+        "bbox": [280, 430, 760, 590],
+        "severity_label": "Moderate",
+        "severity_score": 5,
+        "confidence": 0.88,
+        "color_break": false,
+        "depth_assessment": "shallow",
+        "pressing_difficulty": "moderate",
+        "detection_sources": ["yolo", "vlm"]
+      },
+      {
+        "id": "fixed-03",
+        "defect_type": "tear_chip",
+        "family": "tear",
+        "trust_tier": "confirmed",
+        "view": "front_flat",
+        "location": "bottom edge",
+        "bbox": [420, 870, 600, 995],
+        "severity_label": "Minor",
+        "severity_score": 3,
+        "confidence": 0.84,
+        "color_break": true,
+        "depth_assessment": "structural",
+        "pressing_difficulty": "impossible",
+        "detection_sources": ["rfdetr", "vlm"]
+      }
+    ]
+  },
+  "review_required": {
+    "total_count": 2,
+    "items": []
+  },
+  "set_aside_summary": {
+    "total_count": 5,
+    "reasons": {
+      "pending_review": 2,
+      "heuristic_filtered": 3
+    }
+  },
+  "grade_report": {
+    "comic_id": "qa-pressing-001",
+    "current_grade": "6.5",
+    "grade_confidence": 0.84,
+    "grade_range": [6.0, 7.0],
+    "grading_status": "pending_audit",
+    "audit_lock_required": true,
+    "audit_locked": false,
+    "worst_defects": [
+      {
+        "defect_id": "press-01",
+        "defect_type": "spine_stress",
+        "family": "spine",
+        "severity_label": "Moderate",
+        "severity_score": 5,
+        "grade_impact": 0.7
+      },
+      {
+        "defect_id": "press-02",
+        "defect_type": "crease_bend",
+        "family": "crease",
+        "severity_label": "Moderate",
+        "severity_score": 5,
+        "grade_impact": 0.6
+      }
+    ],
+    "defects_accepted": 3,
+    "defects_pending_review": 2,
+    "views_analyzed": 3,
+    "analysis_complete": true,
+    "pressing_recommendation": "recommended",
+    "pressing_improvement": 0.8,
+    "pressable_defect_ids": ["press-01", "press-02"],
+    "non_pressable_defect_ids": ["fixed-03"],
+    "estimated_current_value": 410,
+    "estimated_pressed_value": 650,
+    "estimated_pressing_cost": 35,
+    "estimated_grading_fee": 55,
+    "pressing_roi_percentage": 167,
+    "warnings": []
+  }
+}

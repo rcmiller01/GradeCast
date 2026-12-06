@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- WO-H P1-7 (main / release baseline): cleartext HTTP is disallowed
+     everywhere. The release backend endpoint must always be HTTPS. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+</network-security-config>

@@ -1,0 +1,308 @@
+/* Slab Night semantic tokens (DESIGN.md / DESIGN.light.md, approved 2026-10-08).
+   Dark is the default so an unknown preference never flashes white. "System" follows the OS;
+   an explicit Dark/Light choice sets data-theme on <html> (see src/theme/theme.ts).
+   Tokens are copied verbatim from the design files' front matter. */
+
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --primary: #3fc8b4;
+  --surface-page: #0f1215;
+  --surface: #171b20;
+  --surface-raised: #20252c;
+  --surface-hover: #2a3038;
+  --surface-selected: #1a2b2b;
+  --surface-sheet: #20252c;
+  --surface-inverse: #e9ecef;
+  --scrim: rgba(5,7,9,.62);
+  --text-primary: #e9ecef;
+  --text-secondary: #b4bcc6;
+  --text-muted: #8f99a5;
+  --text-disabled: #5f6874;
+  --text-on-accent: #06201c;
+  --text-inverse: #171b20;
+  --accent: #3fc8b4;
+  --accent-hover: #5fd6c4;
+  --accent-pressed: #7ae0d0;
+  --accent-subtle: #183230;
+  --accent-border: #2c5a53;
+  --accent-inverse: #006f66;
+  --focus-ring: #7ae0d0;
+  --border-subtle: #2c323a;
+  --border: #363d46;
+  --border-strong: #79828e;
+  --border-input: #757e8a;
+  --success: #9cd36c;
+  --success-subtle: #1f2a17;
+  --danger: #f07a7f;
+  --danger-subtle: #33201f;
+  --danger-border: #6b3a35;
+  --on-danger: #1a0708;
+  --warning: #e9b949;
+  --warning-subtle: #2e2816;
+  --warning-border: #6b5a26;
+  --info: #7db4ff;
+  --info-subtle: #182538;
+  --offline: #a9b8c9;
+  --offline-subtle: #1e252e;
+  --offline-border: #3d4855;
+  --sev-minor: #d7dde4;
+  --sev-moderate: #e9b949;
+  --sev-negligible: #8f99a5;
+  --chart-value: #3fc8b4;
+  --chart-fill: rgba(63,200,180,.16);
+  --chart-invested: #8f99a5;
+  --chart-grid: #2c323a;
+  --chart-bar: #9aa4b0;
+  --chart-track: #20252c;
+  --chart-slab: #c6ccd4;
+  --chart-raw: #6b7480;
+  --range-fill: #4a525d;
+  --skeleton: #20252c;
+  --skeleton-hi: #29303a;
+  --skeleton-strong: #262c34;
+  --cover-edge: rgba(255,255,255,.06);
+  --focus-glow: rgba(63,200,180,.25);
+  --sticky-edge: rgba(0,0,0,.45);
+  --band-1: #f7e08a;
+  --on-band-1: #0d1013;
+  --band-2: #b7deff;
+  --on-band-2: #0d1013;
+  --band-3: #5f9cf5;
+  --on-band-3: #0d1013;
+  --band-4: #ee9443;
+  --on-band-4: #0d1013;
+  --band-5: #df5f8c;
+  --on-band-5: #0d1013;
+  --band-6: #aaa3bc;
+  --on-band-6: #0d1013;
+  --viewfinder: #07090b;
+  --card-shadow: none;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --primary: #006f66;
+  --surface-page: #f3f4f6;
+  --surface: #ffffff;
+  --surface-raised: #eef0f2;
+  --surface-hover: #e8ebee;
+  --surface-selected: #e0f0ed;
+  --surface-sheet: #ffffff;
+  --surface-inverse: #20252c;
+  --scrim: rgba(15,18,21,.42);
+  --text-primary: #14181d;
+  --text-secondary: #434b56;
+  --text-muted: #5c6570;
+  --text-disabled: #9aa2ac;
+  --text-on-accent: #ffffff;
+  --text-inverse: #e9ecef;
+  --accent: #006f66;
+  --accent-hover: #005c55;
+  --accent-pressed: #004c46;
+  --accent-subtle: #dcefeb;
+  --accent-border: #8cc9bf;
+  --accent-inverse: #3fc8b4;
+  --focus-ring: #006f66;
+  --border-subtle: #e3e6ea;
+  --border: #d5d9de;
+  --border-strong: #7a838e;
+  --border-input: #737c87;
+  --success: #365c0e;
+  --success-subtle: #e5f1dc;
+  --danger: #c0303a;
+  --danger-subtle: #fbe7e8;
+  --danger-border: #eeb4b8;
+  --on-danger: #ffffff;
+  --warning: #7f5300;
+  --warning-subtle: #fbf0d6;
+  --warning-border: #e2c47c;
+  --info: #1f5fbf;
+  --info-subtle: #e3edfb;
+  --offline: #46566a;
+  --offline-subtle: #e6ebf1;
+  --offline-border: #c3ccd7;
+  --sev-minor: #4a5361;
+  --sev-moderate: #9a6400;
+  --sev-negligible: #8a939e;
+  --chart-value: #007a70;
+  --chart-fill: rgba(0,122,112,.12);
+  --chart-invested: #6b7480;
+  --chart-grid: #e3e6ea;
+  --chart-bar: #6f7984;
+  --chart-track: #eef0f2;
+  --chart-slab: #2c333c;
+  --chart-raw: #8a939e;
+  --range-fill: #c3c9d0;
+  --skeleton: #e1e5ea;
+  --skeleton-hi: #eef1f4;
+  --skeleton-strong: #d5dae0;
+  --cover-edge: rgba(16,24,40,.16);
+  --focus-glow: rgba(0,111,102,.18);
+  --sticky-edge: rgba(16,24,40,.12);
+  --band-1: #a68000;
+  --on-band-1: #0d1013;
+  --band-2: #2588c1;
+  --on-band-2: #0d1013;
+  --band-3: #2b50bd;
+  --on-band-3: #ffffff;
+  --band-4: #9c520d;
+  --on-band-4: #ffffff;
+  --band-5: #8e1a58;
+  --on-band-5: #ffffff;
+  --band-6: #6a677c;
+  --on-band-6: #ffffff;
+  --viewfinder: #07090b;
+  --card-shadow: 0 1px 2px rgb(16 24 40 / 0.05), 0 1px 3px rgb(16 24 40 / 0.05);
+}
+
+/* System follows the OS only when <html data-follow-system> is set (index.html head script). Remove the attribute
+   in that script to pin System to Dark again. */
+@media (prefers-color-scheme: light) {
+  :root[data-follow-system]:not([data-theme]) {
+    color-scheme: light;
+    --primary: #006f66;
+    --surface-page: #f3f4f6;
+    --surface: #ffffff;
+    --surface-raised: #eef0f2;
+    --surface-hover: #e8ebee;
+    --surface-selected: #e0f0ed;
+    --surface-sheet: #ffffff;
+    --surface-inverse: #20252c;
+    --scrim: rgba(15,18,21,.42);
+    --text-primary: #14181d;
+    --text-secondary: #434b56;
+    --text-muted: #5c6570;
+    --text-disabled: #9aa2ac;
+    --text-on-accent: #ffffff;
+    --text-inverse: #e9ecef;
+    --accent: #006f66;
+    --accent-hover: #005c55;
+    --accent-pressed: #004c46;
+    --accent-subtle: #dcefeb;
+    --accent-border: #8cc9bf;
+    --accent-inverse: #3fc8b4;
+    --focus-ring: #006f66;
+    --border-subtle: #e3e6ea;
+    --border: #d5d9de;
+    --border-strong: #7a838e;
+    --border-input: #737c87;
+    --success: #365c0e;
+    --success-subtle: #e5f1dc;
+    --danger: #c0303a;
+    --danger-subtle: #fbe7e8;
+    --danger-border: #eeb4b8;
+    --on-danger: #ffffff;
+    --warning: #7f5300;
+    --warning-subtle: #fbf0d6;
+    --warning-border: #e2c47c;
+    --info: #1f5fbf;
+    --info-subtle: #e3edfb;
+    --offline: #46566a;
+    --offline-subtle: #e6ebf1;
+    --offline-border: #c3ccd7;
+    --sev-minor: #4a5361;
+    --sev-moderate: #9a6400;
+    --sev-negligible: #8a939e;
+    --chart-value: #007a70;
+    --chart-fill: rgba(0,122,112,.12);
+    --chart-invested: #6b7480;
+    --chart-grid: #e3e6ea;
+    --chart-bar: #6f7984;
+    --chart-track: #eef0f2;
+    --chart-slab: #2c333c;
+    --chart-raw: #8a939e;
+    --range-fill: #c3c9d0;
+    --skeleton: #e1e5ea;
+    --skeleton-hi: #eef1f4;
+    --skeleton-strong: #d5dae0;
+    --cover-edge: rgba(16,24,40,.16);
+    --focus-glow: rgba(0,111,102,.18);
+    --sticky-edge: rgba(16,24,40,.12);
+    --band-1: #a68000;
+    --on-band-1: #0d1013;
+    --band-2: #2588c1;
+    --on-band-2: #0d1013;
+    --band-3: #2b50bd;
+    --on-band-3: #ffffff;
+    --band-4: #9c520d;
+    --on-band-4: #ffffff;
+    --band-5: #8e1a58;
+    --on-band-5: #ffffff;
+    --band-6: #6a677c;
+    --on-band-6: #ffffff;
+    --viewfinder: #07090b;
+    --card-shadow: 0 1px 2px rgb(16 24 40 / 0.05), 0 1px 3px rgb(16 24 40 / 0.05);
+  }
+}
+
+/* Grade bands: [data-band] selects a fill/ink pair; ink is always printed with number + label. */
+[data-band='1'] { --band: var(--band-1); --on-band: var(--on-band-1); }
+[data-band='2'] { --band: var(--band-2); --on-band: var(--on-band-2); }
+[data-band='3'] { --band: var(--band-3); --on-band: var(--on-band-3); }
+[data-band='4'] { --band: var(--band-4); --on-band: var(--on-band-4); }
+[data-band='5'] { --band: var(--band-5); --on-band: var(--on-band-5); }
+[data-band='6'] { --band: var(--band-6); --on-band: var(--on-band-6); }
+
+/* Legacy aliases: existing components keep their old names, now resolved from the semantic tokens.
+   Remove an alias only after its last var(--legacy) use is migrated. */
+:root {
+  --color-bg: var(--surface-page);
+  --color-bg-deep: var(--surface-page);
+  --color-bg-secondary: var(--surface);
+  --color-bg-tertiary: var(--surface-raised);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-raised);
+  --color-border: var(--border-subtle);
+  --color-border-dark: var(--border);
+
+  --color-text: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-text-faint: var(--text-disabled);
+  --color-text-inverse: var(--text-on-accent);
+
+  --accent-teal: var(--accent);
+  --accent-teal-soft: var(--accent-hover);
+  --accent-teal-on: var(--text-on-accent);
+  --accent-blue: var(--info);
+  --accent-blue-soft: var(--info);
+  --accent-yellow: var(--warning);
+  --accent-yellow-on: var(--text-on-accent);
+
+  --color-primary: var(--accent);
+  --color-primary-light: var(--accent-hover);
+  --color-primary-dark: var(--accent-pressed);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-error: var(--danger);
+  --color-info: var(--info);
+
+  --color-primary-50: color-mix(in srgb, var(--accent) 10%, transparent);
+  --color-primary-100: var(--accent-subtle);
+  --color-primary-200: var(--accent-border);
+
+  --color-success-light: var(--success-subtle);
+  --color-warning-light: var(--warning-subtle);
+  --color-error-light: var(--danger-subtle);
+  --color-info-light: var(--info-subtle);
+
+  /* index.css names */
+  --bg-0: var(--surface-page);
+  --bg-1: var(--surface);
+  --bg-2: var(--surface-raised);
+  --bg-3: var(--surface-hover);
+  --accent-ink: var(--accent);
+  --accent-copper: var(--warning);
+  --accent-gold: var(--warning);
+  --accent-berry: var(--danger);
+  --accent-green: var(--success);
+
+  /* Photo-overlay exception: fixed colours that sit on cover art, not chrome (DESIGN.md Components). */
+  --overlay-purple: #a855f7;
+  --page-backdrop: var(--surface-page);
+  --halftone-pattern: none;
+}
+
+body { background-color: var(--surface-page); color: var(--text-primary); }

@@ -1,0 +1,18 @@
+{
+    "spine_stress": 0.40,
+    "corner_wear": 0.40,
+    "crease_bend": 0.40,
+    "tear_chip": 0.45,
+    "stain": 0.50,
+    "foxing": 0.45,
+    "surface_wear": 0.40,
+    "writing_marking": 0.45,
+    "tape": 0.45,
+    "spine_issue": 0.45,
+    "staple_detached": 0.45,
+    "detached_cover": 0.40,
+    "missing_piece": 0.45,
+    "water_damage": 0.40,
+    "color_fading": 0.45,
+    "staple_issue": 0.45
+}

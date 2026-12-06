@@ -1,0 +1,14 @@
+{
+ "backend": "rfdetr",
+ "slot": "unified",
+ "version": "home1",
+ "model_variant": "RFDETRLarge",
+ "multi_class": true,
+ "num_classes": 14,
+ "class_names": ["color_fading", "corner_wear", "crease_bend", "detached_cover", "foxing", "missing_piece", "spine_issue", "stain", "staple_issue", "surface_wear", "tape", "tear_chip", "water_damage", "writing_marking"],
+ "emit_classes": ["staple_issue", "color_fading", "water_damage", "writing_marking", "detached_cover", "tape"],
+ "best_checkpoint_path": "checkpoint_best_total.pth",
+ "best_checkpoint_sha256": "<sha256 of checkpoint_best_total.pth; required for a model with several classes>",
+ "best_metrics": {"val/mAP_50": 0.35},
+ "notes": "A sample: one model with a head for all 14 families that hands on only the families in emit_classes."
+}

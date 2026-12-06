@@ -1,0 +1,119 @@
+policy_version: judge_policy.v2
+schema_version: judge_policy_schema.v1
+created_at: "2026-07-08"
+owner: premium_judge_harness
+description: >
+  Versioned policy surface for the premium judge lane. WP20 may only propose
+  edits inside EVOLVE blocks. Entries outside EVOLVE blocks are reference-only.
+
+reference_only:
+  taxonomy:
+    classes:
+      - spine_stress
+      - corner_wear
+      - crease_bend
+      - tear_chip
+      - stain
+      - foxing
+      - surface_wear
+      - writing_marking
+      - tape
+      - spine_issue
+      - staple_detached
+      - detached_cover
+      - missing_piece
+      - water_damage
+      - color_fading
+      - staple_issue
+    judge_class_folds:
+      spine_stress: spine_issue
+      spine_split: spine_issue
+      spine_tick: spine_issue
+      spine_ticks: spine_issue
+      staple_detached: staple_issue
+  baked_prompt_notes:
+    mode: REFERENCE-ONLY
+    entries:
+      - surface: qwen_codex_context_note
+        location: impressable-node/app/harness/lanes.py
+        summary: context-first reviewer note rejects printed art, scan borders, glare, and target-location mistakes before crop-level reliance.
+      - surface: qwen_codex_zoom_note
+        location: impressable-node/app/harness/lanes.py
+        summary: zoom/enhanced reviewer note emphasizes subtle physical-cue recall while rejecting enhancement noise.
+      - surface: qwen_codex_combined_primary_note
+        location: impressable-node/app/harness/lanes.py
+        summary: combined primary note asks for one balanced context plus zoom decision.
+      - surface: qwen_codex_disagreement_critic_note
+        location: impressable-node/app/harness/lanes.py
+        summary: critic note is generated from disagreement and agreement-review context.
+      - surface: qwen_codex_reference_comparator_note
+        location: impressable-node/app/harness/lanes.py
+        summary: clean-reference comparator note resolves context/zoom disagreement against reference imagery.
+  no_fly_surfaces:
+    - harness code
+    - gate definitions
+    - calibration exclusions
+    - canary row identities
+    - canary images
+    - canary per-row results
+    - model weights
+
+# EVOLVE-BLOCK-START judge_confidence
+judge_confidence:
+  fallback_floor: 0.0
+  per_class_floors:
+    corner_wear: 0.80
+    stain: 0.16
+    staple_issue: 0.65
+    surface_wear: 0.25
+    water_damage: 0.80
+    writing_marking: 0.60
+# EVOLVE-BLOCK-END
+
+# EVOLVE-BLOCK-START describe
+describe:
+  model: qwen/qwen3-vl-235b-a22b-instruct
+  classes:
+    - spine_stress
+    - corner_wear
+    - crease_bend
+    - tear_chip
+    - stain
+    - foxing
+    - surface_wear
+    - writing_marking
+    - tape
+    - spine_issue
+    - staple_detached
+    - detached_cover
+    - missing_piece
+    - water_damage
+    - color_fading
+    - staple_issue
+  false_positive_veto_confidence: 0.85
+# EVOLVE-BLOCK-END
+
+# EVOLVE-BLOCK-START primary_model_routing
+primary_model_routing:
+  enabled: true
+  model_by_class:
+    spine_issue: x-ai/grok-4.3
+# EVOLVE-BLOCK-END
+
+# EVOLVE-BLOCK-START escalation
+escalation:
+  judge_critic:
+    enabled: true
+    mode: observe
+  qwen_codex:
+    single_primary_pass: true
+    edge_consensus_review_rescue: true
+    second_pass_provider: kimi
+    second_pass_policy: rare_defect_verifier
+    second_pass_model: anthropic/claude-sonnet-5
+    second_pass_backend: openrouter
+    disagreement_critic_enabled: true
+    disagreement_critic_model: anthropic/claude-sonnet-5
+    disagreement_critic_backend: openrouter
+    kimi_confirm_mode: review
+# EVOLVE-BLOCK-END

@@ -1,0 +1,42 @@
+/* A comic's own page. Desktop: cover (252 px), then grade and facts, then the owner's entries (372 px), as DESIGN.md lays out. */
+.collection-detail { max-width: 1120px; }
+.collection-detail__back { margin: 0 0 var(--space-3); font-size: 14px; }
+.collection-detail__header h1 { margin: 0; overflow-wrap: anywhere; }
+.collection-detail__sub { margin: var(--space-1) 0 0; color: var(--text-muted); }
+.collection-detail__tagline { margin: var(--space-2) 0 0; font-size: 14px; color: var(--text-secondary); }
+.collection-detail__links { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+.collection-detail__columns { display: grid; grid-template-columns: 252px minmax(0, 1fr) 372px; gap: var(--space-6); align-items: start; margin-top: var(--space-6); }
+.collection-detail__cover img { display: block; width: 100%; border-radius: 3px; }
+.collection-detail__no-cover { display: flex; align-items: center; justify-content: center; aspect-ratio: 2 / 3; border: 1px dashed var(--border); border-radius: 3px; color: var(--text-muted); font-size: 14px; }
+.collection-detail__grade { display: flex; align-items: baseline; gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface-raised); color: var(--text-secondary); }
+.collection-detail__grade strong { font-size: 40px; line-height: 1; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text-primary); }
+.collection-detail__facts dl { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-2) var(--space-4); margin: var(--space-4) 0 0; font-size: 14px; }
+.collection-detail__facts dt { color: var(--text-muted); }
+.collection-detail__facts dd { margin: 0; }
+.collection-detail__mono { font-family: var(--font-mono); }
+.collection-detail__yours { display: grid; gap: var(--space-2); padding: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-md); }
+.collection-detail__yours h2 { margin: 0 0 var(--space-2); font-size: 18px; }
+.collection-detail__yours label { margin-top: var(--space-2); font-size: 13px; color: var(--text-secondary); }
+.collection-detail__yours input, .collection-detail__yours textarea { width: 100%; min-height: 44px; padding: var(--space-2) var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text-primary); background: var(--surface-raised); font: inherit; box-sizing: border-box; }
+.collection-detail__yours textarea { resize: vertical; }
+.collection-detail__money { display: flex; align-items: center; gap: var(--space-2); }
+.collection-detail__money input { font-variant-numeric: tabular-nums; }
+.collection-detail__unsaved { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-top: var(--space-3); padding: var(--space-3); border: 1px solid color-mix(in srgb, var(--warning) 40%, transparent); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--warning) 10%, transparent); font-size: 14px; }
+.collection-detail__unsaved strong { color: var(--warning); }
+.collection-detail__saved { margin: var(--space-3) 0 0; font-size: 14px; color: var(--text-secondary); }
+.collection-detail__actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-4); }
+.collection-detail__button { min-height: 44px; padding: var(--space-2) var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text-primary); background: var(--surface-raised); font: inherit; cursor: pointer; }
+.collection-detail__button:disabled { opacity: .55; cursor: default; }
+.collection-detail__button--primary { border-color: var(--accent); color: var(--text-on-accent); background: var(--accent); font-weight: 600; }
+.collection-detail__button--danger { border-color: var(--danger-border); color: var(--danger); background: transparent; }
+.collection-detail__hint { margin: var(--space-2) 0 0; font-size: 12px; color: var(--text-muted); }
+@media (max-width: 1080px) {
+  .collection-detail__columns { grid-template-columns: 200px minmax(0, 1fr); }
+  .collection-detail__yours { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  .collection-detail__columns { grid-template-columns: 1fr; gap: var(--space-4); }
+  .collection-detail__cover { max-width: 180px; }
+  .collection-detail__actions { flex-direction: column-reverse; }
+  .collection-detail__button { width: 100%; }
+}

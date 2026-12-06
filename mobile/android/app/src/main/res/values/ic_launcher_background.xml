@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The dark theme colour behind the stand-in GradeCast mark (scripts/make_stand_in_icon.py). -->
+    <color name="ic_launcher_background">#0f1215</color>
+</resources>

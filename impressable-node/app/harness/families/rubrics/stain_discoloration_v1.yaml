@@ -1,0 +1,181 @@
+---
+# Stain and Discoloration Family Rubric — v1
+# -------------------------------------------------------------------
+# KEY DESIGN NOTE v1: Do NOT over-structure stain morphology.
+# Free-form notes are the primary detail mechanism.
+# Foxing boundary is challenger-judgment, not a hard rule.
+# -------------------------------------------------------------------
+
+family_bucket: stain_discoloration
+version: "1"
+family_ruleset_version: "1.0"
+
+description: |
+  Defects involving abnormal tonal or color changes from staining, spotting,
+  or residue. NOT foxing (foxing_aging), NOT wear (surface_wear), NOT
+  printing/art features. Location prior is loose — stains can appear anywhere.
+
+included_defect_themes:
+  - water stains / tidal marks
+  - food or beverage stains
+  - unidentified applied discoloration
+  - water-like tonal spotting when foxing is not the stronger interpretation
+  - spot clusters whose dominant meaning is stain/discoloration rather than aging foxing
+
+excluded_defect_themes:
+  - foxing or age-related browning (foxing_aging family)
+  - general tanning or age-related paper yellowing
+  - printing ink variations
+  - ink or marker writing (writing_markings family)
+  - surface rub/abrasion (surface_wear family)
+
+core_rule: |
+  A finding belongs in stain_discoloration when the dominant interpretation
+  is abnormal visible discoloration or staining rather than aging foxing,
+  physical deformation, abrasion, or printing/art features.
+
+# -----------
+# Foxing boundary note (v1)
+# -----------
+foxing_boundary_note: |
+  The boundary between stain_discoloration and foxing_aging is
+  challenger-tier judgment — use "foxing family more plausible" as a
+  challenger veto reason when the spot cluster looks primarily age-related.
+  Do not attempt to create a hard morphological rule in v1.
+  When ambiguous, flag for human review with reason code:
+  "disagreement_stain_vs_foxing".
+
+age_toning_guidance: |
+  Use review, not forced classification, when the dominant signal is uncertain
+  age toning, diffuse browning, or light spot-cluster evidence that does not
+  clearly resolve as liquid/residue staining versus age-related foxing.
+
+# -----------
+# Spatial prior
+# -----------
+spatial_prior:
+  note: "NOT tightly location-bound — stains can occur anywhere on cover"
+  strong_location_cues:
+    - tidal ring pattern indicating water stain
+    - localized irregular discoloration with unnatural boundary against surrounding area
+    - isolated spot or cluster inconsistent with printed design
+  weak_location_cues:
+    - ambiguous light discoloration near an edge
+    - diffuse gradation that could be lighting or print
+
+# -----------
+# Impostor patterns
+# -----------
+impostor_patterns:
+  - halftone dot patterns
+  - printing_halftone       # regular dot grid in printed ink — consistent spacing, not random spotting
+  - printed cover gradients and shading
+  - glare/specular reflection
+  - scanner_glare           # bright specular highlight or color shift from scan lamp — not discoloration
+  - camera white-balance shifts or color cast
+  - scanner artifacts or compression banding
+  - uniform_toning          # even yellowing/browning across entire visible area — paper age, not stain
+  - foxing-like age spots
+  - surface rub/light paper exposure better treated as wear
+  - ink/writing marks better treated as writing_markings
+
+# -----------
+# Hard negatives — these visual patterns should NEVER be classified as stain
+# -----------
+hard_negatives:
+  printing_halftone:
+    description: |
+      Regular dot grid pattern visible in the printed ink of the cover.
+      Halftone dots are evenly spaced and consistent across the printed area.
+      Key test: rotate crop 45° — the pattern should remain uniform.
+      A real stain is irregular and breaks the underlying print pattern.
+  uniform_toning:
+    description: |
+      Even yellowing or browning that affects the ENTIRE visible area of the
+      crop equally. This is age-related paper oxidation, not a localized stain.
+      Key test: does the discoloration have a boundary against surrounding area?
+      A real stain always has a discernible edge against less-affected paper.
+  scanner_glare:
+    description: |
+      Bright highlight or color gradient caused by scan lamp reflection.
+      Typically appears as a smooth gradient from bright to normal, or as a
+      bright central blob with soft falloff. No paper texture deformation
+      visible beneath it. Real stains have defined edges and visible substrate.
+
+# -----------
+# Severity guidance
+# -----------
+severity_guidance:
+  trace:
+    score_range: "1-2"
+    description: |
+      Very faint or tiny discoloration with minimal visible impact.
+      Only apparent under close or ideal lighting.
+  minor:
+    score_range: "3-4"
+    description: |
+      Light but real stain/discoloration with limited visible impact.
+      Present and identifiable but does not dominate viewing.
+  moderate:
+    score_range: "5-6"
+    description: |
+      Clearly visible stain/discoloration with obvious eye-appeal impact.
+      Covers meaningful portion of viewing area and/or has notable contrast.
+  major:
+    score_range: "7-8"
+    description: |
+      Strong or broad discoloration with substantial visual impact.
+      Often covers title or key artwork area.
+  severe:
+    score_range: "9-10"
+    description: |
+      Extensive, highly visible, or dominant discoloration with heavy grading
+      impact. Stain dominates visible cover area.
+
+severity_dimensions:
+  - visibility/prominence
+  - area covered
+  - contrast against surrounding surface
+  - whether isolated or widespread
+  - whether it materially affects eye appeal
+  - whether localized/smeared/ringed/diffused
+
+# -----------
+# Note themes
+# Note: Keep free-form — do NOT enforce rigid morphology sub-typing in v1
+# -----------
+note_themes:
+  - approximate location on the cover
+  - general shape impression (spot cluster / patch / smear / ring / diffuse)
+  - relative size and area affected
+  - contrast and prominence
+  - whether foxing or wear remains a plausible alternative interpretation
+  - uncertainty notes when lighting or image quality is poor
+
+note_examples:
+  - "Light brown discoloration patch in lower-left cover area, moderate contrast against white background."
+  - "Small clustered stain spots near top edge, limited coverage but clearly visible."
+  - "Diffuse smudge-like discoloration across mid-right cover area; foxing less likely than stain/residue."
+
+# -----------
+# Challenge guidance
+# -----------
+challenger_veto_reasons:
+  - foxing family more plausible (age-related spotting)
+  - halftone or printed gradient
+  - glare or scanner artifact
+  - surface wear more plausible than staining
+  - writing/marking better classified as writing_markings
+
+review_triggers:
+  - disagreement between stain/discoloration and foxing interpretation
+  - ambiguous boundary between stain and surface wear
+  - uncertain_age_toning
+
+# -----------
+# Model/ruleset version references
+# -----------
+model_version_refs:
+  detector: "stain_disc_detector_v1"
+  challenger: "stain_disc_challenger_v1"
+  severity: "stain_disc_severity_v1"

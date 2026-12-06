@@ -1,0 +1,150 @@
+{
+  "fixture_id": "review_heavy",
+  "description": "Multiple borderline detections. 1 auto-accepted (HIGH), 3 MARGINAL requiring review. Decisions: accept crease_bend, reject spine_stress, correct foxing→stain.",
+  "expected_grade_min": 7.0,
+  "expected_grade_max": 9.5,
+  "intake": {
+    "submission_id": "sub-review-001",
+    "comic_id": "comic-review-001",
+    "requested_views": ["front_flat", "back_flat"]
+  },
+  "metadata": {
+    "title": "Batman",
+    "issue_number": "189",
+    "publisher": "DC",
+    "year": "1967",
+    "variant": null,
+    "confirmed": true
+  },
+  "scout_output": [
+    {"detection_id": "det-r-001", "bbox": [100.0, 200.0, 25.0, 20.0], "confidence": 0.87, "class_name": "surface_wear", "class_id": 6, "source": "yolo", "view": "front_flat"},
+    {"detection_id": "det-r-002", "bbox": [80.0, 500.0, 120.0, 30.0], "confidence": 0.54, "class_name": "crease_bend", "class_id": 2, "source": "yolo", "view": "front_flat"},
+    {"detection_id": "det-r-003", "bbox": [5.0, 150.0, 10.0, 80.0], "confidence": 0.51, "class_name": "spine_stress", "class_id": 0, "source": "yolo", "view": "front_flat"},
+    {"detection_id": "det-r-004", "bbox": [250.0, 300.0, 15.0, 12.0], "confidence": 0.49, "class_name": "foxing", "class_id": 5, "source": "yolo", "view": "back_flat"}
+  ],
+  "lane_outputs": {
+    "det-r-001": {
+      "detector": {"detection_id": "det-r-001", "bbox": [100.0, 200.0, 25.0, 20.0], "confidence": 0.87, "class_name": "surface_wear", "class_id": 6, "source": "yolo", "view": "front_flat"},
+      "challenger": {"detection_id": "det-r-001", "verdict": "confirm", "adjusted_confidence": 0.88, "adjusted_severity": 1, "color_break": false, "pressable": false, "reason": "Clear surface abrasion, well-localised", "challenger_name": "qwen_judge"},
+      "severity": {"detection_id": "det-r-001", "severity_level": "minor", "color_break": false, "pressable": false, "description": "Minor surface scuff", "confidence": 0.88}
+    },
+    "det-r-002": {
+      "detector": {"detection_id": "det-r-002", "bbox": [80.0, 500.0, 120.0, 30.0], "confidence": 0.54, "class_name": "crease_bend", "class_id": 2, "source": "yolo", "view": "front_flat"},
+      "challenger": {"detection_id": "det-r-002", "verdict": "confirm", "adjusted_confidence": 0.55, "adjusted_severity": 1, "color_break": false, "pressable": true, "reason": "Borderline crease, could be printing fold", "challenger_name": "qwen_judge"},
+      "severity": {"detection_id": "det-r-002", "severity_level": "minor", "color_break": false, "pressable": true, "description": "Light horizontal crease", "confidence": 0.55}
+    },
+    "det-r-003": {
+      "detector": {"detection_id": "det-r-003", "bbox": [5.0, 150.0, 10.0, 80.0], "confidence": 0.51, "class_name": "spine_stress", "class_id": 0, "source": "yolo", "view": "front_flat"},
+      "challenger": {"detection_id": "det-r-003", "verdict": "reject", "adjusted_confidence": 0.41, "adjusted_severity": 1, "color_break": false, "pressable": false, "reason": "Appears to be a binding shadow, not actual stress", "challenger_name": "qwen_judge"},
+      "severity": {"detection_id": "det-r-003", "severity_level": "minor", "color_break": false, "pressable": false, "description": "Possible shadow artifact", "confidence": 0.41}
+    },
+    "det-r-004": {
+      "detector": {"detection_id": "det-r-004", "bbox": [250.0, 300.0, 15.0, 12.0], "confidence": 0.49, "class_name": "foxing", "class_id": 5, "source": "yolo", "view": "back_flat"},
+      "challenger": {"detection_id": "det-r-004", "verdict": "confirm", "adjusted_confidence": 0.50, "adjusted_severity": 1, "color_break": false, "pressable": false, "reason": "Small spot, could be foxing or ink smear", "challenger_name": "qwen_judge"},
+      "severity": {"detection_id": "det-r-004", "severity_level": "minor", "color_break": false, "pressable": false, "description": "Ambiguous small brown spot", "confidence": 0.50}
+    }
+  },
+  "defects": [
+    {
+      "id": "def-r-001",
+      "defect_type": "surface_wear",
+      "class_id": 6,
+      "view": "front_flat",
+      "bbox": [100.0, 200.0, 25.0, 20.0],
+      "confidence": 0.88,
+      "severity": "minor",
+      "color_break": false,
+      "consensus_count": 3,
+      "consensus_sources": ["yolo", "vlm", "clean_diff"],
+      "detection_source": "fused",
+      "proximity_zones": ["center"],
+      "normalized_center": [0.156, 0.21],
+      "geometry": {"area_px": 500.0, "area_pct": 0.063, "length_px": 25.0, "width_px": 20.0, "aspect_ratio": 1.25, "perimeter_px": 90.0},
+      "vlm_severity": "minor",
+      "vlm_description": "Minor surface scuff, no color break",
+      "vlm_confidence_adjustment": 0.01,
+      "is_duplicate": false
+    },
+    {
+      "id": "def-r-002",
+      "defect_type": "crease_bend",
+      "class_id": 2,
+      "view": "front_flat",
+      "bbox": [80.0, 500.0, 120.0, 30.0],
+      "confidence": 0.55,
+      "severity": "minor",
+      "color_break": false,
+      "consensus_count": 1,
+      "consensus_sources": ["yolo"],
+      "detection_source": "yolo",
+      "proximity_zones": ["center"],
+      "normalized_center": [0.194, 0.515],
+      "geometry": {"area_px": 3600.0, "area_pct": 0.45, "length_px": 120.0, "width_px": 30.0, "aspect_ratio": 4.0, "perimeter_px": 300.0},
+      "vlm_severity": "minor",
+      "vlm_description": "Borderline horizontal crease, possibly printing fold",
+      "vlm_confidence_adjustment": 0.01,
+      "is_duplicate": false
+    },
+    {
+      "id": "def-r-003",
+      "defect_type": "spine_stress",
+      "class_id": 0,
+      "view": "front_flat",
+      "bbox": [5.0, 150.0, 10.0, 80.0],
+      "confidence": 0.41,
+      "severity": "minor",
+      "color_break": false,
+      "consensus_count": 1,
+      "consensus_sources": ["yolo"],
+      "detection_source": "yolo",
+      "proximity_zones": ["spine"],
+      "normalized_center": [0.013, 0.19],
+      "geometry": {"area_px": 800.0, "area_pct": 0.1, "length_px": 80.0, "width_px": 10.0, "aspect_ratio": 8.0, "perimeter_px": 180.0},
+      "vlm_severity": "minor",
+      "vlm_description": "Possible binding shadow, likely not a real defect",
+      "vlm_confidence_adjustment": -0.10,
+      "is_duplicate": false
+    },
+    {
+      "id": "def-r-004",
+      "defect_type": "foxing",
+      "class_id": 5,
+      "view": "back_flat",
+      "bbox": [250.0, 300.0, 15.0, 12.0],
+      "confidence": 0.50,
+      "severity": "minor",
+      "color_break": false,
+      "consensus_count": 1,
+      "consensus_sources": ["yolo"],
+      "detection_source": "yolo",
+      "proximity_zones": ["center"],
+      "normalized_center": [0.316, 0.306],
+      "geometry": {"area_px": 180.0, "area_pct": 0.023, "length_px": 15.0, "width_px": 12.0, "aspect_ratio": 1.25, "perimeter_px": 54.0},
+      "vlm_severity": "minor",
+      "vlm_description": "Ambiguous small brown spot, could be foxing or printing artifact",
+      "is_duplicate": false
+    }
+  ],
+  "review_decisions": [
+    {
+      "defect_id": "def-r-002",
+      "decision": "accept",
+      "corrected_type": null
+    },
+    {
+      "defect_id": "def-r-003",
+      "decision": "reject",
+      "corrected_type": null
+    },
+    {
+      "defect_id": "def-r-004",
+      "decision": "correct",
+      "corrected_type": "stain"
+    }
+  ],
+  "result_meta": {
+    "views_processed": 2,
+    "page_quality": "off-white",
+    "warnings": []
+  }
+}

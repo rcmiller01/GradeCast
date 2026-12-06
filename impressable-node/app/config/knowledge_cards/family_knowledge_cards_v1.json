@@ -1,0 +1,1019 @@
+{
+  "schema_version": "family_knowledge_cards.v1",
+  "card_set_id": "comic_grader_family_cards_v1",
+  "locked": true,
+  "locked_at": "2026-06-07",
+  "locked_for": "next_premium_audit_batch",
+  "source_refs": [
+    {
+      "id": "tag_scale",
+      "url": "https://taggrading.com/pages/scale",
+      "usage": "Internal 1000-point Score(S) and Grade(X) band inspiration. This does not replace public CGC-style display grades."
+    },
+    {
+      "id": "cgc_grader_notes_guide",
+      "url": "https://www.cgcgrading.com/en-US/resources/comics-grader-notes-guide",
+      "usage": "Defect-family source taxonomy and grader-note terminology."
+    },
+    {
+      "id": "cgc_stain_guide",
+      "url": "https://www.cgcgrading.com/en-US/resources/comics-grader-notes-guide/stain",
+      "usage": "Stain, foxing, mold, rust stain, smoke damage, tape stain, and transfer stain alignment."
+    },
+    {
+      "id": "cgc_tanning_guide",
+      "url": "https://www.cgcgrading.com/en-US/resources/comics-grader-notes-guide/tanning",
+      "usage": "Tanning, edge/spine paper darkening, oxidation browning, and brittleness keyword alignment."
+    },
+    {
+      "id": "cgc_substance_guide",
+      "url": "https://www.cgcgrading.com/en-US/resources/comics-grader-notes-guide/substance",
+      "usage": "Substance, sticker, tape, writing, stamp, staple rust, and related surface-addition alignment."
+    },
+    {
+      "id": "internal_family_gate_policies",
+      "url": "impressable-node/app/config/family_gate_policies.yaml",
+      "usage": "Existing family thresholds, impostor lists, and review routing behavior."
+    },
+    {
+      "id": "internal_family_rubrics",
+      "url": "impressable-node/app/harness/families/rubrics",
+      "usage": "Existing v1 family rubric text, severity dimensions, and note themes."
+    }
+  ],
+  "score_model": {
+    "score_name": "score_s",
+    "starting_score": 1000,
+    "minimum_score": 0,
+    "deduction_units": "negative_points",
+    "policy": "For the next batch, VLM returns severity and an allowed deduction suggestion. The batch scorer computes Score(S) by adding negative defect points to 1000, then maps Score(S) to Grade(X). Production grade computation is unchanged until explicitly promoted.",
+    "severity_labels": ["trace", "minor", "moderate", "major", "severe"],
+    "grade_x_bands": [
+      {"grade_x": 10.0, "min_score": 950, "max_score": 1000, "label": "gem_mint_or_better"},
+      {"grade_x": 9.0, "min_score": 900, "max_score": 949, "label": "mint"},
+      {"grade_x": 8.5, "min_score": 850, "max_score": 899, "label": "near_mint_mint_plus"},
+      {"grade_x": 8.0, "min_score": 800, "max_score": 849, "label": "near_mint_mint"},
+      {"grade_x": 7.5, "min_score": 750, "max_score": 799, "label": "near_mint_plus"},
+      {"grade_x": 7.0, "min_score": 700, "max_score": 749, "label": "near_mint"},
+      {"grade_x": 6.5, "min_score": 650, "max_score": 699, "label": "excellent_mint_plus"},
+      {"grade_x": 6.0, "min_score": 600, "max_score": 649, "label": "excellent_mint"},
+      {"grade_x": 5.5, "min_score": 550, "max_score": 599, "label": "excellent_plus"},
+      {"grade_x": 5.0, "min_score": 500, "max_score": 549, "label": "excellent"},
+      {"grade_x": 4.5, "min_score": 450, "max_score": 499, "label": "very_good_excellent_plus"},
+      {"grade_x": 4.0, "min_score": 400, "max_score": 449, "label": "very_good_excellent"},
+      {"grade_x": 3.5, "min_score": 350, "max_score": 399, "label": "very_good_plus"},
+      {"grade_x": 3.0, "min_score": 300, "max_score": 349, "label": "very_good"},
+      {"grade_x": 2.5, "min_score": 250, "max_score": 299, "label": "good_plus"},
+      {"grade_x": 2.0, "min_score": 200, "max_score": 249, "label": "good"},
+      {"grade_x": 1.5, "min_score": 150, "max_score": 199, "label": "fair"},
+      {"grade_x": 1.0, "min_score": 100, "max_score": 149, "label": "poor"},
+      {"grade_x": 0.5, "min_score": 0, "max_score": 99, "label": "incomplete_or_heavily_damaged"}
+    ]
+  },
+  "vlm_packet_contract": {
+    "task": "verify_defect_family",
+    "response_schema_version": "vlm_defect_verification.v1",
+    "required_candidate_fields": [
+      "candidate_id",
+      "view",
+      "bbox",
+      "candidate_class",
+      "family_id",
+      "confidence",
+      "source",
+      "crop_artifact_id"
+    ],
+    "required_response_fields": [
+      "confirmed",
+      "family_id",
+      "canonical_class",
+      "subtype",
+      "severity_label",
+      "severity_score_1_to_10",
+      "deduction_points_suggested",
+      "pressability",
+      "color_break",
+      "paper_integrity_risk",
+      "impostor_hypothesis",
+      "review_recommended",
+      "review_reasons",
+      "visual_evidence",
+      "reason"
+    ],
+    "response_rules": [
+      "Return one JSON object only.",
+      "If confirmed is false, set severity_label to trace, deduction_points_suggested to 0, and explain the impostor hypothesis.",
+      "deduction_points_suggested must be one of the values in the active family card deduction_points map, or 0 for rejected/not applicable.",
+      "Do not invent classes outside canonical_classes or subtypes outside allowed_subtypes unless subtype is other_uncertain.",
+      "Use review_recommended true when the card review_triggers apply."
+    ]
+  },
+  "cards": [
+    {
+      "family_id": "spine_defects",
+      "card_version": "1.0",
+      "status": "locked",
+      "canonical_classes": ["spine_issue"],
+      "cgc_alignment": {
+        "guide_categories": ["crease", "distortion", "tear"],
+        "guide_terms": ["spine stress", "spine ticks", "spine roll", "spine issue", "staple stress"]
+      },
+      "definition": "Damage anchored to the spine band, including stress ticks, spine-aligned creases, roll, splitting, and handling wear whose primary location and cause are spine-related.",
+      "positive_cues": [
+        "mark lies on or very near the spine band",
+        "linear stress tick or crease points away from the spine",
+        "cluster of repeated stress marks along spine",
+        "visible separation or split along spine fold",
+        "spine roll or curvature changes alignment"
+      ],
+      "negative_cues": [
+        "printed border or design line follows the spine",
+        "shadow from page curl or camera angle",
+        "general cover crease away from spine",
+        "barcode or vertical artwork line",
+        "scanner streak or compression artifact"
+      ],
+      "impostors": [
+        "binding_shadow",
+        "fold_line",
+        "scanner_artifact",
+        "book_edge_shadow",
+        "vertical_art_line",
+        "barcode_line",
+        "staple_crease_line"
+      ],
+      "severity_axes": [
+        "count of visible spine marks",
+        "length and depth",
+        "color break",
+        "cluster density",
+        "spine alignment",
+        "structural split length"
+      ],
+      "pressability": {
+        "default": "sometimes",
+        "notes": "Non-color-breaking stress and roll may improve with pressing; color breaks and splits are not pressable."
+      },
+      "view_policy": {
+        "primary_views": ["front_flat", "back_flat"],
+        "supporting_views": ["front_angled", "back_angled", "centerfold"]
+      },
+      "vlm_prompt_guidance": {
+        "confirm": [
+          "Confirm physical spine stress, tick, split, roll, or wear when the spine region is the anchor, and report it under spine_issue.",
+          "Treat color-breaking ticks as stronger evidence than shallow non-breaking bends."
+        ],
+        "reject": [
+          "Reject printed spine art, edge shadow, scanner streaks, and normal fold lines without paper damage."
+        ],
+        "questions": [
+          "Is the candidate physically on the spine band?",
+          "Is there color break or paper separation?",
+          "Is the mark repeated, isolated, or structural?"
+        ]
+      },
+      "vlm_response_constraints": {
+        "allowed_subtypes": ["spine_tick", "spine_stress_cluster", "spine_roll", "spine_issue", "staple_area_stress", "other_uncertain"],
+        "allowed_impostor_hypotheses": ["binding_shadow", "fold_line", "scanner_artifact", "book_edge_shadow", "vertical_art_line", "barcode_line", "staple_crease_line", "other_uncertain"]
+      },
+      "deduction_points": {"trace": -5, "minor": -15, "moderate": -35, "major": -80, "severe": -160},
+      "review_triggers": [
+        "candidate touches spine but may be printed art",
+        "possible spine issue or staple detachment",
+        "DINO-only proposal without detector/VLM consensus",
+        "severity depends on color break but image is low quality"
+      ],
+      "training_notes": {
+        "hard_negatives": ["printed spine art", "barcode line", "edge shadow", "scanner streak"],
+        "positive_mining": ["front_angled stress ticks", "back_flat spine issues", "centerfold staple-adjacent stress"],
+        "preferred_proposal_sources": ["rfdetr", "yolo", "dino_reference_delta"]
+      }
+    },
+    {
+      "family_id": "corner_edge_wear",
+      "card_version": "1.0",
+      "status": "locked",
+      "canonical_classes": ["corner_wear"],
+      "cgc_alignment": {
+        "guide_categories": ["missing part", "tear", "crease"],
+        "guide_terms": ["corner blunting", "corner wear", "edge wear", "corner crease", "small chip"]
+      },
+      "definition": "Physical blunting, fraying, rounding, abrasion, paper loss, or small crease damage anchored to a cover corner or edge.",
+      "positive_cues": [
+        "damage sits on a true cover corner or edge",
+        "corner shape is rounded, blunted, frayed, or chipped",
+        "paper fiber or white paper is exposed",
+        "wear follows handling contact points",
+        "small fold or crease originates at corner"
+      ],
+      "negative_cues": [
+        "printed dark border or crop boundary",
+        "shadow vignette near corner",
+        "normal page edge visible behind cover",
+        "artwork shape that looks like missing paper",
+        "scanner bed corner or crop artifact"
+      ],
+      "impostors": [
+        "page_edge",
+        "shadow_artifact",
+        "scanner_vignette",
+        "fold_corner",
+        "lighting_gradient",
+        "cover_curl_shadow"
+      ],
+      "severity_axes": [
+        "corner area affected",
+        "paper loss",
+        "color break",
+        "edge length involved",
+        "visual prominence",
+        "number of affected corners"
+      ],
+      "pressability": {
+        "default": "sometimes",
+        "notes": "Corner bends without color break may press; blunting, paper loss, and chips do not."
+      },
+      "view_policy": {
+        "primary_views": ["front_flat", "back_flat"],
+        "supporting_views": ["front_angled", "back_angled"]
+      },
+      "vlm_prompt_guidance": {
+        "confirm": [
+          "Confirm only physical corner or edge degradation.",
+          "Use exposed paper, changed corner geometry, or frayed fibers as strong evidence."
+        ],
+        "reject": [
+          "Reject crop boundaries, shadow gradients, printed corners, and normal visible page edges."
+        ],
+        "questions": [
+          "Is this anchored to a real cover corner or edge?",
+          "Is material missing or merely shadowed?",
+          "Does the visible corner shape change?"
+        ]
+      },
+      "vlm_response_constraints": {
+        "allowed_subtypes": ["corner_blunting", "corner_fray", "corner_chip", "edge_wear", "corner_crease", "other_uncertain"],
+        "allowed_impostor_hypotheses": ["page_edge", "shadow_artifact", "scanner_vignette", "fold_corner", "lighting_gradient", "cover_curl_shadow", "other_uncertain"]
+      },
+      "deduction_points": {"trace": -5, "minor": -12, "moderate": -30, "major": -70, "severe": -140},
+      "review_triggers": [
+        "candidate overlaps crop boundary",
+        "candidate could be printed corner artwork",
+        "paper loss cannot be separated from shadow",
+        "corner crease versus missing piece ambiguous"
+      ],
+      "training_notes": {
+        "hard_negatives": ["scanner corner vignette", "printed corner art", "page edge shadow"],
+        "positive_mining": ["small corner chips", "back cover corner fray", "edge wear on white covers"],
+        "preferred_proposal_sources": ["rfdetr", "yolo", "clean_diff"]
+      }
+    },
+    {
+      "family_id": "crease_fold_defects",
+      "card_version": "1.0",
+      "status": "locked",
+      "canonical_classes": ["crease_bend"],
+      "cgc_alignment": {
+        "guide_categories": ["crease", "distortion"],
+        "guide_terms": ["crease", "bend", "fold", "cover crease", "non-color-breaking crease", "color-breaking crease"]
+      },
+      "definition": "Linear or broad deformation of the cover caused by bending, folding, or creasing, including color-breaking and non-color-breaking physical changes away from purely spine-rooted stress.",
+      "positive_cues": [
+        "linear deformation with paper directionality",
+        "visible fold ridge or valley",
+        "color break along crease",
+        "bend changes highlight or paper plane",
+        "crease crosses cover art or field independently of printed lines"
+      ],
+      "negative_cues": [
+        "printed line art or design boundary",
+        "cover shadow without paper deformation",
+        "normal page fold or manufacturing line",
+        "spine stress better assigned to spine_defects",
+        "scan glare creating false line"
+      ],
+      "impostors": [
+        "fold_line",
+        "page_boundary",
+        "art_line",
+        "cover_art_crease",
+        "binding_impression",
+        "print_registration_line",
+        "staple_hole"
+      ],
+      "severity_axes": [
+        "length",
+        "width",
+        "color break",
+        "depth",
+        "cross-cover extent",
+        "location on focal artwork",
+        "pressability"
+      ],
+      "pressability": {
+        "default": "sometimes",
+        "notes": "Non-color-breaking bends may improve with pressing; color-breaking creases remain grade-relevant."
+      },
+      "view_policy": {
+        "primary_views": ["front_flat", "back_flat"],
+        "supporting_views": ["front_angled", "back_angled"]
+      },
+      "vlm_prompt_guidance": {
+        "confirm": [
+          "Confirm physical bend, fold, or crease when paper deformation is visible.",
+          "Treat long or color-breaking creases as more severe than subtle bends."
+        ],
+        "reject": [
+          "Reject printed lines, shadows, page boundaries, and registration artifacts without paper deformation."
+        ],
+        "questions": [
+          "Does the line deform the paper surface?",
+          "Is there visible color break?",
+          "Would angled view strengthen or weaken the finding?"
+        ]
+      },
+      "vlm_response_constraints": {
+        "allowed_subtypes": ["non_color_breaking_bend", "color_breaking_crease", "fold", "cross_cover_crease", "corner_origin_crease", "other_uncertain"],
+        "allowed_impostor_hypotheses": ["fold_line", "page_boundary", "art_line", "cover_art_crease", "binding_impression", "print_registration_line", "staple_hole", "other_uncertain"]
+      },
+      "deduction_points": {"trace": -8, "minor": -20, "moderate": -55, "major": -130, "severe": -260},
+      "review_triggers": [
+        "candidate is only visible as a line with no deformation",
+        "color-break status uncertain",
+        "long crease crosses major artwork",
+        "angled view conflicts with flat view"
+      ],
+      "training_notes": {
+        "hard_negatives": ["printed line art", "page boundary", "registration line", "glare line"],
+        "positive_mining": ["front_angled bends", "long back cover creases", "white-paper color breaks"],
+        "preferred_proposal_sources": ["rfdetr", "yolo", "dino_reference_delta"]
+      }
+    },
+    {
+      "family_id": "tear_chip_loss",
+      "card_version": "1.0",
+      "status": "locked",
+      "canonical_classes": ["tear_chip", "missing_piece"],
+      "cgc_alignment": {
+        "guide_categories": ["tear", "missing part"],
+        "guide_terms": ["tear", "chip", "missing piece", "cover tear", "edge nick", "hole"]
+      },
+      "definition": "Material interruption or loss: torn paper, edge nicks, chips, cuts, holes, and missing cover pieces that represent actual loss or separation of paper.",
+      "positive_cues": [
+        "visible torn fiber or broken paper edge",
+        "hole or missing cover material",
+        "edge nick interrupts normal cover outline",
+        "tear line has irregular physical boundary",
+        "paper flap or separation visible"
+      ],
+      "negative_cues": [
+        "printed negative space",
+        "artwork shaped like a tear",
+        "crop boundary cuts off the cover",
+        "staple hole better treated as staple issue",
+        "shadow inside art or logo"
+      ],
+      "impostors": [
+        "page_boundary",
+        "art_line",
+        "cover_art_crease",
+        "printed_negative_space",
+        "crop_boundary",
+        "staple_hole"
+      ],
+      "severity_axes": [
+        "length or area of missing paper",
+        "location",
+        "through-cover versus surface-only",
+        "number of tears or chips",
+        "structural risk",
+        "effect on story/artwork"
+      ],
+      "pressability": {
+        "default": "not_pressable",
+        "notes": "Material loss and tears are not repaired by pressing."
+      },
+      "view_policy": {
+        "primary_views": ["front_flat", "back_flat"],
+        "supporting_views": ["front_angled", "back_angled", "centerfold"]
+      },
+      "vlm_prompt_guidance": {
+        "confirm": [
+          "Confirm only actual paper tear, chip, cut, hole, or missing material.",
+          "Use exposed fibers, interrupted edge contour, or visible gap as strong evidence."
+        ],
+        "reject": [
+          "Reject artwork shapes, crop boundaries, shadows, and printed white gaps."
+        ],
+        "questions": [
+          "Is paper physically missing or separated?",
+          "Is the outer cover contour interrupted?",
+          "Could this be crop/art instead of damage?"
+        ]
+      },
+      "vlm_response_constraints": {
+        "allowed_subtypes": ["edge_tear", "edge_chip", "missing_piece", "hole", "paper_flap", "cut", "other_uncertain"],
+        "allowed_impostor_hypotheses": ["page_boundary", "art_line", "printed_negative_space", "crop_boundary", "staple_hole", "other_uncertain"]
+      },
+      "deduction_points": {"trace": -15, "minor": -45, "moderate": -120, "major": -250, "severe": -450},
+      "review_triggers": [
+        "candidate touches image crop boundary",
+        "missing piece versus printed negative space ambiguous",
+        "tear length cannot be estimated",
+        "possible detached cover or staple issue"
+      ],
+      "training_notes": {
+        "hard_negatives": ["printed negative space", "cropped cover edge", "black artwork tear shapes"],
+        "positive_mining": ["small edge nicks", "back cover tears", "missing corner pieces"],
+        "preferred_proposal_sources": ["rfdetr", "yolo", "clean_diff"]
+      }
+    },
+    {
+      "family_id": "stain_discoloration",
+      "card_version": "1.0",
+      "status": "locked",
+      "canonical_classes": ["stain", "water_damage"],
+      "cgc_alignment": {
+        "guide_categories": ["stain", "tanning", "distortion"],
+        "guide_terms": ["stain", "water stain", "tide line", "transfer stain", "smoke damage", "rust stain", "water damage", "tanning", "edge tanning", "cover tanning", "page tanning", "paper darkening", "oxidation browning", "brittleness"]
+      },
+      "definition": "Localized abnormal discoloration, water-like staining, residue, tide marks, moisture-related visual change, or tanning-like paper darkening whose dominant meaning is staining/discoloration rather than foxing spots, printing, surface abrasion, or ink-only fading.",
+      "positive_cues": [
+        "irregular local discoloration with visible boundary",
+        "tide line or ring pattern",
+        "water-like stain plus rippling or cockling",
+        "water_damage candidates show a tide line, ring, hard or faint moisture boundary, chromatic tideline, or rippled/cockled paper",
+        "residue or smudge changes paper/ink/gloss",
+        "color shift inconsistent with printed design",
+        "brown or tan paper darkening strongest at edges, spine, or corners",
+        "edge-to-center oxidation pattern",
+        "localized tanning where part of the comic appears exposed",
+        "paper darkening accompanied by brittleness, flaking, or weakened edge"
+      ],
+      "negative_cues": [
+        "regular halftone dot pattern",
+        "global scanner or camera color cast without paper-edge pattern",
+        "scanner glare or color cast",
+        "printed gradient or art shading",
+        "dark printed art, solid color blocks, tabletop/background, or ordinary cover shadows",
+        "water_damage candidate without a tide line, ring, stain boundary, chromatic moisture cue, rippling, cockling, or moisture distortion",
+        "foxing spots better treated as foxing_aging",
+        "surface rubbing or abrasion better treated as surface_wear",
+        "ink-only fading better treated as color_printing_defects"
+      ],
+      "impostors": [
+        "printing_artifact",
+        "paper_aging",
+        "lighting_artifact",
+        "halftone_pattern",
+        "printing_halftone",
+        "uniform_scan_color_cast",
+        "scanner_glare",
+        "artwork_shading",
+        "ink_bleed",
+        "scan_noise",
+        "toning_gradient",
+        "foxing_family_more_plausible",
+        "color_fading_more_plausible",
+        "intentional_aging_art"
+      ],
+      "severity_axes": [
+        "area covered",
+        "darkness or contrast",
+        "boundary clarity",
+        "paper deformation",
+        "location on focal art",
+        "spread across cover",
+        "edge-to-center spread",
+        "brown or tan shade intensity",
+        "brittleness or paper integrity risk"
+      ],
+      "pressability": {
+        "default": "not_pressable",
+        "notes": "Staining, discoloration, and tanning are not pressable; associated moisture rippling may improve slightly but stain/tanning remains."
+      },
+      "view_policy": {
+        "primary_views": ["front_flat", "back_flat"],
+        "supporting_views": ["front_angled", "back_angled", "centerfold"]
+      },
+      "vlm_prompt_guidance": {
+        "confirm": [
+          "Confirm localized discoloration, tide lines, stains, or water damage that affects paper, ink, or gloss; chromatic/tonal cues can be sufficient physical evidence.",
+          "For water_damage, accept a faint tide line, water ring, hard or soft moisture boundary, chromatic tideline, rippling/cockling, or visible moisture distortion.",
+          "Treat tanning as stain_discoloration in v1 when paper darkening or browning is the primary signal, especially along edges, spine, or exposed corners.",
+          "Prefer stain over foxing when the signal is liquid-like, ringed, smeared, residue-driven, or broad paper darkening rather than discrete spots."
+        ],
+        "reject": [
+          "Reject water_damage when there is no tide line, ring, stain boundary, chromatic moisture cue, rippling/cockling, or moisture distortion.",
+          "Reject halftone, scanner/capture color cast, scanner glare, printed gradients, solid color blocks, ordinary artwork shading, tabletop/background, surface abrasion, and ink-only fading."
+        ],
+        "questions": [
+          "Is there a local boundary or tide line?",
+          "Does the pattern look liquid/residue-driven or age spotting?",
+          "Is paper deformation present?",
+          "Does darkening begin at edges, spine, or corners and move inward?",
+          "Is there brittleness, flaking, or weakened paper near the darkened area?"
+        ]
+      },
+      "vlm_response_constraints": {
+        "allowed_subtypes": ["water_stain", "tide_line", "localized_stain", "transfer_stain", "smoke_or_darkening", "rust_migration", "water_damage_with_rippling", "edge_tanning", "cover_tanning", "localized_tanning", "page_tanning", "tanning_with_brittleness", "other_uncertain"],
+        "allowed_impostor_hypotheses": ["printing_artifact", "paper_aging", "lighting_artifact", "halftone_pattern", "uniform_scan_color_cast", "scanner_glare", "artwork_shading", "foxing_family_more_plausible", "color_fading_more_plausible", "intentional_aging_art", "other_uncertain"]
+      },
+      "deduction_points": {"trace": -10, "minor": -35, "moderate": -90, "major": -200, "severe": -400},
+      "review_triggers": [
+        "stain versus foxing ambiguous",
+        "stain versus surface wear ambiguous",
+        "tanning versus color fading ambiguous",
+        "tanning with possible brittleness",
+        "possible scanner glare",
+        "large stain with grade cap implications"
+      ],
+      "training_notes": {
+        "hard_negatives": ["halftone dots", "printed gradients", "scanner glare", "scanner color cast", "intentional aged artwork", "ink-only fading"],
+        "positive_mining": ["water tide lines", "back cover transfer stains", "rust migration around staples", "edge tanning", "spine tanning", "localized corner tanning", "cover tanning with brittleness"],
+        "preferred_proposal_sources": ["rfdetr", "clean_diff", "dino_reference_delta", "yolo"]
+      }
+    },
+    {
+      "family_id": "foxing_aging",
+      "card_version": "1.0",
+      "status": "locked",
+      "canonical_classes": ["foxing"],
+      "cgc_alignment": {
+        "guide_categories": ["stain", "tanning"],
+        "guide_terms": ["foxing", "mold", "mildew", "age spotting", "paper oxidation", "edge tanning"]
+      },
+      "definition": "Age-related spotting or oxidation patterning, typically brown or tan speckling, repeated spot clusters, or localized aging marks that read as paper aging rather than liquid staining.",
+      "positive_cues": [
+        "small irregular brown or tan spots",
+        "repeated spot clusters",
+        "edge-adjacent age spotting",
+        "oxidation-like pattern on paper areas",
+        "non-geometric distribution"
+      ],
+      "negative_cues": [
+        "regular halftone grid",
+        "scanner dust or noise",
+        "uniform global toning without spots",
+        "liquid-like ring or tide line",
+        "printed speckle art"
+      ],
+      "impostors": [
+        "printed_halftone_or_dot_pattern",
+        "printing_halftone",
+        "scanner_dust_or_capture_noise",
+        "scanner_glare",
+        "liquid_stain_patch_better_classified_as_stain_discoloration",
+        "deliberate_cover_speckle_art",
+        "uniform_toning",
+        "uncertain_age_toning"
+      ],
+      "severity_axes": [
+        "spot density",
+        "spread across cover",
+        "darkness",
+        "cluster size",
+        "edge versus central location",
+        "whether mold-like damage is present"
+      ],
+      "pressability": {
+        "default": "not_pressable",
+        "notes": "Foxing and age spotting are not pressable."
+      },
+      "view_policy": {
+        "primary_views": ["front_flat", "back_flat"],
+        "supporting_views": ["centerfold"]
+      },
+      "vlm_prompt_guidance": {
+        "confirm": [
+          "Confirm irregular brown/tan age spotting or oxidation-like clusters; chromatic spotting can be sufficient physical evidence.",
+          "Prefer foxing over stain when the pattern reads as repeated age spotting rather than a liquid patch."
+        ],
+        "reject": [
+          "Reject regular halftone dots, printed speckle art, scanner dust, glare, and uniform toning without spots."
+        ],
+        "questions": [
+          "Are spots irregular rather than geometrically printed?",
+          "Does this look age-related or liquid/residue-driven?",
+          "How much of the cover is affected?"
+        ]
+      },
+      "vlm_response_constraints": {
+        "allowed_subtypes": ["light_foxing", "clustered_foxing", "edge_foxing", "mold_like_spotting", "age_spotting", "other_uncertain"],
+        "allowed_impostor_hypotheses": ["printing_halftone", "scanner_dust_or_capture_noise", "scanner_glare", "liquid_stain_patch", "deliberate_cover_speckle_art", "uniform_toning", "other_uncertain"]
+      },
+      "deduction_points": {"trace": -10, "minor": -30, "moderate": -80, "major": -180, "severe": -350},
+      "review_triggers": [
+        "foxing versus stain ambiguous",
+        "spot pattern may be printed halftone",
+        "possible scanner dust",
+        "coverage estimate is uncertain"
+      ],
+      "training_notes": {
+        "hard_negatives": ["halftone dot grids", "scanner dust", "printed speckle art", "uniform toning"],
+        "positive_mining": ["small spot clusters", "edge foxing", "back cover aging spots"],
+        "preferred_proposal_sources": ["rfdetr", "clean_diff", "dino_reference_delta"]
+      }
+    },
+    {
+      "family_id": "surface_wear",
+      "card_version": "1.0",
+      "status": "locked",
+      "canonical_classes": ["surface_wear"],
+      "cgc_alignment": {
+        "guide_categories": ["substance", "distortion", "stain"],
+        "guide_terms": ["soiling", "fingerprints", "gloss loss", "abrasion", "scuffing", "color rub"]
+      },
+      "definition": "Surface-level scuffing, abrasion, rub wear, gloss loss, dirt, fingerprints, or color loss that affects the cover surface without being primarily a crease, tear, stain, or printed design.",
+      "positive_cues": [
+        "scuffed or abraded surface texture",
+        "localized gloss loss",
+        "rubbed color or exposed paper",
+        "handling dirt or fingerprint-like mark",
+        "wear follows contact or friction pattern"
+      ],
+      "negative_cues": [
+        "normal paper grain",
+        "embossing or raised print texture",
+        "scanner sheen or glare",
+        "mottled printed ink",
+        "stain/foxing pattern better assigned elsewhere"
+      ],
+      "impostors": [
+        "normal_paper_grain",
+        "embossing_texture",
+        "scanner_sheen",
+        "paper_texture_variation",
+        "lighting_sheen_without_color_break",
+        "stain_discoloration_patch",
+        "foxing_like_spotting"
+      ],
+      "severity_axes": [
+        "surface area",
+        "contrast",
+        "color loss",
+        "gloss loss",
+        "visibility at normal viewing size",
+        "location on focal art"
+      ],
+      "pressability": {
+        "default": "not_pressable",
+        "notes": "Surface abrasion, gloss loss, and color loss are not pressable; removable dirt may improve through cleaning but remains a different workflow."
+      },
+      "view_policy": {
+        "primary_views": ["front_flat", "back_flat"],
+        "supporting_views": ["front_angled", "back_angled"]
+      },
+      "vlm_prompt_guidance": {
+        "confirm": [
+          "Confirm physical scuffing, abrasion, rub wear, gloss loss, or surface dirt.",
+          "Use color loss or disrupted surface reflectance as strong evidence."
+        ],
+        "reject": [
+          "Reject normal paper grain, embossing, scanner sheen, printed texture, and stain/foxing patterns."
+        ],
+        "questions": [
+          "Is the surface physically abraded or only textured?",
+          "Is color/gloss actually lost?",
+          "Could this be glare or printed texture?"
+        ]
+      },
+      "vlm_response_constraints": {
+        "allowed_subtypes": ["scuff", "abrasion", "gloss_loss", "fingerprint_or_handling_mark", "surface_dirt", "color_rub", "other_uncertain"],
+        "allowed_impostor_hypotheses": ["normal_paper_grain", "embossing_texture", "scanner_sheen", "paper_texture_variation", "lighting_sheen_without_color_break", "stain_discoloration_patch", "foxing_like_spotting", "other_uncertain"]
+      },
+      "deduction_points": {"trace": -8, "minor": -25, "moderate": -70, "major": -150, "severe": -300},
+      "review_triggers": [
+        "surface wear versus stain/foxing ambiguous",
+        "glare may explain the signal",
+        "surface wear covers major artwork",
+        "candidate is low contrast and detector-only"
+      ],
+      "training_notes": {
+        "hard_negatives": ["scanner sheen", "embossing texture", "paper grain", "printed texture"],
+        "positive_mining": ["dark-cover scuffs", "fingerprints", "back cover rubbing", "gloss loss in angled views"],
+        "preferred_proposal_sources": ["rfdetr", "clean_diff", "dino_reference_delta", "yolo"]
+      }
+    },
+    {
+      "family_id": "writing_markings",
+      "card_version": "1.0",
+      "status": "locked",
+      "canonical_classes": ["writing_marking"],
+      "cgc_alignment": {
+        "guide_categories": ["substance"],
+        "guide_terms": ["writing", "name written on cover", "stamp", "distribution ink", "sticker", "marker", "pen", "pencil"]
+      },
+      "definition": "Added non-original marks on the comic, including handwriting, pen, pencil, marker, stamps, non-manufacturer stickers, price tags, or other applied markings.",
+      "positive_cues": [
+        "handwritten stroke or signature-like mark",
+        "stamp ink on cover or page",
+        "non-original sticker or price tag",
+        "pen/pencil/marker line inconsistent with artwork",
+        "distribution or ownership mark"
+      ],
+      "negative_cues": [
+        "original printed title or credits",
+        "speech bubble or cover art text",
+        "UPC/barcode printed as part of cover",
+        "manufacturer sticker or original price sticker",
+        "scanner color noise"
+      ],
+      "impostors": [
+        "printed_text",
+        "cover_art_text",
+        "barcode",
+        "upc_code",
+        "printed_cover_text_or_signature_print",
+        "scanner_color_noise",
+        "original_price_sticker"
+      ],
+      "severity_axes": [
+        "size",
+        "visibility",
+        "front versus back cover",
+        "location over focal art",
+        "ink permanence",
+        "number of marks"
+      ],
+      "pressability": {
+        "default": "not_pressable",
+        "notes": "Writing, stamps, and stickers are not pressable; removable residue is a cleaning question, not pressing."
+      },
+      "view_policy": {
+        "primary_views": ["front_flat", "back_flat"],
+        "supporting_views": ["centerfold"]
+      },
+      "vlm_prompt_guidance": {
+        "confirm": [
+          "Confirm added writing, stamp, sticker, price tag, or non-original marking.",
+          "Treat front-cover markings as stronger eye-appeal impact than hidden/interior markings."
+        ],
+        "reject": [
+          "Reject original printed text, cover art lettering, UPC/barcodes, and manufacturer-intended stickers."
+        ],
+        "questions": [
+          "Is the mark original printing or added after manufacture?",
+          "Is it on the front cover, back cover, or interior?",
+          "Does it obscure focal art or title?"
+        ]
+      },
+      "vlm_response_constraints": {
+        "allowed_subtypes": ["handwriting", "name_written", "stamp", "distribution_ink", "price_sticker", "sticker", "marker_or_pen", "pencil", "other_uncertain"],
+        "allowed_impostor_hypotheses": ["printed_text", "cover_art_text", "barcode", "upc_code", "printed_cover_text_or_signature_print", "scanner_color_noise", "original_price_sticker", "other_uncertain"]
+      },
+      "deduction_points": {"trace": -8, "minor": -25, "moderate": -70, "major": -150, "severe": -250},
+      "review_triggers": [
+        "could be original printed text",
+        "signature authenticity or label class uncertain",
+        "barcode/UPC confusion",
+        "manufacturer sticker possibility"
+      ],
+      "training_notes": {
+        "hard_negatives": ["cover title text", "speech bubbles", "UPC barcode", "printed signatures"],
+        "positive_mining": ["price stickers", "owner names", "stamps", "distribution ink"],
+        "preferred_proposal_sources": ["rfdetr", "yolo", "clean_diff"]
+      }
+    },
+    {
+      "family_id": "tape_restoration",
+      "card_version": "1.0",
+      "status": "locked",
+      "canonical_classes": ["tape", "staple_issue"],
+      "cgc_alignment": {
+        "guide_categories": ["substance", "stain", "tear"],
+        "guide_terms": ["tape", "tape residue", "tape stain", "tape reattachment", "staple rust", "extra staple", "staple detached"]
+      },
+      "definition": "Applied repair material, tape, tape residue/staining, staple rust, staple damage, staple detachment, or other binding hardware/restoration evidence.",
+      "positive_cues": [
+        "visible transparent or yellowed tape edge",
+        "adhesive residue or tape stain, including yellowed or tonal residue patches",
+        "paper reattached by tape",
+        "rust, staining, or corrosion around staple",
+        "staple pulled, detached, replaced, or tearing paper"
+      ],
+      "negative_cues": [
+        "original staple appearance",
+        "publisher-applied spine material",
+        "glossy printed element mistaken for tape",
+        "printed spine feature",
+        "stable patina with no paper damage"
+      ],
+      "impostors": [
+        "original_staple",
+        "spine_reinforcement",
+        "cover_glossy_element",
+        "printed_spine_feature",
+        "original_staple_not_replaced",
+        "stable_staple_patina"
+      ],
+      "severity_axes": [
+        "presence of repair material",
+        "amount of tape/residue",
+        "staple rust severity",
+        "paper staining around staple",
+        "detachment state",
+        "front/back/centerfold visibility"
+      ],
+      "pressability": {
+        "default": "not_pressable",
+        "notes": "Tape, residue, rust, and detachment are not pressable."
+      },
+      "view_policy": {
+        "primary_views": ["front_flat", "back_flat", "centerfold"],
+        "supporting_views": ["front_angled", "back_angled"]
+      },
+      "vlm_prompt_guidance": {
+        "confirm": [
+          "Confirm applied tape/residue/stain, including tonal adhesive residue, staple rust, staple tear, or attachment failure.",
+          "Treat evidence of amateur repair or paper attachment failure as high grading relevance."
+        ],
+        "reject": [
+          "Reject normal original staples, printed glossy areas, publisher spine features, and harmless patina."
+        ],
+        "questions": [
+          "Is tape or adhesive physically present?",
+          "Is the staple original and intact?",
+          "Is there rust migration, paper tearing, or detachment?"
+        ]
+      },
+      "vlm_response_constraints": {
+        "allowed_subtypes": ["tape_present", "tape_residue", "tape_stain", "tape_reattachment", "staple_rust", "staple_tear", "staple_attachment_failure", "extra_or_replaced_staple", "other_uncertain"],
+        "allowed_impostor_hypotheses": ["original_staple", "spine_reinforcement", "cover_glossy_element", "printed_spine_feature", "original_staple_not_replaced", "stable_staple_patina", "other_uncertain"]
+      },
+      "deduction_points": {"trace": -20, "minor": -60, "moderate": -150, "major": -300, "severe": -500},
+      "review_triggers": [
+        "possible tape or restoration",
+        "staple appears detached or replaced",
+        "rust may have migrated into paper",
+        "centerfold evidence conflicts with cover evidence"
+      ],
+      "training_notes": {
+        "hard_negatives": ["normal staple", "printed shiny line", "publisher spine feature", "stable patina"],
+        "positive_mining": ["yellowed tape edges", "staple rust with stain", "detached centerfold staples"],
+        "preferred_proposal_sources": ["rfdetr", "yolo", "centerfold", "clean_diff"]
+      }
+    },
+    {
+      "family_id": "color_printing_defects",
+      "card_version": "1.0",
+      "status": "locked",
+      "canonical_classes": ["color_fading"],
+      "cgc_alignment": {
+        "guide_categories": ["stain", "distortion"],
+        "guide_terms": ["color fading", "sun fading", "color loss", "printing defect", "age toning"]
+      },
+      "definition": "Unintended fading, washed-out ink, sun exposure, abnormal color shift, or printing/color degradation not better explained by scanner color shift, intentional artwork, variant coloring, or age toning.",
+      "positive_cues": [
+        "localized or directional color fading",
+        "washed-out ink inconsistent with reference",
+        "strong clean-reference mismatch showing the same region should have richer color",
+        "sun-fade pattern",
+        "abnormal color loss compared with expected cover",
+        "diffuse area color weakening"
+      ],
+      "negative_cues": [
+        "intentional faded artwork",
+        "variant cover coloring",
+        "scanner color shift",
+        "halftone gradient",
+        "surface rubbing, scratches, or scuffs better treated as surface_wear",
+        "edge-only crop strip or lighting falloff without broad color loss",
+        "uniform paper age toning rather than ink fading"
+      ],
+      "impostors": [
+        "original_printing_effect",
+        "intentional_aging_art",
+        "variant_cover_coloring",
+        "halftone_gradient",
+        "printing_ink_style",
+        "age_toning_vs_fade",
+        "scan_color_shift"
+      ],
+      "severity_axes": [
+        "area affected",
+        "color contrast loss",
+        "reference mismatch",
+        "front-cover eye appeal",
+        "directionality of fading",
+        "certainty that it is not scan color shift"
+      ],
+      "pressability": {
+        "default": "not_pressable",
+        "notes": "Fading and printing/color loss are not pressable."
+      },
+      "view_policy": {
+        "primary_views": ["front_flat", "back_flat"],
+        "supporting_views": ["clean_reference"]
+      },
+      "vlm_prompt_guidance": {
+        "confirm": [
+          "Confirm clear unintended color fading, fade gradients, tonal discontinuities, or washed-out ink when reference/composition supports it; chromatic color loss can be sufficient physical evidence.",
+          "Use clean-reference comparison when available and treat reference mismatch as the strongest signal."
+        ],
+        "reject": [
+          "Reject intentional art style, variant coloring, scanner color shift, normal halftone gradients, lighting falloff, edge-only strips, and surface wear/scuffing."
+        ],
+        "questions": [
+          "Is the color loss physical rather than capture-related?",
+          "Does clean reference show stronger original color?",
+          "Is the effect localized, directional, or uniform?"
+        ]
+      },
+      "vlm_response_constraints": {
+        "allowed_subtypes": ["sun_fading", "localized_color_fading", "washed_out_ink", "color_shift", "printing_color_loss", "other_uncertain"],
+        "allowed_impostor_hypotheses": ["original_printing_effect", "intentional_aging_art", "variant_cover_coloring", "halftone_gradient", "printing_ink_style", "age_toning_vs_fade", "scan_color_shift", "other_uncertain"]
+      },
+      "deduction_points": {"trace": -8, "minor": -25, "moderate": -75, "major": -180, "severe": -350},
+      "review_triggers": [
+        "clean reference unavailable",
+        "possible scanner color shift",
+        "variant cover or intentional artwork possible",
+        "large front-cover color change"
+      ],
+      "training_notes": {
+        "hard_negatives": ["variant coloring", "intentional retro art", "scanner color cast", "halftone gradient"],
+        "positive_mining": ["clean-reference mismatches", "directional sun fade", "washed-out back covers"],
+        "preferred_proposal_sources": ["clean_diff", "dino_reference_delta", "rfdetr"]
+      }
+    },
+    {
+      "family_id": "generic",
+      "card_version": "1.0",
+      "status": "locked",
+      "canonical_classes": ["detached_cover"],
+      "cgc_alignment": {
+        "guide_categories": ["missing part", "tear", "distortion"],
+        "guide_terms": ["detached cover", "loose cover", "cover detached at staple", "centerfold detached"]
+      },
+      "definition": "Rare or under-specialized structural findings currently routed through the generic lane, with detached_cover as the locked v1 class.",
+      "positive_cues": [
+        "cover visibly separated from staple or spine",
+        "staple no longer holds cover",
+        "centerfold or cover attachment failure",
+        "large structural separation near binding",
+        "cover alignment inconsistent with intact book"
+      ],
+      "negative_cues": [
+        "scan artifact or lighting glare",
+        "normal page stack visible at spine",
+        "artwork element",
+        "shadow between cover and page",
+        "temporary curl without detachment"
+      ],
+      "impostors": [
+        "scan_artifact",
+        "lighting_glare",
+        "artwork_element",
+        "normal_page_stack",
+        "spine_shadow"
+      ],
+      "severity_axes": [
+        "single versus both staples",
+        "partial versus full detachment",
+        "cover versus centerfold",
+        "paper tearing around attachment",
+        "structural completeness",
+        "need for centerfold confirmation"
+      ],
+      "pressability": {
+        "default": "not_pressable",
+        "notes": "Detached covers and structural attachment failures are not pressable."
+      },
+      "view_policy": {
+        "primary_views": ["centerfold", "front_flat", "back_flat"],
+        "supporting_views": ["front_angled", "back_angled"]
+      },
+      "vlm_prompt_guidance": {
+        "confirm": [
+          "Confirm structural detachment only when cover or centerfold attachment has failed.",
+          "Treat staple-area tearing and full cover separation as severe."
+        ],
+        "reject": [
+          "Reject normal page stack, shadow, curl, artwork, or scan artifacts without attachment failure."
+        ],
+        "questions": [
+          "Is the cover or centerfold actually detached?",
+          "Is one staple affected or both?",
+          "Is there tearing around the attachment?"
+        ]
+      },
+      "vlm_response_constraints": {
+        "allowed_subtypes": ["single_staple_detached_cover", "both_staples_detached_cover", "partial_cover_detachment", "centerfold_detachment", "attachment_tear", "other_uncertain"],
+        "allowed_impostor_hypotheses": ["scan_artifact", "lighting_glare", "artwork_element", "normal_page_stack", "spine_shadow", "other_uncertain"]
+      },
+      "deduction_points": {"trace": -40, "minor": -80, "moderate": -220, "major": -450, "severe": -700},
+      "review_triggers": [
+        "any suspected detached cover",
+        "centerfold evidence missing",
+        "single versus both staples unclear",
+        "structural completeness uncertain"
+      ],
+      "training_notes": {
+        "hard_negatives": ["spine shadow", "normal page stack", "cover curl", "scan glare"],
+        "positive_mining": ["centerfold detachments", "cover detached at one staple", "staple-area tears"],
+        "preferred_proposal_sources": ["centerfold", "rfdetr", "yolo", "human_audit"]
+      }
+    }
+  ]
+}

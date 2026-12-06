@@ -1,0 +1,39 @@
+FROM pytorch/pytorch:2.12.1-cuda13.0-cudnn9-runtime
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    VIRTUAL_ENV=/opt/comicgrader-venv \
+    PATH="/opt/comicgrader-venv/bin:$PATH"
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    gcc g++ libgl1 libglib2.0-0 libpq-dev python3-venv \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+COPY impressable-node/pyproject.toml ./
+RUN python -m venv --system-site-packages "$VIRTUAL_ENV" \
+    && python -m pip install poetry==2.1.1 \
+    && poetry config virtualenvs.create false \
+    && poetry install --only main --no-root --no-interaction --no-ansi --no-cache \
+    && python -m pip install \
+        ultralytics sahi rfdetr==1.5.2 transformers safetensors \
+        albumentations==1.4.24 accelerate pycocotools opencv-python-headless \
+        timm scipy
+
+COPY impressable-node/app/ ./app/
+COPY impressable-node/scripts/ ./scripts/
+COPY scripts/clean_cover_diff.py ./scripts/clean_cover_diff.py
+COPY impressable-node/data/defect_taxonomy.json ./data/defect_taxonomy.json
+# Keep the canonical resource outside the writable /app/data scratch mount.
+COPY impressable-node/data/defect_taxonomy.json ./app/config/defect_taxonomy.json
+COPY impressable-node/data/styles/ ./data/styles/
+COPY config/audit_family_policy.json /config/audit_family_policy.json
+
+RUN python -c "from app.core.subtype_resolver import _load_taxonomy; assert _load_taxonomy(), 'Runtime taxonomy is empty'"
+
+RUN useradd -m worker && mkdir -p /app/data /app/models /app/logs \
+    && chown -R worker:worker /app
+USER worker
+
+CMD ["python", "scripts/capture_gpu_worker.py"]

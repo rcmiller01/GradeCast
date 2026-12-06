@@ -1,0 +1,90 @@
+.workflow-page { max-width:1200px; margin:0 auto; padding:24px; color:var(--text-primary); }
+.workflow-page h1 { margin:16px 0 8px; }
+.workflow-page p { line-height:1.55; color:var(--text-secondary); }
+.collection-subnav-bar { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; margin-bottom:22px; }
+.collection-subnav { display:flex; flex-wrap:wrap; gap:8px; }
+/* More holds Recently deleted on a phone, where the left rail is hidden. On a desktop the rail has it. */
+.collection-more { position:relative; display:none; }
+@media (max-width: 767px) { .collection-more { display:block; } }
+/* Two classes, so the wantlist and inventory pages' own button style (.workflow-page button) does not restyle it. */
+.collection-more .collection-more__button { display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px; padding:0; border:1px solid var(--border); border-radius:8px; color:inherit; background:transparent; cursor:pointer; }
+.collection-more__button svg { width:20px; height:20px; }
+.collection-more__menu { position:absolute; right:0; top:calc(100% + 4px); z-index:20; min-width:220px; padding:4px; border:1px solid var(--border); border-radius:8px; background:var(--surface-sheet, var(--surface-raised)); box-shadow:var(--shadow-overlay, 0 8px 24px rgba(0,0,0,.35)); }
+.collection-more__menu a { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:44px; padding:0 12px; border-radius:6px; color:inherit; text-decoration:none; }
+.collection-more__menu a:hover, .collection-more__menu a:focus-visible { background:var(--surface-hover, var(--surface-raised)); }
+.collection-more__count { font-variant-numeric:tabular-nums; color:var(--text-muted); }
+.collection-subnav a { padding:10px 16px; border:1px solid var(--border); border-radius:8px; text-decoration:none; color:inherit; }
+.collection-subnav a.active { background:var(--accent-subtle); border-color:var(--accent-border); color:var(--accent); }
+.workflow-search { display:flex; gap:12px; flex-wrap:wrap; align-items:end; margin:24px 0; }
+.workflow-search label { flex:1; min-width:200px; display:grid; gap:8px; }
+.workflow-page input, .settings-workbench input { background:var(--surface-raised); border:1px solid var(--border-input); padding:12px; color:var(--text-primary); border-radius:8px; min-width:0; }
+.workflow-page button, .settings-workbench button { cursor:pointer; }
+.workflow-page button { background:var(--accent-subtle); color:var(--text-primary); border:1px solid var(--accent-border); padding:10px 16px; border-radius:8px; }
+.workflow-page button:disabled { opacity:.55; cursor:default; }
+.workflow-list { display:grid; gap:12px; list-style:none; padding:0; }
+.workflow-list li { padding:18px; border:1px solid var(--border); border-radius:12px; display:flex; justify-content:space-between; align-items:center; gap:16px; background:var(--surface); }
+.workflow-list strong { display:block; }
+.workflow-list p { margin:6px 0; }
+.workflow-note { padding:12px 16px; border-left:3px solid var(--warning-border); background:var(--warning-subtle); }
+.settings-workbench { max-width:1200px; margin:0 auto; padding:24px; }
+.settings-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; margin-top:24px; }
+.settings-card { min-width:0; padding:24px; border:1px solid var(--border); border-radius:14px; background:var(--surface); }
+.settings-card h2 { margin:0 0 12px; font-size:20px; }
+.settings-card p { line-height:1.6; color:var(--text-secondary); }
+.settings-card form { display:grid; gap:12px; }
+.settings-actions { display:flex; gap:12px; flex-wrap:wrap; }
+.settings-actions button { padding:10px 16px; border-radius:8px; border:1px solid var(--accent-border); color:var(--text-primary); background:var(--accent-subtle); }
+.settings-actions button:disabled { opacity:.5; cursor:default; }
+.settings-status { color:var(--accent); font-size:13px; letter-spacing:.03em; }
+/* Buttons on the cards an account sees (alpha M2.9). They were the browser's own grey buttons. */
+.settings-card .settings-button { min-height:44px; margin:0 4px 8px 0; padding:8px 16px; border:1px solid var(--border-input); border-radius:8px; background:var(--surface-raised); color:var(--text-primary); font:inherit; font-weight:600; }
+.settings-card .settings-button:disabled { opacity:.55; cursor:default; }
+/* The owner's list of problem reports (M2.11). A tester's words keep their line breaks. */
+.settings-card .problem-report-row { padding:16px 0 8px; border-top:1px solid var(--border); }
+.settings-card .problem-report-row h3 { margin:0 0 4px; font-size:16px; }
+.settings-card .problem-report-row dl { display:grid; grid-template-columns:max-content minmax(0,1fr); gap:4px 12px; margin:8px 0 12px; font-size:14px; }
+.settings-card .problem-report-row dt { color:var(--text-secondary); }
+.settings-card .problem-report-row dd { margin:0; overflow-wrap:anywhere; }
+.settings-card .problem-report-words { white-space:pre-wrap; overflow-wrap:anywhere; color:var(--text-primary); }
+/* The model key's state (M2.10): the server's own words, coloured by whether a comic can run on it. */
+.settings-card .own-key-state--usable strong { color:var(--success); }
+.settings-card .own-key-state--problem strong { color:var(--warning); }
+.settings-card input[type=password] { min-height:44px; min-width:0; width:100%; box-sizing:border-box; padding:8px 12px; border:1px solid var(--border-input); border-radius:8px; background:var(--surface-raised); color:var(--text-primary); font:inherit; }
+.settings-card .settings-button--danger { border-color:var(--color-danger, var(--warning-border)); color:var(--color-danger, var(--warning)); }
+@media(max-width:760px) { .settings-grid { grid-template-columns:1fr; } .workflow-list li { align-items:start; flex-direction:column; } .workflow-page,.settings-workbench { padding:16px; } }
+
+/* Collection row Delete: a quiet danger text button; the delete is undoable. */
+.collection-delete-btn { margin-left: 8px; padding: 6px 10px; color: var(--danger); background: none; border: 0; border-radius: 8px; cursor: pointer; font: inherit; }
+.collection-delete-btn:hover { background: var(--danger-subtle); }
+
+/* Collection list: row selection and the batch bar (tokens only). */
+.collection-select-cell { width: 40px; padding: var(--space-3) var(--space-2) var(--space-3) var(--space-4); }
+.collection-batch-bar { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-3); padding: var(--space-2) var(--space-4); color: var(--text-primary); background: var(--accent-subtle); border: 1px solid var(--accent-border); border-radius: var(--radius-md); font-size: 14px; }
+.collection-batch-bar span { margin-right: auto; }
+.collection-batch-bar__delete { color: var(--danger); border-color: var(--danger-border); }
+.collection-batch-bar__clear, .collection-batch-bar__cancel { min-height: 32px; padding: 0 var(--space-3); color: var(--text-primary); background: var(--surface-raised); border: 1px solid var(--border-strong); border-radius: var(--radius-md); cursor: pointer; font: inherit; }
+.collection-batch-bar__list { margin: var(--space-3) 0 0; padding: 0; list-style: none; display: grid; gap: var(--space-1); font-size: 14px; color: var(--text-secondary); }
+
+/* Info tag on a collection row (DESIGN.md: info-subtle fill, info text). The words carry the meaning; colour is extra. */
+.collection-tag { display: inline-block; margin-top: var(--space-1); padding: 2px var(--space-2); border-radius: var(--radius-sm); font-size: 12px; font-weight: 500; }
+.collection-tag--info { color: var(--info); background: var(--info-subtle); }
+/* Key issues (M2.13): the tag, why, and the GCD credit line under the list. */
+.collection-tag--key { color: var(--success); background: var(--success-subtle); font-weight: 600; }
+.collection-tag--key-major { color: var(--warning); background: var(--warning-subtle); }
+.collection-tag--key-minor { color: var(--text-secondary); background: var(--surface-raised); font-weight: 500; }
+.collection-keys ul { list-style: none; margin: 2px 0 0; padding: 0; font-size: 12px; color: var(--text-secondary); }
+.collection-keys li { overflow-wrap: anywhere; }
+.collection-keys-credit { margin: var(--space-2) 0 0; font-size: 12px; color: var(--text-secondary); }
+.collection-tag--warning { color: var(--warning); background: color-mix(in srgb, var(--warning) 14%, transparent); }
+.collection-title-link { color: inherit; text-decoration: none; }
+.collection-title-link:hover, .collection-title-link:focus-visible { text-decoration: underline; }
+.collection-unsaved { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-1); font-size: 12px; }
+.collection-unsaved .collection-tag { margin-top: 0; }
+.collection-unsaved__why { color: var(--text-muted); }
+.collection-unsaved__action { min-height: 28px; padding: 2px var(--space-2); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text-primary); background: var(--surface-raised); font: inherit; cursor: pointer; }
+.collection-unsaved__action:disabled { opacity: .6; cursor: default; }
+.collection-unsaved-notice { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin: 0 0 var(--space-4); padding: var(--space-3) var(--space-4); border: 1px solid color-mix(in srgb, var(--warning) 40%, transparent); border-radius: var(--radius-md); background: color-mix(in srgb, var(--warning) 10%, transparent); }
+.collection-unsaved-notice button { min-height: 32px; padding: 4px var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text-primary); background: var(--surface-raised); font: inherit; cursor: pointer; }
+/* PriceCharting's value on the list, for the accounts the node lists (2026-11-14). */
+.collection-value-cell { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.collection-value-cell__find { font-size: 13px; color: var(--text-secondary); }

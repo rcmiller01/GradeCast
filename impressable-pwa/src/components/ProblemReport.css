@@ -1,0 +1,15 @@
+/* "Report a problem" on a comic's result (alpha plan M2.11). */
+.problem-report { margin: 28px 0 8px; }
+.problem-report-open, .problem-report-actions button { min-height: 44px; padding: 8px 16px; border: 1px solid var(--border-input); border-radius: 8px; background: var(--surface-raised); color: var(--text-primary); font: inherit; font-weight: 600; cursor: pointer; }
+.problem-report-actions button:disabled { opacity: .55; cursor: default; }
+.problem-report-form { display: grid; gap: 12px; max-width: 640px; padding: 16px 20px; border: 1px solid var(--border-input); border-radius: 8px; }
+.problem-report-form h2 { margin: 0; }
+.problem-report-form p { margin: 0; }
+.problem-report-form label { display: grid; gap: 6px; font-weight: 600; }
+.problem-report-form select, .problem-report-form textarea { min-width: 0; width: 100%; box-sizing: border-box; padding: 8px 12px; border: 1px solid var(--border-input); border-radius: 8px; background: var(--surface-raised); color: var(--text-primary); font: inherit; font-weight: 400; }
+.problem-report-form textarea { min-height: 120px; resize: vertical; }
+.problem-report-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.problem-report-note { color: var(--text-secondary); font-size: 14px; }
+.problem-report [role=alert] { color: var(--danger); }
+.problem-report-sent { max-width: 640px; padding: 16px 20px; border: 1px solid var(--border-input); border-radius: 8px; display: grid; gap: 8px; }
+.problem-report-sent p { margin: 0; }

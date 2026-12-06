@@ -1,0 +1,132 @@
+[
+  {
+    "fixture_id": "clean_high_grade",
+    "timestamp": "2026-08-22T14:04:32.929657+00:00",
+    "changed_components": [
+      "harness_version",
+      "rubric_version"
+    ],
+    "old_provenance": {
+      "schema_version": "1.0.0",
+      "rubric_version": "3158d1350de8284fdafc2868b7b664bac5200492729bc7cc861f54cca752c6df",
+      "policy_version": "8dbe503414a317fbb6bc949b89a630f6f16cdaac4c00ec4411d5a69399a21183",
+      "harness_version": "unknown",
+      "model_refs": {},
+      "pipeline_run_id": "0375cb97-6d2e-49fe-a859-a1552762053c",
+      "created_at": "2026-04-03T00:58:34.321325+00:00"
+    },
+    "new_provenance": {
+      "schema_version": "1.0.0",
+      "rubric_version": "5386f0cd2d50a94f80e4b4c5ae26aaf5380a46294233fbab3dd1076ac64091f9",
+      "policy_version": "8dbe503414a317fbb6bc949b89a630f6f16cdaac4c00ec4411d5a69399a21183",
+      "harness_version": "b60d35404ebf",
+      "model_refs": {},
+      "pipeline_run_id": "7cf8682b-4413-4bcd-8a3a-6462feedfc46",
+      "created_at": "2026-08-22T14:04:32.928000+00:00"
+    }
+  },
+  {
+    "fixture_id": "heavily_damaged",
+    "timestamp": "2026-08-22T14:04:32.946173+00:00",
+    "changed_components": [
+      "harness_version",
+      "rubric_version"
+    ],
+    "old_provenance": {
+      "schema_version": "1.0.0",
+      "rubric_version": "3158d1350de8284fdafc2868b7b664bac5200492729bc7cc861f54cca752c6df",
+      "policy_version": "8dbe503414a317fbb6bc949b89a630f6f16cdaac4c00ec4411d5a69399a21183",
+      "harness_version": "unknown",
+      "model_refs": {},
+      "pipeline_run_id": "d169f34a-39c1-4a98-a601-65b109f1411d",
+      "created_at": "2026-04-03T00:58:15.061272+00:00"
+    },
+    "new_provenance": {
+      "schema_version": "1.0.0",
+      "rubric_version": "5386f0cd2d50a94f80e4b4c5ae26aaf5380a46294233fbab3dd1076ac64091f9",
+      "policy_version": "8dbe503414a317fbb6bc949b89a630f6f16cdaac4c00ec4411d5a69399a21183",
+      "harness_version": "b60d35404ebf",
+      "model_refs": {},
+      "pipeline_run_id": "9cb0f288-5f7b-4379-a1f6-e9f7166fc1e2",
+      "created_at": "2026-08-22T14:04:32.944621+00:00"
+    }
+  },
+  {
+    "fixture_id": "spine_dominant",
+    "timestamp": "2026-08-22T14:04:32.962048+00:00",
+    "changed_components": [
+      "harness_version",
+      "rubric_version"
+    ],
+    "old_provenance": {
+      "schema_version": "1.0.0",
+      "rubric_version": "3158d1350de8284fdafc2868b7b664bac5200492729bc7cc861f54cca752c6df",
+      "policy_version": "8dbe503414a317fbb6bc949b89a630f6f16cdaac4c00ec4411d5a69399a21183",
+      "harness_version": "unknown",
+      "model_refs": {},
+      "pipeline_run_id": "42bdc83a-1b11-462e-a7ea-e757656eabc0",
+      "created_at": "2026-04-03T00:58:15.085862+00:00"
+    },
+    "new_provenance": {
+      "schema_version": "1.0.0",
+      "rubric_version": "5386f0cd2d50a94f80e4b4c5ae26aaf5380a46294233fbab3dd1076ac64091f9",
+      "policy_version": "8dbe503414a317fbb6bc949b89a630f6f16cdaac4c00ec4411d5a69399a21183",
+      "harness_version": "b60d35404ebf",
+      "model_refs": {},
+      "pipeline_run_id": "dd67887c-23d8-43da-bcc9-009ded27c4b4",
+      "created_at": "2026-08-22T14:04:32.960612+00:00"
+    }
+  },
+  {
+    "fixture_id": "review_heavy",
+    "timestamp": "2026-08-22T14:04:32.976977+00:00",
+    "changed_components": [
+      "harness_version",
+      "rubric_version"
+    ],
+    "old_provenance": {
+      "schema_version": "1.0.0",
+      "rubric_version": "3158d1350de8284fdafc2868b7b664bac5200492729bc7cc861f54cca752c6df",
+      "policy_version": "8dbe503414a317fbb6bc949b89a630f6f16cdaac4c00ec4411d5a69399a21183",
+      "harness_version": "unknown",
+      "model_refs": {},
+      "pipeline_run_id": "fe030f11-1626-49ab-82de-55e9947d5e32",
+      "created_at": "2026-04-03T00:58:15.110983+00:00"
+    },
+    "new_provenance": {
+      "schema_version": "1.0.0",
+      "rubric_version": "5386f0cd2d50a94f80e4b4c5ae26aaf5380a46294233fbab3dd1076ac64091f9",
+      "policy_version": "8dbe503414a317fbb6bc949b89a630f6f16cdaac4c00ec4411d5a69399a21183",
+      "harness_version": "b60d35404ebf",
+      "model_refs": {},
+      "pipeline_run_id": "2718a102-283e-40ab-99b5-df79c9da5856",
+      "created_at": "2026-08-22T14:04:32.975927+00:00"
+    }
+  },
+  {
+    "fixture_id": "partial_resubmission",
+    "timestamp": "2026-08-22T14:04:32.991881+00:00",
+    "changed_components": [
+      "harness_version",
+      "rubric_version"
+    ],
+    "old_provenance": {
+      "schema_version": "1.0.0",
+      "rubric_version": "3158d1350de8284fdafc2868b7b664bac5200492729bc7cc861f54cca752c6df",
+      "policy_version": "8dbe503414a317fbb6bc949b89a630f6f16cdaac4c00ec4411d5a69399a21183",
+      "harness_version": "unknown",
+      "model_refs": {},
+      "pipeline_run_id": "0426633e-7972-4dc8-8452-c54ad79e2729",
+      "created_at": "2026-04-03T00:58:15.135051+00:00"
+    },
+    "new_provenance": {
+      "schema_version": "1.0.0",
+      "rubric_version": "5386f0cd2d50a94f80e4b4c5ae26aaf5380a46294233fbab3dd1076ac64091f9",
+      "policy_version": "8dbe503414a317fbb6bc949b89a630f6f16cdaac4c00ec4411d5a69399a21183",
+      "harness_version": "b60d35404ebf",
+      "model_refs": {},
+      "pipeline_run_id": "9c50ae9e-efb4-4f5e-a9cd-5a9d2ca3ef06",
+      "created_at": "2026-08-22T14:04:32.990797+00:00"
+    }
+  }
+]

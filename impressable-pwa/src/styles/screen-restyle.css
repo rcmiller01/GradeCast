@@ -1,0 +1,249 @@
+/*
+ * Screen restyle layer (comic-noir design language).
+ * Applies the design-system tokens/components to Scan Flow, History,
+ * Wantlist, and the Premium result grade panel.
+ * Tokens and primitives (bg-0/bg-1, slab-card, grade-badge, defect-dot,
+ * sub-tab-pill, action-bar) are owned by the design-system-foundation
+ * task and are only referenced here.
+ */
+
+/* ---------- Scan Flow: slot pills ---------- */
+.slot-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.slot-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  cursor: pointer;
+  background: transparent;
+}
+
+.slot-pill--incomplete {
+  border: 1px dashed var(--border-strong);
+  color: var(--text-secondary);
+}
+
+.slot-pill--complete {
+  border: 1px solid var(--accent-ink);
+  background: var(--accent-ink);
+  color: var(--bg-0);
+  font-weight: 500;
+}
+
+.slot-pill--current {
+  border: 1px solid var(--accent-copper);
+  color: var(--accent-copper);
+  animation: slot-pill-pulse 1.8s ease-in-out infinite;
+}
+
+.slot-pill__required {
+  color: inherit;
+  opacity: 0.7;
+}
+
+@keyframes slot-pill-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--warning) 35%, transparent); }
+  50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--warning) 12%, transparent); }
+}
+
+/* ---------- Scan Flow: camera viewport brackets ---------- */
+.capture-viewport {
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-1);
+  padding: 10px;
+}
+
+.capture-viewport__bracket {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-color: var(--accent-ink);
+  border-style: solid;
+  border-width: 0;
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.capture-viewport__bracket--tl { top: 10px; left: 10px; border-top-width: 2px; border-left-width: 2px; }
+.capture-viewport__bracket--tr { top: 10px; right: 10px; border-top-width: 2px; border-right-width: 2px; }
+.capture-viewport__bracket--bl { bottom: 10px; left: 10px; border-bottom-width: 2px; border-left-width: 2px; }
+.capture-viewport__bracket--br { bottom: 10px; right: 10px; border-bottom-width: 2px; border-right-width: 2px; }
+
+/* ---------- History ---------- */
+.history-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-1);
+}
+
+.history-row + .history-row { margin-top: 8px; }
+
+.history-row__thumb {
+  width: 44px;
+  height: 66px;
+  border-radius: 4px;
+  object-fit: cover;
+  background: var(--bg-2);
+}
+
+.history-row__columns {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.history-row__comic {
+  overflow: hidden;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.history-row__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.history-row__grade {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+}
+
+.history-row--blocked .history-row__thumb { visibility: hidden; }
+.history-row--blocked,
+.history-row--blocked .history-row__comic { color: var(--text-secondary); }
+
+.history-row__status {
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.history-row__status--completed { border-color: var(--accent-green); color: var(--accent-green); }
+.history-row__status--blocked { border-color: var(--accent-berry); color: var(--text-secondary); }
+
+/* ---------- Wantlist ---------- */
+.wantlist-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.wantlist-grid { list-style: none; padding: 0; }
+
+.wantlist-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* A wanted comic has no photo and no grade: the card is its name and details, without an empty cover
+   and a "RAW" badge. */
+.wantlist-item .slab-card__cover, .wantlist-item .slab-card__defects { display: none; }
+
+/* The two things a person does with a wanted comic (alpha M2.5). */
+.wantlist-item__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.wantlist-item .wantlist-item__actions button {
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-primary);
+  background: var(--surface-raised);
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+.wantlist-item .wantlist-item__actions button:disabled { opacity: 0.55; cursor: default; }
+.wantlist-item .wantlist-item__actions .wantlist-item__remove { color: var(--danger); background: transparent; border-color: var(--danger-border); }
+.wantlist-item__note { margin: 0; font-size: 0.8125rem; color: var(--text-secondary); overflow-wrap: anywhere; }
+.workflow-page .wantlist-link { padding: 0; border: 0; border-radius: 0; color: var(--accent); background: none; font: inherit; text-decoration: underline; cursor: pointer; }
+
+.wantlist-item__target {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface-raised) 82%, transparent);
+  color: var(--accent-copper);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.wantlist-item__price-drop {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 2;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: var(--accent-ink);
+  color: var(--bg-0);
+  font-size: 0.625rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ---------- Premium result: grade panel visual layer ---------- */
+.premium-results .condition-summary__grade {
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.premium-results .condition-summary__grade .grade-badge--hero {
+  margin: 8px 0;
+}
+
+.premium-results .evidence-crop {
+  position: relative;
+  border: 1px solid var(--accent-ink);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.premium-results .evidence-crop__label {
+  border: 1px solid var(--accent-ink);
+  color: var(--accent-ink);
+}
+
+.premium-results .defect-evidence-card__heading h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

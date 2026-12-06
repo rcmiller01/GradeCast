@@ -1,0 +1,28 @@
+/* The signed-out first page (alpha plan M2.9). It uses the app's own colours, so it follows the theme. */
+.landing { min-height: 100vh; display: flex; flex-direction: column; background: var(--bg, var(--surface)); color: var(--text-primary); }
+.landing__top { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 20px 24px; border-bottom: 1px solid var(--border); }
+.landing__wordmark { font-family: var(--font-display); font-size: 24px; font-style: italic; font-weight: 700; letter-spacing: -0.045em; text-transform: uppercase; }
+.landing__wordmark strong { color: var(--accent-yellow, var(--accent)); }
+.landing__tag { font-size: 13px; color: var(--text-secondary); }
+.landing__main { width: 100%; max-width: 760px; margin: 0 auto; padding: 48px 24px 32px; box-sizing: border-box; flex: 1; }
+.landing__main h1 { margin: 0 0 16px; font-size: clamp(30px, 5vw, 44px); line-height: 1.1; text-wrap: balance; }
+.landing__lead { margin: 0 0 24px; font-size: 18px; line-height: 1.55; color: var(--text-secondary); }
+.landing__steps { list-style: none; counter-reset: step; margin: 0 0 28px; padding: 0; display: grid; gap: 12px; }
+.landing__steps li { counter-increment: step; position: relative; padding: 16px 18px 16px 58px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.landing__steps li::before { content: counter(step); position: absolute; left: 18px; top: 16px; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: var(--surface-raised); color: var(--text-primary); font-size: 13px; font-weight: 700; }
+.landing__steps h2 { margin: 0 0 4px; font-size: 17px; }
+.landing__steps p { margin: 0; line-height: 1.5; color: var(--text-secondary); }
+.landing__limits { margin: 0; padding: 16px 18px; border: 1px solid var(--warning-border, var(--border)); border-radius: 10px; background: var(--warning-subtle, var(--surface-raised)); }
+.landing__limits p { margin: 0; line-height: 1.5; color: var(--text-primary); }
+.landing__limits p + p { margin-top: 6px; color: var(--text-secondary); }
+.landing__actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 12px; }
+.landing__button { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 10px 20px; border: 1px solid var(--border-input, var(--border)); border-radius: 8px; background: var(--surface-raised); color: var(--text-primary); font-weight: 600; text-decoration: none; }
+.landing__button--primary { border-color: var(--accent); background: var(--accent); color: var(--text-on-accent); }
+.landing__invite { margin: 0 0 32px; font-size: 14px; line-height: 1.5; color: var(--text-muted); }
+.landing__foot { display: flex; flex-wrap: wrap; gap: 8px 20px; padding: 20px 24px; border-top: 1px solid var(--border); font-size: 14px; }
+.landing__foot a { color: var(--text-secondary); }
+@media (max-width: 520px) {
+  .landing__main { padding: 32px 16px 24px; }
+  .landing__top, .landing__foot { padding-left: 16px; padding-right: 16px; }
+  .landing__button { flex: 1 1 100%; }
+}

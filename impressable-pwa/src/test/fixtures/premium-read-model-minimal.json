@@ -1,0 +1,40 @@
+{
+  "metadata": {
+    "comic_id": "qa-minimal-001",
+    "title": "Unconfirmed Comic",
+    "issue_number": null,
+    "views_captured": ["front_flat", "back_flat"],
+    "page_quality": null,
+    "confirmed": false
+  },
+  "accepted_defects": {
+    "total_count": 0,
+    "items": []
+  },
+  "review_required": {
+    "total_count": 0,
+    "items": []
+  },
+  "set_aside_summary": {
+    "total_count": 0,
+    "reasons": {}
+  },
+  "grade_report": {
+    "comic_id": "qa-minimal-001",
+    "current_grade": null,
+    "potential_grade": null,
+    "grade_confidence": 0.42,
+    "grading_status": "partial",
+    "audit_lock_required": false,
+    "audit_locked": false,
+    "worst_defects": [],
+    "defects_accepted": 0,
+    "defects_pending_review": 0,
+    "views_analyzed": 2,
+    "analysis_complete": false,
+    "pressing_recommendation": null,
+    "pressing_improvement": null,
+    "pressable_defect_ids": [],
+    "warnings": ["Only two cover views are available."]
+  }
+}

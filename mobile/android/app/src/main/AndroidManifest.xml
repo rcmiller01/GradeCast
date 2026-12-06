@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Requested in context at first capture, never at install time. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+
+    <!-- Submission resilience (ticket 11): WorkManager uploads and grade
+         submission need network; the foreground service keeps long transfers
+         alive past background allowances. POST_NOTIFICATIONS is a runtime
+         permission on 13+ requested in context, never a gate on upload. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" />
+
+    <queries>
+        <intent><action android:name="android.media.action.STILL_IMAGE_CAMERA" /></intent>
+        <intent><action android:name="android.media.action.IMAGE_CAPTURE" /></intent>
+    </queries>
+
+    <application
+        android:name=".ComicGraderApp"
+        android:label="GradeCast"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.ComicGrader">
+        <activity android:name=".camera.StockCameraActivity" android:exported="false" />
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.capturefiles"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/capture_file_paths" />
+        </provider>
+        <activity android:name=".retake.RetakeActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.DEFAULT" /><category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="comicgrader" android:host="retake" />
+            </intent-filter>
+        </activity>
+        <!-- Sign in with Apple's browser hand-off (M5b) comes back to <applicationId>://signin?code=...:
+             com.comicgrader.app on release and debug, com.comicgrader.app.beta on beta. -->
+        <activity
+            android:name=".auth.ProviderReturnActivity"
+            android:exported="true"
+            android:noHistory="true"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.DEFAULT" /><category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="${applicationId}" android:host="signin" />
+            </intent-filter>
+        </activity>
+        <!-- WO-H P1-7: network security config lives in per-buildType source
+             sets. Debug permits cleartext ONLY to the emulator/LAN dev
+             backend; release (main) disallows cleartext everywhere. -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- WorkManager's own foreground service. On API 34+ the service type
+             must be declared explicitly; dataSync matches the long-transfer
+             use case per mobile/android/CLAUDE.md uploads section. -->
+        <service
+            android:name="androidx.work.impl.foreground.SystemForegroundService"
+            android:foregroundServiceType="dataSync"
+            tools:node="merge" />
+
+        <!-- WO-H P1-1: WorkManager initializes on demand through
+             ComicGraderApp's Configuration.Provider, so the default startup
+             initializer must not run first with the default factory. -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.work.WorkManagerInitializer"
+                android:value="androidx.startup"
+                tools:node="remove" />
+        </provider>
+    </application>
+
+</manifest>

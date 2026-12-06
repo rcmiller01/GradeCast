@@ -1,0 +1,52 @@
+surface_wear:
+  family: surface_wear
+  include_classes:
+    - surface_wear
+    - sun_damage
+  conditional_classes:
+    surface_damage:
+      rule: require_pattern_match
+      include_patterns:
+        - surface wear
+        - texture damage
+        - gloss loss
+        - color loss
+        - fading
+        - abrasion
+        - scuff
+        - rub
+      exclude_patterns:
+        - tear
+        - torn
+        - chip
+        - missing
+        - fold
+        - crease
+        - split
+        - edge damage
+        - white area indicating significant material loss
+      notes: "Exclude structural breaks and material-loss cases."
+    dirt:
+      rule: require_non_removable_pattern
+      include_patterns:
+        - embedded grime
+        - non-removable
+        - surface contamination
+        - soiling
+        - staining
+        - discoloration
+        - foxing
+        - browning
+      exclude_patterns:
+        - glare
+        - specular
+        - reflection
+        - loose dust
+        - scanner noise
+        - print texture
+      notes: "Use only when the pattern appears fixed to the surface rather than removable noise."
+  exclude_classes:
+    - surface_chip
+  subtype_mapping:
+    sun_damage: fading_discoloration
+    dirt: surface_contamination

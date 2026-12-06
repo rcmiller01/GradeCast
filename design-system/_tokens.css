@@ -1,0 +1,103 @@
+/* GradeCast — canonical design tokens.
+   Source of truth mirrored from impressable-pwa/src/styles/design-system.css.
+   This file is the portable origin for CSS, Kotlin, and Swift token generation. */
+
+@font-face { font-family:'Space Grotesk'; src:url('assets/fonts/space-grotesk-latin-wght-normal.woff2') format('woff2'); font-weight:300 700; font-display:swap; }
+@font-face { font-family:'Instrument Sans'; src:url('assets/fonts/instrument-sans-latin-wght-normal.woff2') format('woff2'); font-weight:400 700; font-display:swap; }
+@font-face { font-family:'IBM Plex Mono'; src:url('assets/fonts/ibm-plex-mono-latin-500-normal.woff2') format('woff2'); font-weight:500; font-display:swap; }
+@font-face { font-family:'Bangers'; src:url('assets/fonts/bangers-latin-400-normal.woff2') format('woff2'); font-weight:400; font-display:swap; }
+@font-face { font-family:'Alfa Slab One'; src:url('assets/fonts/alfa-slab-one-latin-400-normal.woff2') format('woff2'); font-weight:400; font-display:swap; }
+
+:root {
+  color-scheme: dark;
+
+  /* Surfaces — four levels, no more. Depth comes from these, not from shadow. */
+  --bg:            #05070d;
+  --bg-deep:       #04070e;
+  --surface:       #0f1524;
+  --surface-2:     #141d31;
+  --border:        #1b2740;
+  --border-strong: #22314e;
+
+  /* Text — four weights of emphasis. */
+  --text:        #e7ecf4;
+  --text-2:      #b7c2d4;
+  --text-muted:  #8695ac;
+  --text-faint:  #5e6c85;
+  --text-inv:    #04120f;
+
+  /* Accents. Teal is the ONLY action colour. The rest carry meaning, never decoration. */
+  --teal:        #2dd4bf;
+  --teal-soft:   #34d399;
+  --teal-on:     #04120f;
+  --blue:        #3b82f6;
+  --purple:      #a855f7;
+  --pink:        #ec40c4;
+  --yellow:      #ffd23f;
+  --yellow-on:   #1a1400;
+
+  --success: #34d399;
+  --warning: #ffd23f;
+  --danger:  #f87171;
+
+  --success-wash: rgb(52 211 153 / 0.13);
+  --warning-wash: rgb(255 210 63 / 0.13);
+  --danger-wash:  rgb(248 113 113 / 0.13);
+  --info-wash:    rgb(59 130 246 / 0.13);
+
+  /* Grade scale — RESERVED. Never use these for anything that is not a grade. */
+  --grade-gem:       #10b981;
+  --grade-near-mint: #22c55e;
+  --grade-very-fine: #84cc16;
+  --grade-fine:      #eab308;
+  --grade-very-good: #f97316;
+  --grade-good:      #ef4444;
+  --grade-fair:      #dc2626;
+  --grade-poor:      #991b1b;
+
+  --font-display:    'Space Grotesk', system-ui, sans-serif;
+  --font-body:       'Instrument Sans', system-ui, -apple-system, sans-serif;
+  --font-mono:       'IBM Plex Mono', ui-monospace, monospace;
+  --font-decorative: 'Bangers', fantasy;
+  --font-slab:       'Alfa Slab One', serif;
+
+  --text-xs:   0.75rem;
+  --text-sm:   0.875rem;
+  --text-base: 1rem;
+  --text-lg:   1.125rem;
+  --text-xl:   1.25rem;
+  --text-2xl:  1.5rem;
+  --text-3xl:  1.875rem;
+  --text-4xl:  2.25rem;
+
+  --space-1:  0.25rem;
+  --space-2:  0.5rem;
+  --space-3:  0.75rem;
+  --space-4:  1rem;
+  --space-5:  1.25rem;
+  --space-6:  1.5rem;
+  --space-8:  2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+
+  --r-sm:   6px;
+  --r-md:   9px;
+  --r-lg:   12px;
+  --r-xl:   16px;
+  --r-2xl:  20px;
+  --r-full: 999px;
+
+  --sh-sm: 0 1px 2px rgb(0 0 0 / 0.3);
+  --sh-md: 0 8px 18px rgb(0 0 0 / 0.26);
+  --sh-lg: 0 18px 42px rgb(0 0 0 / 0.3);
+
+  --t-fast: 150ms ease;
+  --t-base: 200ms ease;
+
+  /* Native app chrome */
+  --bottomnav-h: 68px;
+  --topbar-h:    72px;
+
+  --page-backdrop:   radial-gradient(1200px 600px at 20% -10%, #0c1626 0%, #05070d 60%);
+  --halftone:        radial-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1.4px);
+}

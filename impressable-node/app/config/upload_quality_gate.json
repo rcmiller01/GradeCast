@@ -1,0 +1,92 @@
+{
+  "policy_version": "upload_quality_gate_v6_targeted_cover_quality",
+  "advisory_issues": ["shadow"],
+  "severity_verdicts": {
+    "none": "pass",
+    "mild": "pass",
+    "moderate": "warn",
+    "severe": "block"
+  },
+  "analysis_failure_verdict": "block",
+  "capture_features": {
+    "prefer_page_boundary": true
+  },
+  "view_archetypes": {
+    "front_flat": "flat",
+    "back_flat": "flat",
+    "front_angled": "angled",
+    "back_angled": "angled",
+    "centerfold": "centerfold"
+  },
+  "thresholds": {
+    "resolution": {
+      "minimum_dimension_px": 800,
+      "ideal_dimension_px": 2000,
+      "severe_below_px": 400
+    },
+    "glare": {
+      "mild_overexposed_ratio": 0.02,
+      "moderate_overexposed_ratio": 0.10,
+      "severe_overexposed_ratio": 0.15,
+      "none_bright_spots_max": 2,
+      "mild_bright_spots_max": 7
+    },
+    "brightness": {
+      "ideal_min": 80,
+      "ideal_max": 180,
+      "dark_mild_min": 50,
+      "dark_severe_below": 30,
+      "bright_mild_max": 210,
+      "bright_severe_above": 230
+    },
+    "shadow": {
+      "none_max_imbalance": 0.15,
+      "moderate_imbalance": 0.25,
+      "severe_imbalance": 0.40
+    },
+    "blur": {
+      "sharp_laplacian_variance": 100,
+      "moderate_laplacian_variance": 50,
+      "severe_below_laplacian_variance": 30
+    },
+    "skew": {
+      "mild_degrees": 2.0,
+      "moderate_degrees": 5.0,
+      "severe_degrees": 15.0,
+      "axis_candidate_max_degrees": 20.0,
+      "minimum_line_fraction": 0.20
+    }
+  },
+  "archetype_overrides": {
+    "angled": {
+      "_provisional": true,
+      "blur": {
+        "angled_region_enabled": true,
+        "angled_cover_center_fraction": 0.50,
+        "angled_tile_support_variance": 50,
+        "angled_severe_region_floor": 50,
+        "angled_severe_support": 0.55,
+        "angled_moderate_region_floor": 100,
+        "angled_moderate_support": 0.67
+      },
+      "skew": {
+        "enabled": false
+      },
+      "glare": {
+        "mild_overexposed_ratio": 0.05,
+        "moderate_overexposed_ratio": 0.18,
+        "severe_overexposed_ratio": 0.25,
+        "none_bright_spots_max": 4,
+        "mild_bright_spots_max": 14
+      }
+    },
+    "centerfold": {
+      "_provisional": true,
+      "shadow": {
+        "none_max_imbalance": 0.25,
+        "moderate_imbalance": 0.35,
+        "severe_imbalance": 0.50
+      }
+    }
+  }
+}

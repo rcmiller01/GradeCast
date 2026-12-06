@@ -1,0 +1,24 @@
+.result-page { max-width: 880px; }
+.result-page h3 { font-size: 15px; margin: 0 0 8px; color: var(--text-secondary); letter-spacing: .04em; text-transform: uppercase; }
+.result-grade { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; margin: 20px 0 28px; padding: 24px; border: 1px solid var(--border-input); border-radius: 12px; background: var(--surface-raised); }
+.result-grade p { margin: 4px 0; }
+.result-grade .result-grade-number { margin: 0; min-width: 2.4ch; font-size: clamp(56px, 12vw, 88px); line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text-primary); }
+.result-grade .result-grade-caption { color: var(--text-primary); font-weight: 600; }
+.result-view { margin: 16px 0; }
+.result-view ul, .result-eye ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.result-row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; padding: 12px 16px; border: 1px solid var(--border-input); border-radius: 8px; }
+.result-row span { color: var(--text-secondary); font-size: 14px; }
+.result-row--rejected strong { text-decoration: line-through; font-weight: 500; color: var(--text-secondary); }
+.result-row--added, .result-row--noted { border-style: dashed; }
+.result-eye { margin: 28px 0 16px; padding: 16px 20px; border: 1px solid var(--warning-border); border-radius: 8px; background: var(--warning-subtle); }
+.result-eye ul { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+.result-eye li { color: var(--text-primary); }
+.result-notice { margin: 16px 0 24px; font-size: 14px; }
+.result-notice p { margin: 4px 0; }
+.result-cost { margin: 16px 0 24px; padding: 16px 20px; border: 1px solid var(--border-input); border-radius: 8px; }
+.result-cost h2 { margin-top: 0; }
+.result-cost ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
+.result-cost li { color: var(--text-secondary); font-size: 14px; overflow-wrap: anywhere; }
+.result-page button.capture-queue-primary { background: var(--accent); color: var(--text-on-accent); border-color: var(--accent); font-weight: 650; }
+.result-page button.capture-queue-primary:disabled { opacity: .6; cursor: default; }
+.result-locked-in { margin: 24px 0 8px; }

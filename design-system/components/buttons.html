@@ -1,0 +1,59 @@
+<!-- @dsCard group="Components" -->
+<link rel="stylesheet" href="../_tokens.css">
+<link rel="stylesheet" href="../_kit.css">
+<style>
+  .sect { margin-top: var(--space-6); }
+  .sect:first-of-type { margin-top: 0; }
+  .demo { max-width: 320px; }
+</style>
+
+<div class="sheet">
+  <p class="sheet__title">Buttons</p>
+
+  <div class="sect">
+    <p class="label">Hierarchy — one primary per screen</p>
+    <div class="row" style="margin-top:10px">
+      <button class="btn btn--primary">Grade this book</button>
+      <button class="btn btn--secondary">Retake</button>
+      <button class="btn btn--ghost">Skip</button>
+      <button class="btn btn--danger">Delete account</button>
+    </div>
+  </div>
+
+  <div class="sect">
+    <p class="label">Size</p>
+    <div class="row" style="margin-top:10px">
+      <button class="btn btn--primary btn--lg">Large</button>
+      <button class="btn btn--primary">Default</button>
+      <button class="btn btn--primary btn--sm">Small</button>
+    </div>
+  </div>
+
+  <div class="sect">
+    <p class="label">Disabled — the capture shutter's resting state</p>
+    <div class="row" style="margin-top:10px">
+      <button class="btn btn--primary" disabled>Hold steady…</button>
+      <button class="btn btn--secondary" disabled>Submit</button>
+    </div>
+  </div>
+
+  <div class="sect">
+    <p class="label">Full-width — primary action in a mobile sheet</p>
+    <div class="demo stack" style="margin-top:10px">
+      <button class="btn btn--primary btn--block btn--lg">Save to collection</button>
+      <button class="btn btn--ghost btn--block">Not now</button>
+    </div>
+  </div>
+
+  <p class="note">
+    <strong>Disabled is a real state here, not an edge case.</strong> The capture shutter
+    is disabled until the framing gate reaches Ready — that is the mechanism preventing a
+    knowingly bad photo, so the disabled treatment has to read as "not yet" rather than
+    "broken". Pairing it with the live correction text ("Hold steady…") turns a dead
+    control into an instruction.
+    <br><br>
+    <strong>One primary per screen, always.</strong> Two teal buttons side by side is two
+    answers to "what do I do now", and it is the fastest way to make a considered product
+    feel cluttered. Secondary actions get an outline, tertiary get nothing but text.
+  </p>
+</div>

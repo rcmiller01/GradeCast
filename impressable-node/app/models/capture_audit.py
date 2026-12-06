@@ -1,0 +1,35 @@
+"""Typed review snapshots; production inference payloads remain immutable."""
+
+from typing import Literal
+from uuid import UUID
+
+from pydantic import BaseModel, Field
+from app.models.audit import AuditEventCreate, AuditSessionUpsert
+
+
+class CaptureAuditCase(AuditSessionUpsert):
+    audit_log: list[AuditEventCreate] = Field(default_factory=list, alias="auditLog", max_length=10000)
+
+
+class ComicIdentityCorrection(BaseModel):
+    """What the owner says a captured comic is (PUT /capture-submissions/{id}/identity)."""
+
+    title: str = Field(min_length=1, max_length=300)
+    issue_number: str = Field(default="", max_length=30)
+    publisher: str | None = Field(default=None, max_length=200)
+    year: int | None = Field(default=None, ge=1800, le=2100)
+    gcd_issue_id: int | None = Field(default=None, ge=1)
+
+
+class CaptureAuditSave(BaseModel):
+    version: int = Field(ge=0)
+    job_id: str = Field(min_length=1, max_length=36)
+    mutation_id: UUID
+    cases: list[CaptureAuditCase] = Field(min_length=1, max_length=5)
+    selected_case_id: str | None = Field(default=None, max_length=512)
+    state: Literal["in_review", "completed"] = "in_review"
+    review_everything: bool = False
+    # Alpha M2.2: the time the tester has been at work on this audit, as their browser counted it,
+    # and which editor they were in. Both optional; an older client sends neither.
+    active_seconds: int | None = Field(default=None, ge=0, le=7 * 86400)
+    editor: Literal["guided", "full"] | None = None

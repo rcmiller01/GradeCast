@@ -1,0 +1,77 @@
+<!-- @dsCard group="Components" -->
+<link rel="stylesheet" href="../_tokens.css">
+<link rel="stylesheet" href="../_kit.css">
+<style>
+  .frames { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); }
+  .vf {
+    position: relative; aspect-ratio: 3/4; border-radius: var(--r-lg);
+    background: linear-gradient(150deg, #10192b, #070b14); overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .guide { position: absolute; inset: 14% 16%; border: 2px dashed var(--text-faint); border-radius: 4px; }
+  .guide--live { border-style: solid; border-color: var(--yellow); }
+  .guide--ready { border-style: solid; border-color: var(--teal); box-shadow: 0 0 0 3px rgb(45 212 191 / .18); }
+  .guide--tilt { transform: perspective(340px) rotateX(26deg); }
+  .guide--fold { inset: 12% 18%; border-left-width: 6px; }
+  .hint {
+    position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%);
+    font-family: var(--font-mono); font-size: 10px; letter-spacing: .04em;
+    padding: 5px 12px; border-radius: var(--r-full); white-space: nowrap;
+    background: rgb(4 7 14 / .82); border: 1px solid var(--border-strong); color: var(--text-2);
+  }
+  .hint--ready { color: var(--teal-on); background: var(--teal); border-color: var(--teal); font-weight: 600; }
+  .cap { font-family: var(--font-mono); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--text-faint); margin-top: 8px; text-align: center; }
+  .arch { margin-top: var(--space-6); }
+  .angle { position: absolute; top: 10px; right: 10px; font-family: var(--font-mono); font-size: 10px; color: var(--teal); background: rgb(4 7 14 / .8); padding: 3px 7px; border-radius: var(--r-sm); }
+</style>
+
+<div class="sheet">
+  <p class="sheet__title">Capture overlay</p>
+
+  <p class="label">Framing states — guidance is advisory; the shutter is manual</p>
+  <div class="frames" style="margin-top:10px">
+    <div>
+      <div class="vf"><div class="guide"></div><span class="hint">Point at the cover</span></div>
+      <p class="cap">Searching</p>
+    </div>
+    <div>
+      <div class="vf"><div class="guide guide--live"></div><span class="hint">Move closer</span></div>
+      <p class="cap">Adjusting</p>
+    </div>
+    <div>
+      <div class="vf"><div class="guide guide--ready"></div><span class="hint hint--ready">Ready — press Capture</span></div>
+      <p class="cap">Ready · advisory</p>
+    </div>
+  </div>
+
+  <div class="arch">
+    <p class="label">Archetypes — three framing targets, not one</p>
+    <div class="frames" style="margin-top:10px">
+      <div>
+        <div class="vf"><div class="guide guide--ready"></div><span class="hint">square-on</span></div>
+        <p class="cap">Flat</p>
+      </div>
+      <div>
+        <div class="vf"><div class="guide guide--live guide--tilt"></div><span class="angle">27°</span><span class="hint">Tilt back a little</span></div>
+        <p class="cap">Angled · 30° ±10</p>
+      </div>
+      <div>
+        <div class="vf"><div class="guide guide--ready guide--fold"></div><span class="hint">staples centred</span></div>
+        <p class="cap">Centerfold</p>
+      </div>
+    </div>
+  </div>
+
+  <p class="note">
+    <strong>One correction at a time.</strong> The hint shows the single most important
+    thing to fix — never a checklist of five red items. That restraint is most of why
+    cheque deposit feels effortless, and it is the difference between guidance and nagging.
+    <br><br>
+    <strong>Angled inverts the usual rule:</strong> square-on is a failure there. The live
+    angle readout is shown because the achieved angle is recorded on every shot — that is
+    what makes tightening the ±10° band later a measurement rather than a guess.
+    <br><br>
+    Ready may <strong>hold</strong> to stabilize its visual guidance, but it never fires the
+    shutter. The user presses Capture for each still; a haptic confirms the JPEG was saved.
+  </p>
+</div>

@@ -1,0 +1,123 @@
+---
+# Corner and Edge Wear Family Rubric — v1
+# -------------------------------------------------------------------
+
+family_bucket: corner_edge_wear
+version: "1"
+family_ruleset_version: "1.0"
+
+description: |
+  Defects associated with corner blunting/rounding, edge fraying, nicks, and
+  localized edge rubbing. Wear (not tear) is the dominant interpretation.
+  A finding belongs here when corners or edge bands are the primary anchor.
+
+included_defect_themes:
+  - corner blunting (minor to severe)
+  - corner rounding from handling wear
+  - edge fraying or fiber disturbance
+  - localized edge rubbing/nicking
+  - wear-type corner damage (not torn/missing material)
+
+excluded_defect_themes:
+  - spine stress or roll (spine_defects family)
+  - tears or chips where material is missing (tear_chip_loss family)
+  - general cover surface abrasion
+
+core_rule: |
+  A finding belongs in corner_edge_wear when wear (softening, rubbing,
+  fray) is the dominant phenomena, not torn or missing material.
+
+# -----------
+# Spatial prior
+# -----------
+spatial_prior:
+  strong_location_cues:
+    - defect at one or more corners
+    - wear visible along top, bottom, or side edge bands
+    - surface disturbance consistent with repeated handling at edges
+  weak_location_cues:
+    - edge touching with minimal wear evidence
+    - ambiguous blunting where torn vs worn is unclear
+
+# -----------
+# Impostor patterns
+# -----------
+impostor_patterns:
+  - dark border art or cover framing near the edge
+  - shadows from camera angle or page curl
+  - glare/specular reflection on glossy covers
+  - print gradients or halftone transitions near the perimeter
+  - scanner crop edges or background boundaries
+  - small tears/chips that are not primarily wear
+  - broad corner creases or folds
+  - compression blur creating false corner softness
+
+# -----------
+# Severity guidance
+# -----------
+severity_guidance:
+  trace:
+    score_range: "1-2"
+    description: |
+      Barely perceptible edge or corner softening with minimal visual impact.
+      Visible only under close inspection.
+  minor:
+    score_range: "3-4"
+    description: |
+      Light corner or edge wear with limited visual impact; small amount of
+      blunting, rub, or fray. Visible but not grade-dominant.
+  moderate:
+    score_range: "5-6"
+    description: |
+      Clearly visible wear, rounding, or rubbing; obvious but not catastrophic
+      grading impact. Typically grade-relevant at 8.0–9.0 threshold.
+  major:
+    score_range: "7-8"
+    description: |
+      Strong visible corner/edge degradation with substantial visual impact.
+      Usually grade-cap at sub-7.5.
+  severe:
+    score_range: "9-10"
+    description: |
+      Extensive or highly prominent edge/corner wear with heavy grading impact
+      and obvious structural/cosmetic degradation.
+
+severity_dimensions:
+  - amount of rounding/blunting
+  - degree of visible abrasion or fray
+  - whether multiple corners/edges are affected
+  - prominence on the cover
+  - extent of local surface or fiber disturbance
+  - whether wear is isolated or repeated along an edge
+
+# -----------
+# Note themes
+# -----------
+note_themes:
+  - affected corner or edge location (top-left, top-right, bottom-left, bottom-right, top edge, side edge, bottom edge)
+  - whether the wear is blunting, rubbing, fray, or mixed
+  - whether one corner or multiple corners are affected
+  - visual prominence
+  - uncertainty caused by image quality or perspective
+
+note_examples:
+  - "Top-right corner shows light blunting with mild fiber wear."
+  - "Bottom-left corner rounded with visible white rub against dark cover."
+  - "Top edge shows repeated light wear/nicking near upper-right area."
+
+# -----------
+# Challenge guidance
+# -----------
+challenger_veto_reasons:
+  - printed border design consistent with artwork, not physical wear
+  - shadow/glare artifact causing false corner softness
+  - scanner background boundary
+  - paper texture variation at edge
+
+# -----------
+# Model/ruleset version references
+# -----------
+model_version_refs:
+  detector: "corner_edge_detector_v1"
+  challenger: "corner_edge_challenger_v1"
+  severity: "corner_edge_severity_v1"

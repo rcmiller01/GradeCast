@@ -1,0 +1,692 @@
+{
+  "version": "3.1",
+  "created": "2026-01-07",
+  "updated": "2026-08-21",
+  "description": "Comprehensive comic book defect taxonomy with severity mappings, frozen acquisition subtypes, and 14-class YOLO alignment",
+  "yolo_classes": ["spine_stress", "corner_wear", "crease_bend", "tear_chip", "stain", "foxing", "surface_wear", "writing_marking", "tape", "detached_cover", "missing_piece", "water_damage", "color_fading", "staple_issue"],
+  "categories": [
+    {
+      "id": "structural",
+      "name": "Structural Defects",
+      "emoji": "[RED]",
+      "description": "Physical shape and integrity issues - bends, warps, tears, missing parts",
+      "severity_weight": 1.0,
+      "defects": [
+        {
+          "type": "corner_crease",
+          "name": "Corner Crease",
+          "severity": 3,
+          "description": "Fold or bend at corner of book",
+          "yolo_class": "crease_bend",
+          "grade_impact": {"min": 0.5, "max": 2.0},
+          "pressable": true
+        },
+        {
+          "type": "spine_roll",
+          "name": "Spine Roll",
+          "severity": 4,
+          "description": "Spine curves away from flat position",
+          "yolo_class": "spine_stress",
+          "grade_impact": {"min": 1.0, "max": 3.0},
+          "pressable": true
+        },
+        {
+          "type": "spine_split",
+          "name": "Spine Split",
+          "severity": 4,
+          "description": "Cover material is visibly split or separated along the binding",
+          "yolo_class": "spine_stress",
+          "grade_impact": {"min": 1.0, "max": 3.0},
+          "pressable": false
+        },
+        {
+          "type": "spine_stress",
+          "name": "Spine Stress",
+          "severity": 2,
+          "description": "Minor stress lines along spine",
+          "yolo_class": "spine_stress",
+          "grade_impact": {"min": 0.2, "max": 0.8},
+          "pressable": true
+        },
+        {
+          "type": "spine_tick",
+          "name": "Spine Tick",
+          "severity": 2,
+          "description": "Small stress mark or line on spine",
+          "yolo_class": "spine_stress",
+          "grade_impact": {"min": 0.1, "max": 0.5},
+          "pressable": false
+        },
+        {
+          "type": "crushed_spine",
+          "name": "Crushed Spine",
+          "severity": 5,
+          "description": "Severe damage to spine structure",
+          "yolo_class": "spine_stress",
+          "grade_impact": {"min": 3.0, "max": 5.0},
+          "pressable": false
+        },
+        {
+          "type": "tear",
+          "name": "Tear",
+          "severity": 5,
+          "description": "Rip or split in cover or pages",
+          "yolo_class": "tear_chip",
+          "grade_impact": {"min": 2.0, "max": 4.0},
+          "pressable": false
+        },
+        {
+          "type": "edge_chip",
+          "name": "Edge Chip",
+          "severity": 3,
+          "description": "Small piece missing from edge",
+          "yolo_class": "tear_chip",
+          "grade_impact": {"min": 0.5, "max": 1.5},
+          "pressable": false
+        },
+        {
+          "type": "corner_blunting",
+          "name": "Corner Blunting",
+          "severity": 2,
+          "description": "Rounded or worn corner",
+          "yolo_class": "corner_wear",
+          "grade_impact": {"min": 0.3, "max": 1.0},
+          "pressable": false
+        },
+        {
+          "type": "surface_crease",
+          "name": "Surface Crease",
+          "severity": 3,
+          "description": "Fold or crease on cover surface",
+          "yolo_class": "crease_bend",
+          "grade_impact": {"min": 0.5, "max": 2.0},
+          "pressable": true
+        },
+        {
+          "type": "warping",
+          "name": "Warping",
+          "severity": 4,
+          "description": "Pages or cover bent/curved from flat",
+          "yolo_class": "water_damage",
+          "grade_impact": {"min": 1.0, "max": 2.5},
+          "pressable": true
+        },
+        {
+          "type": "rippling",
+          "name": "Rippling",
+          "severity": 3,
+          "description": "Wave-like distortion of pages",
+          "yolo_class": "water_damage",
+          "grade_impact": {"min": 0.5, "max": 1.5},
+          "pressable": true
+        },
+        {
+          "type": "cockling",
+          "name": "Cockling",
+          "severity": 3,
+          "description": "Puckering or wrinkling of paper",
+          "yolo_class": "water_damage",
+          "grade_impact": {"min": 0.5, "max": 1.5},
+          "pressable": false
+        },
+        {
+          "type": "subscription_crease",
+          "name": "Subscription Crease",
+          "severity": 4,
+          "description": "Horizontal fold from mailing",
+          "yolo_class": "crease_bend",
+          "grade_impact": {"min": 1.5, "max": 3.0},
+          "pressable": true
+        },
+        {
+          "type": "reader_crease",
+          "name": "Reader Crease",
+          "severity": 3,
+          "description": "Crease from reading/handling",
+          "yolo_class": "crease_bend",
+          "grade_impact": {"min": 0.5, "max": 2.0},
+          "pressable": true
+        },
+        {
+          "type": "stress_lines",
+          "name": "Stress Lines",
+          "severity": 2,
+          "description": "Fine lines from bending stress",
+          "yolo_class": "spine_stress",
+          "grade_impact": {"min": 0.2, "max": 0.8},
+          "pressable": false
+        },
+        {
+          "type": "finger_bends",
+          "name": "Finger Bends",
+          "severity": 2,
+          "description": "Small bends from handling",
+          "yolo_class": "crease_bend",
+          "grade_impact": {"min": 0.2, "max": 0.8},
+          "pressable": true
+        },
+        {
+          "type": "indent",
+          "name": "Indent",
+          "severity": 3,
+          "description": "Depression or impression in cover",
+          "yolo_class": "crease_bend",
+          "grade_impact": {"min": 0.5, "max": 1.5},
+          "pressable": true
+        },
+        {
+          "type": "detached_cover_partial",
+          "name": "Detached Cover - Partial",
+          "severity": 4,
+          "description": "Cover is separated from part of the binding but remains attached elsewhere",
+          "yolo_class": "detached_cover",
+          "grade_impact": {"min": 1.5, "max": 3.5},
+          "pressable": false
+        },
+        {
+          "type": "detached_cover_complete",
+          "name": "Detached Cover - Complete",
+          "severity": 5,
+          "description": "Cover is completely separated from the interior book block",
+          "yolo_class": "detached_cover",
+          "grade_impact": {"min": 3.0, "max": 5.0},
+          "pressable": false
+        },
+        {
+          "type": "missing_piece",
+          "name": "Missing Piece",
+          "severity": 5,
+          "description": "Part of cover or page absent",
+          "yolo_class": "missing_piece",
+          "grade_impact": {"min": 3.0, "max": 5.0},
+          "pressable": false
+        }
+      ]
+    },
+    {
+      "id": "surface",
+      "name": "Surface Defects",
+      "emoji": "[GREEN]",
+      "description": "Texture, finish, and visual cleanliness issues affecting surface layer",
+      "severity_weight": 0.7,
+      "defects": [
+        {
+          "type": "scuff",
+          "name": "Scuff",
+          "severity": 2,
+          "description": "Surface abrasion or mark",
+          "yolo_class": "surface_wear",
+          "grade_impact": {"min": 0.2, "max": 0.8},
+          "pressable": false
+        },
+        {
+          "type": "scratch",
+          "name": "Scratch",
+          "severity": 3,
+          "description": "Linear mark from sharp object",
+          "yolo_class": "surface_wear",
+          "grade_impact": {"min": 0.3, "max": 1.2},
+          "pressable": false
+        },
+        {
+          "type": "gloss_loss",
+          "name": "Gloss Loss",
+          "severity": 2,
+          "description": "Dulling of glossy finish",
+          "yolo_class": "surface_wear",
+          "grade_impact": {"min": 0.2, "max": 0.8},
+          "pressable": false
+        },
+        {
+          "type": "color_break",
+          "name": "Color Break",
+          "severity": 3,
+          "description": "Crack or break in ink/color layer",
+          "yolo_class": "surface_wear",
+          "grade_impact": {"min": 0.5, "max": 1.5},
+          "pressable": false
+        },
+        {
+          "type": "ink_lift",
+          "name": "Ink Lift",
+          "severity": 3,
+          "description": "Ink separated from paper surface",
+          "yolo_class": "surface_wear",
+          "grade_impact": {"min": 0.5, "max": 1.5},
+          "pressable": false
+        },
+        {
+          "type": "ink_loss",
+          "name": "Ink Loss",
+          "severity": 3,
+          "description": "Missing ink from printed area",
+          "yolo_class": "surface_wear",
+          "grade_impact": {"min": 0.5, "max": 1.5},
+          "pressable": false
+        },
+        {
+          "type": "ink_smear",
+          "name": "Ink Smear",
+          "severity": 2,
+          "description": "Smudged or blurred ink",
+          "yolo_class": "surface_wear",
+          "grade_impact": {"min": 0.2, "max": 1.0},
+          "pressable": false
+        },
+        {
+          "type": "soiling",
+          "name": "Soiling",
+          "severity": 2,
+          "description": "Dirt or grime on surface",
+          "yolo_class": "surface_wear",
+          "grade_impact": {"min": 0.2, "max": 1.0},
+          "pressable": false
+        },
+        {
+          "type": "fingerprints",
+          "name": "Fingerprints",
+          "severity": 1,
+          "description": "Visible finger marks",
+          "yolo_class": "surface_wear",
+          "grade_impact": {"min": 0.1, "max": 0.5},
+          "pressable": false
+        },
+        {
+          "type": "smudge",
+          "name": "Smudge",
+          "severity": 1,
+          "description": "Smear or blur on surface",
+          "yolo_class": "surface_wear",
+          "grade_impact": {"min": 0.1, "max": 0.5},
+          "pressable": false
+        },
+        {
+          "type": "pebbling",
+          "name": "Pebbling",
+          "severity": 3,
+          "description": "Bumpy texture on cover",
+          "yolo_class": "surface_wear",
+          "grade_impact": {"min": 0.5, "max": 1.5},
+          "pressable": false
+        },
+        {
+          "type": "canvassing",
+          "name": "Canvassing",
+          "severity": 3,
+          "description": "Fabric-like texture appearing",
+          "yolo_class": "surface_wear",
+          "grade_impact": {"min": 0.5, "max": 1.5},
+          "pressable": false
+        },
+        {
+          "type": "erasure_mark",
+          "name": "Erasure Mark",
+          "severity": 2,
+          "description": "Mark from eraser use",
+          "yolo_class": "surface_wear",
+          "grade_impact": {"min": 0.2, "max": 0.8},
+          "pressable": false
+        },
+        {
+          "type": "paper_lift",
+          "name": "Paper Lift",
+          "severity": 3,
+          "description": "Surface layer of paper lifted",
+          "yolo_class": "surface_wear",
+          "grade_impact": {"min": 0.5, "max": 1.5},
+          "pressable": false
+        },
+        {
+          "type": "lamination_issue",
+          "name": "Lamination Issue",
+          "severity": 3,
+          "description": "Problem with protective coating",
+          "yolo_class": "surface_wear",
+          "grade_impact": {"min": 0.5, "max": 1.5},
+          "pressable": false
+        },
+        {
+          "type": "shadowing",
+          "name": "Shadowing",
+          "severity": 2,
+          "description": "Ghost image or discoloration",
+          "yolo_class": "surface_wear",
+          "grade_impact": {"min": 0.2, "max": 1.0},
+          "pressable": false
+        },
+        {
+          "type": "transfer_mark",
+          "name": "Transfer Mark",
+          "severity": 2,
+          "description": "Image transferred from another source",
+          "yolo_class": "surface_wear",
+          "grade_impact": {"min": 0.2, "max": 1.0},
+          "pressable": false
+        },
+        {
+          "type": "fading",
+          "name": "Fading",
+          "severity": 3,
+          "description": "Color loss from age or light",
+          "yolo_class": "color_fading",
+          "grade_impact": {"min": 0.5, "max": 1.5},
+          "pressable": false
+        }
+      ]
+    },
+    {
+      "id": "foreign_substance",
+      "name": "Foreign Substances & Chemical Damage",
+      "emoji": "[YELLOW]",
+      "description": "Contamination and substances added to or absorbed by the book",
+      "severity_weight": 0.8,
+      "defects": [
+        {
+          "type": "water_stain",
+          "name": "Water Stain",
+          "severity": 4,
+          "description": "Discoloration from water exposure",
+          "yolo_class": "stain",
+          "grade_impact": {"min": 1.0, "max": 2.5},
+          "pressable": false
+        },
+        {
+          "type": "oil_stain",
+          "name": "Oil Stain",
+          "severity": 4,
+          "description": "Greasy stain from oil",
+          "yolo_class": "stain",
+          "grade_impact": {"min": 1.0, "max": 2.5},
+          "pressable": false
+        },
+        {
+          "type": "food_stain",
+          "name": "Food Stain",
+          "severity": 3,
+          "description": "Stain from food or beverage",
+          "yolo_class": "stain",
+          "grade_impact": {"min": 0.5, "max": 2.0},
+          "pressable": false
+        },
+        {
+          "type": "unknown_stain",
+          "name": "Unknown Stain",
+          "severity": 3,
+          "description": "Unidentified discoloration",
+          "yolo_class": "stain",
+          "grade_impact": {"min": 0.5, "max": 2.0},
+          "pressable": false
+        },
+        {
+          "type": "foxing",
+          "name": "Foxing",
+          "severity": 3,
+          "description": "Brown age spots from oxidation",
+          "yolo_class": "foxing",
+          "grade_impact": {"min": 0.5, "max": 1.5},
+          "pressable": false
+        },
+        {
+          "type": "mold",
+          "name": "Mold/Mildew",
+          "severity": 5,
+          "description": "Fungal growth on pages",
+          "yolo_class": "stain",
+          "grade_impact": {"min": 2.0, "max": 4.0},
+          "pressable": false
+        },
+        {
+          "type": "smoke_odor",
+          "name": "Smoke Odor",
+          "severity": 4,
+          "description": "Cigarette/smoke smell",
+          "yolo_class": null,
+          "grade_impact": {"min": 1.0, "max": 2.0},
+          "pressable": false
+        },
+        {
+          "type": "musty_odor",
+          "name": "Musty Odor",
+          "severity": 3,
+          "description": "Damp/aged smell",
+          "yolo_class": null,
+          "grade_impact": {"min": 0.5, "max": 1.5},
+          "pressable": false
+        },
+        {
+          "type": "staple_rust",
+          "name": "Staple Rust",
+          "severity": 3,
+          "description": "Rust stain from staples",
+          "yolo_class": "staple_issue",
+          "grade_impact": {"min": 0.5, "max": 1.5},
+          "pressable": false
+        },
+        {
+          "type": "staple_detached",
+          "name": "Staple Detached / Burst",
+          "severity": 4,
+          "description": "Staple has torn through paper or detached from binding",
+          "yolo_class": "staple_issue",
+          "grade_impact": {"min": 1.0, "max": 2.5},
+          "pressable": false
+        },
+        {
+          "type": "tape",
+          "name": "Tape",
+          "severity": 5,
+          "description": "Adhesive tape applied to book",
+          "yolo_class": "tape",
+          "grade_impact": {"min": 2.0, "max": 4.0},
+          "pressable": false
+        },
+        {
+          "type": "tape_residue",
+          "name": "Tape Residue",
+          "severity": 4,
+          "description": "Adhesive residue from removed tape",
+          "yolo_class": "tape",
+          "grade_impact": {"min": 1.0, "max": 2.5},
+          "pressable": false
+        },
+        {
+          "type": "tape_pull",
+          "name": "Tape Pull",
+          "severity": 5,
+          "description": "Paper damage from tape removal",
+          "yolo_class": "tape",
+          "grade_impact": {"min": 2.0, "max": 4.0},
+          "pressable": false
+        },
+        {
+          "type": "sticker",
+          "name": "Sticker",
+          "severity": 4,
+          "description": "Price sticker or label",
+          "yolo_class": "tape",
+          "grade_impact": {"min": 0.5, "max": 2.0},
+          "pressable": false
+        },
+        {
+          "type": "stamp",
+          "name": "Stamp",
+          "severity": 4,
+          "description": "Ink stamp mark",
+          "yolo_class": "writing_marking",
+          "grade_impact": {"min": 1.0, "max": 2.0},
+          "pressable": false
+        },
+        {
+          "type": "distribution_ink",
+          "name": "Distribution Ink",
+          "severity": 2,
+          "description": "Distributor marking",
+          "yolo_class": "writing_marking",
+          "grade_impact": {"min": 0.2, "max": 0.8},
+          "pressable": false
+        },
+        {
+          "type": "writing",
+          "name": "Writing",
+          "severity": 4,
+          "description": "Pen/pencil marks",
+          "yolo_class": "writing_marking",
+          "grade_impact": {"min": 1.0, "max": 2.5},
+          "pressable": false
+        },
+        {
+          "type": "name_on_cover",
+          "name": "Name on Cover",
+          "severity": 4,
+          "description": "Owner name written on cover",
+          "yolo_class": "writing_marking",
+          "grade_impact": {"min": 1.0, "max": 2.5},
+          "pressable": false
+        },
+        {
+          "type": "smoke_damage",
+          "name": "Smoke Damage",
+          "severity": 5,
+          "description": "Discoloration from smoke",
+          "yolo_class": "stain",
+          "grade_impact": {"min": 2.0, "max": 4.0},
+          "pressable": false
+        }
+      ]
+    },
+    {
+      "id": "manufacturing",
+      "name": "Manufacturing & Assembly Issues",
+      "emoji": "[BLUE]",
+      "description": "Production or assembly defects, not from handling",
+      "severity_weight": 0.5,
+      "defects": [
+        {
+          "type": "printer_crease",
+          "name": "Printer Crease",
+          "severity": 2,
+          "description": "Crease from printing process",
+          "yolo_class": null,
+          "grade_impact": {"min": 0.2, "max": 0.8},
+          "pressable": false
+        },
+        {
+          "type": "miswrap",
+          "name": "Miswrap",
+          "severity": 3,
+          "description": "Cover incorrectly wrapped",
+          "yolo_class": null,
+          "grade_impact": {"min": 0.5, "max": 1.5},
+          "pressable": false
+        },
+        {
+          "type": "miscut",
+          "name": "Miscut",
+          "severity": 3,
+          "description": "Pages cut incorrectly",
+          "yolo_class": null,
+          "grade_impact": {"min": 0.5, "max": 1.5},
+          "pressable": false
+        },
+        {
+          "type": "off_register",
+          "name": "Off Register",
+          "severity": 2,
+          "description": "Printing misaligned",
+          "yolo_class": null,
+          "grade_impact": {"min": 0.2, "max": 1.0},
+          "pressable": false
+        },
+        {
+          "type": "ink_missing_manufacturing",
+          "name": "Ink Missing (Manufacturing)",
+          "severity": 2,
+          "description": "Ink not applied during printing",
+          "yolo_class": null,
+          "grade_impact": {"min": 0.2, "max": 1.0},
+          "pressable": false
+        },
+        {
+          "type": "staple_extra_manufacturing",
+          "name": "Extra Staple (Manufacturing)",
+          "severity": 1,
+          "description": "Extra staple from production",
+          "yolo_class": null,
+          "grade_impact": {"min": 0.1, "max": 0.5},
+          "pressable": false
+        },
+        {
+          "type": "siamese_pages",
+          "name": "Siamese Pages",
+          "severity": 3,
+          "description": "Two pages not properly separated",
+          "yolo_class": null,
+          "grade_impact": {"min": 0.5, "max": 1.5},
+          "pressable": false
+        },
+        {
+          "type": "bindery_chip",
+          "name": "Bindery Chip",
+          "severity": 2,
+          "description": "Chip from binding process",
+          "yolo_class": "missing_piece",
+          "grade_impact": {"min": 0.2, "max": 0.8},
+          "pressable": false
+        },
+        {
+          "type": "wormhole",
+          "name": "Wormhole",
+          "severity": 4,
+          "description": "Insect damage hole",
+          "yolo_class": "missing_piece",
+          "grade_impact": {"min": 1.0, "max": 2.5},
+          "pressable": false
+        },
+        {
+          "type": "punch_hole",
+          "name": "Punch Hole",
+          "severity": 5,
+          "description": "Hole from hole punch",
+          "yolo_class": "missing_piece",
+          "grade_impact": {"min": 2.0, "max": 3.0},
+          "pressable": false
+        }
+      ]
+    }
+  ],
+  "severity_scale": {
+    "1": {
+      "label": "Minimal",
+      "description": "Barely noticeable, minimal impact",
+      "grade_range": "9.6-10.0"
+    },
+    "2": {
+      "label": "Minor",
+      "description": "Noticeable but not significant",
+      "grade_range": "9.0-9.6"
+    },
+    "3": {
+      "label": "Moderate",
+      "description": "Clear defect, moderate impact",
+      "grade_range": "7.0-9.0"
+    },
+    "4": {
+      "label": "Significant",
+      "description": "Substantial defect, major impact",
+      "grade_range": "4.0-7.0"
+    },
+    "5": {
+      "label": "Severe",
+      "description": "Extensive damage, severe impact",
+      "grade_range": "0.5-4.0"
+    }
+  },
+  "notes": {
+    "yolo_training": "All yolo_class fields map to one of 14 trained YOLO model classes: spine_stress, corner_wear, crease_bend, tear_chip, stain, foxing, surface_wear, writing_marking, tape, detached_cover, missing_piece, water_damage, color_fading, staple_issue. spine_split remains subtype metadata under spine_stress and staple_detached remains subtype metadata under staple_issue; neither creates a model head.",
+    "acquisition_subtype_freeze": "New acquisition annotations preserve canonical family plus subtype. Frozen structural folds are spine_split -> spine_stress, staple_detached -> staple_issue, detached_cover_partial/detached_cover_complete -> detached_cover, spine_roll -> spine_stress, and wormhole -> missing_piece. insect_damage is descriptive wording only and is not a canonical subtype.",
+    "legacy_migration": "Existing family-only rows remain valid. Do not infer subtype or severity from family, bbox size, filename grade, or overall book grade. Subtype-specific training and evaluation require an explicit or human-reviewed subtype.",
+    "pressable": "indicates if defect can be improved with professional pressing",
+    "grade_impact": "estimated grade point reduction range (min-max)",
+    "severity_weight": "category multiplier for final grade calculation"
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "notes": "Binary severity attributes per canonical family (severity plan step 2, 2026-07-05). Each attribute is a binary visual question; band_shift is added to the geometric extent band when true, clamped to [1, 5]. Shifts are v1 starting points to be calibrated against the 217 human severity anchors. color_break is CV-cross-checkable (chroma/luminance discontinuity along the defect line or clean-reference delta).",
+  "families": {
+    "crease_bend": [
+      {"name": "color_break", "band_shift": 1, "question": "Does the crease break color (white line visible across printed ink)?"},
+      {"name": "on_spine", "band_shift": 1, "question": "Does the crease run onto or across the spine?"}
+    ],
+    "spine_stress": [
+      {"name": "color_break", "band_shift": 1, "question": "Does the stress line break color (white line across ink)?"},
+      {"name": "paper_split", "band_shift": 2, "question": "Is the paper actually split or separated (not just stressed)?"}
+    ],
+    "spine_issue": [
+      {"name": "color_break", "band_shift": 1, "question": "Does the damage break color along the spine?"},
+      {"name": "through_to_interior", "band_shift": 1, "question": "Does the split penetrate through the cover to the interior?"}
+    ],
+    "tear_chip": [
+      {"name": "penetrates_cover", "band_shift": 1, "question": "Does the tear go fully through the cover stock?"},
+      {"name": "material_loss", "band_shift": 1, "question": "Is paper actually missing (a chip), not just torn?"}
+    ],
+    "missing_piece": [
+      {"name": "into_art_area", "band_shift": 1, "question": "Does the missing area extend into the printed art (past the margin)?"}
+    ],
+    "corner_wear": [
+      {"name": "color_break", "band_shift": 1, "question": "Does the corner wear break color?"},
+      {"name": "material_loss", "band_shift": 1, "question": "Is corner material actually missing (blunted through, not just soft)?"}
+    ],
+    "stain": [
+      {"name": "over_art_area", "band_shift": 1, "question": "Does the stain sit over the printed art (not only the margin)?"},
+      {"name": "high_contrast", "band_shift": 1, "question": "Is the stain strongly darker/lighter than its surroundings (immediately eye-catching)?"}
+    ],
+    "foxing": [
+      {"name": "over_art_area", "band_shift": 1, "question": "Do the foxing spots sit over the printed art (not only the margin)?"},
+      {"name": "dense_cluster", "band_shift": 1, "question": "Are the spots densely clustered rather than isolated?"}
+    ],
+    "water_damage": [
+      {"name": "visible_tideline", "band_shift": 1, "question": "Is a distinct tideline (darkened contour edge) visible?"},
+      {"name": "paper_warp", "band_shift": 1, "question": "Is the paper visibly warped or rippled in the damaged region?"}
+    ],
+    "color_fading": [
+      {"name": "crosses_print", "band_shift": 1, "question": "Does the fading cross printed art (not only paper/margin tone)?"}
+    ],
+    "surface_wear": [
+      {"name": "gloss_break", "band_shift": 1, "question": "Is the surface gloss visibly broken or abraded (not just dull)?"},
+      {"name": "color_break", "band_shift": 1, "question": "Does the wear break color (ink lifted, white showing)?"}
+    ],
+    "tape": [
+      {"name": "on_front_cover", "band_shift": 1, "question": "Is the tape or residue on the front cover (vs back/interior)?"}
+    ],
+    "writing_marking": [
+      {"name": "in_art_area", "band_shift": 1, "question": "Is the writing over the printed art (not only margin/price box)?"},
+      {"name": "ink_pen", "band_shift": 1, "question": "Is it ink or marker (vs erasable pencil)?"}
+    ],
+    "detached_cover": [
+      {"name": "both_staples", "band_shift": 2, "question": "Is the cover detached at both staples (fully loose) rather than one?"}
+    ],
+    "staple_issue": [
+      {"name": "staple_missing_or_pulled", "band_shift": 1, "question": "Is a staple missing or pulled through the paper (vs rusted/dark only)?"}
+    ]
+  }
+}

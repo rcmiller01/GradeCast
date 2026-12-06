@@ -1,0 +1,452 @@
+{
+  "metadata": {
+    "comic_id": "comic-clean-001",
+    "title": "Amazing Spider-Man",
+    "issue_number": "129",
+    "publisher": "Marvel",
+    "year": "1974",
+    "variant": null,
+    "view_type": "premium_5_photo",
+    "views_captured": [
+      "front_flat"
+    ],
+    "page_quality": "white",
+    "identity": null,
+    "slab_metadata": null,
+    "metadata_edits": [],
+    "cover_identity_evidence": null,
+    "identity_match_verdict": null,
+    "confirmed": true
+  },
+  "accepted_defects": {
+    "total_count": 2,
+    "families": [
+      {
+        "family": "corner",
+        "defects": [
+          {
+            "id": "def-c1-001",
+            "defect_type": "corner_wear",
+            "family": "corner",
+            "trust_tier": "high",
+            "view": "front_flat",
+            "location": "corner tl",
+            "bbox": [
+              10.71,
+              51.89,
+              22.71,
+              63.89
+            ],
+            "severity_label": "Minor",
+            "severity_score": 3,
+            "confidence": 0.87,
+            "color_break": false,
+            "depth_assessment": "surface",
+            "pressing_difficulty": "easy",
+            "detection_sources": [
+              "yolo",
+              "vlm",
+              "clean_diff"
+            ],
+            "consensus_group_id": null,
+            "proposal_sources": [],
+            "proposal_source_count": 0,
+            "fused_group_size": 1,
+            "geometry_snap_applied": false,
+            "geometry_snap_source": null,
+            "geometry_snap_original_bbox": null,
+            "geometry_snap_reason": null,
+            "audit_auto_accept": false,
+            "auto_accept_policy_version": null,
+            "auto_accept_reason": null,
+            "auto_accept_accept_rate": null,
+            "auto_accept_labeled_samples": null,
+            "auto_accept_min_confidence": null,
+            "crop_artifact_ref": null,
+            "notes": "Minor corner blunting at top-left, slight rounding, no color break",
+            "vlm_description": "Minor corner blunting at top-left, slight rounding, no color break",
+            "vlm_judge_attempted": false,
+            "vlm_verdict": null,
+            "vlm_visual_evidence": null,
+            "vlm_review_reasons": [],
+            "vlm_box_fit": null,
+            "vlm_box_edit_hint": null,
+            "vlm_box_edit_recommended": null,
+            "vlm_box_edit_reason": null,
+            "vlm_corrected_bbox_xywh": null,
+            "vlm_original_bbox": null,
+            "vlm_corrected_bbox": null,
+            "vlm_bbox_edit_applied": false,
+            "vlm_bbox_edit_source": null,
+            "vlm_bbox_edit_verified": false,
+            "vlm_bbox_edit_verification_required": false,
+            "vlm_bbox_edit_iou": null,
+            "vlm_bbox_edit_area_ratio": null,
+            "vlm_bbox_edit_center_shift_px": null,
+            "vlm_bbox_edit_ignored_reason": null,
+            "vlm_bbox_edit_verification_reason": null,
+            "clean_reference_vlm": null
+          }
+        ]
+      },
+      {
+        "family": "surface",
+        "defects": [
+          {
+            "id": "def-c1-002",
+            "defect_type": "surface_wear",
+            "family": "surface",
+            "trust_tier": "confirmed",
+            "view": "front_flat",
+            "location": "center",
+            "bbox": [
+              125.22,
+              200.48,
+              162.78,
+              215.52
+            ],
+            "severity_label": "Minor",
+            "severity_score": 3,
+            "confidence": 0.73,
+            "color_break": false,
+            "depth_assessment": "surface",
+            "pressing_difficulty": null,
+            "detection_sources": [
+              "yolo",
+              "vlm"
+            ],
+            "consensus_group_id": null,
+            "proposal_sources": [],
+            "proposal_source_count": 0,
+            "fused_group_size": 1,
+            "geometry_snap_applied": false,
+            "geometry_snap_source": null,
+            "geometry_snap_original_bbox": null,
+            "geometry_snap_reason": null,
+            "audit_auto_accept": false,
+            "auto_accept_policy_version": null,
+            "auto_accept_reason": null,
+            "auto_accept_accept_rate": null,
+            "auto_accept_labeled_samples": null,
+            "auto_accept_min_confidence": null,
+            "crop_artifact_ref": null,
+            "notes": "Light surface abrasion to gloss coat, no print damage",
+            "vlm_description": "Light surface abrasion to gloss coat, no print damage",
+            "vlm_judge_attempted": false,
+            "vlm_verdict": null,
+            "vlm_visual_evidence": null,
+            "vlm_review_reasons": [],
+            "vlm_box_fit": null,
+            "vlm_box_edit_hint": null,
+            "vlm_box_edit_recommended": null,
+            "vlm_box_edit_reason": null,
+            "vlm_corrected_bbox_xywh": null,
+            "vlm_original_bbox": null,
+            "vlm_corrected_bbox": null,
+            "vlm_bbox_edit_applied": false,
+            "vlm_bbox_edit_source": null,
+            "vlm_bbox_edit_verified": false,
+            "vlm_bbox_edit_verification_required": false,
+            "vlm_bbox_edit_iou": null,
+            "vlm_bbox_edit_area_ratio": null,
+            "vlm_bbox_edit_center_shift_px": null,
+            "vlm_bbox_edit_ignored_reason": null,
+            "vlm_bbox_edit_verification_reason": null,
+            "clean_reference_vlm": null
+          }
+        ]
+      }
+    ],
+    "items": [
+      {
+        "id": "def-c1-001",
+        "defect_type": "corner_wear",
+        "family": "corner",
+        "trust_tier": "high",
+        "view": "front_flat",
+        "location": "corner tl",
+        "bbox": [
+          10.71,
+          51.89,
+          22.71,
+          63.89
+        ],
+        "severity_label": "Minor",
+        "severity_score": 3,
+        "confidence": 0.87,
+        "color_break": false,
+        "depth_assessment": "surface",
+        "pressing_difficulty": "easy",
+        "detection_sources": [
+          "yolo",
+          "vlm",
+          "clean_diff"
+        ],
+        "consensus_group_id": null,
+        "proposal_sources": [],
+        "proposal_source_count": 0,
+        "fused_group_size": 1,
+        "geometry_snap_applied": false,
+        "geometry_snap_source": null,
+        "geometry_snap_original_bbox": null,
+        "geometry_snap_reason": null,
+        "audit_auto_accept": false,
+        "auto_accept_policy_version": null,
+        "auto_accept_reason": null,
+        "auto_accept_accept_rate": null,
+        "auto_accept_labeled_samples": null,
+        "auto_accept_min_confidence": null,
+        "crop_artifact_ref": null,
+        "notes": "Minor corner blunting at top-left, slight rounding, no color break",
+        "vlm_description": "Minor corner blunting at top-left, slight rounding, no color break",
+        "vlm_judge_attempted": false,
+        "vlm_verdict": null,
+        "vlm_visual_evidence": null,
+        "vlm_review_reasons": [],
+        "vlm_box_fit": null,
+        "vlm_box_edit_hint": null,
+        "vlm_box_edit_recommended": null,
+        "vlm_box_edit_reason": null,
+        "vlm_corrected_bbox_xywh": null,
+        "vlm_original_bbox": null,
+        "vlm_corrected_bbox": null,
+        "vlm_bbox_edit_applied": false,
+        "vlm_bbox_edit_source": null,
+        "vlm_bbox_edit_verified": false,
+        "vlm_bbox_edit_verification_required": false,
+        "vlm_bbox_edit_iou": null,
+        "vlm_bbox_edit_area_ratio": null,
+        "vlm_bbox_edit_center_shift_px": null,
+        "vlm_bbox_edit_ignored_reason": null,
+        "vlm_bbox_edit_verification_reason": null,
+        "clean_reference_vlm": null
+      },
+      {
+        "id": "def-c1-002",
+        "defect_type": "surface_wear",
+        "family": "surface",
+        "trust_tier": "confirmed",
+        "view": "front_flat",
+        "location": "center",
+        "bbox": [
+          125.22,
+          200.48,
+          162.78,
+          215.52
+        ],
+        "severity_label": "Minor",
+        "severity_score": 3,
+        "confidence": 0.73,
+        "color_break": false,
+        "depth_assessment": "surface",
+        "pressing_difficulty": null,
+        "detection_sources": [
+          "yolo",
+          "vlm"
+        ],
+        "consensus_group_id": null,
+        "proposal_sources": [],
+        "proposal_source_count": 0,
+        "fused_group_size": 1,
+        "geometry_snap_applied": false,
+        "geometry_snap_source": null,
+        "geometry_snap_original_bbox": null,
+        "geometry_snap_reason": null,
+        "audit_auto_accept": false,
+        "auto_accept_policy_version": null,
+        "auto_accept_reason": null,
+        "auto_accept_accept_rate": null,
+        "auto_accept_labeled_samples": null,
+        "auto_accept_min_confidence": null,
+        "crop_artifact_ref": null,
+        "notes": "Light surface abrasion to gloss coat, no print damage",
+        "vlm_description": "Light surface abrasion to gloss coat, no print damage",
+        "vlm_judge_attempted": false,
+        "vlm_verdict": null,
+        "vlm_visual_evidence": null,
+        "vlm_review_reasons": [],
+        "vlm_box_fit": null,
+        "vlm_box_edit_hint": null,
+        "vlm_box_edit_recommended": null,
+        "vlm_box_edit_reason": null,
+        "vlm_corrected_bbox_xywh": null,
+        "vlm_original_bbox": null,
+        "vlm_corrected_bbox": null,
+        "vlm_bbox_edit_applied": false,
+        "vlm_bbox_edit_source": null,
+        "vlm_bbox_edit_verified": false,
+        "vlm_bbox_edit_verification_required": false,
+        "vlm_bbox_edit_iou": null,
+        "vlm_bbox_edit_area_ratio": null,
+        "vlm_bbox_edit_center_shift_px": null,
+        "vlm_bbox_edit_ignored_reason": null,
+        "vlm_bbox_edit_verification_reason": null,
+        "clean_reference_vlm": null
+      }
+    ]
+  },
+  "notes_and_severities": {
+    "items": [
+      {
+        "defect_id": "def-c1-001",
+        "defect_type": "corner_wear",
+        "severity_label": "Minor",
+        "severity_score": 3,
+        "view": "front_flat",
+        "vlm_note": "Minor corner blunting at top-left, slight rounding, no color break",
+        "vlm_visual_evidence": null,
+        "vlm_review_reasons": [],
+        "gemma_note": null,
+        "clean_reference_note": null,
+        "depth_note": null,
+        "combined_note": "Minor corner blunting at top-left, slight rounding, no color break"
+      },
+      {
+        "defect_id": "def-c1-002",
+        "defect_type": "surface_wear",
+        "severity_label": "Minor",
+        "severity_score": 3,
+        "view": "front_flat",
+        "vlm_note": "Light surface abrasion to gloss coat, no print damage",
+        "vlm_visual_evidence": null,
+        "vlm_review_reasons": [],
+        "gemma_note": null,
+        "clean_reference_note": null,
+        "depth_note": null,
+        "combined_note": "Light surface abrasion to gloss coat, no print damage"
+      }
+    ]
+  },
+  "review_required": {
+    "total_count": 0,
+    "items": []
+  },
+  "set_aside_summary": {
+    "total_count": 0,
+    "reasons": {}
+  },
+  "grade_report": {
+    "comic_id": "comic-clean-001",
+    "current_grade": "9.6",
+    "potential_grade": "9.6",
+    "grade_confidence": 0.8218032786885247,
+    "grade_range": [
+      9.2,
+      10.0
+    ],
+    "grading_status": "complete",
+    "audit_lock_required": false,
+    "audit_locked": false,
+    "dimension_scores": {
+      "surface_integrity": 0.189,
+      "edge_integrity": 0.09,
+      "corner_integrity": 0.27,
+      "structural_integrity": 0.0,
+      "surface_contamination": 0.0,
+      "manufacturing_anomalies": 0.0,
+      "derived.spine_integrity": 0.0,
+      "derived.staple_condition": 0.0
+    },
+    "breakdown_by_category": [
+      {
+        "category": "cosmetic",
+        "dimension_score": 0.1373,
+        "deduction": 3.15,
+        "worst_defect_types": [
+          "corner_wear",
+          "surface_wear"
+        ]
+      },
+      {
+        "category": "completeness",
+        "dimension_score": 0.0,
+        "deduction": 0.0,
+        "worst_defect_types": []
+      },
+      {
+        "category": "structural",
+        "dimension_score": 0.0,
+        "deduction": 0.0,
+        "worst_defect_types": []
+      }
+    ],
+    "worst_defects": [
+      {
+        "defect_id": "def-c1-001",
+        "defect_type": "corner_wear",
+        "family": "corner",
+        "severity_label": "Minor",
+        "severity_score": 3,
+        "grade_impact": 0.473
+      },
+      {
+        "defect_id": "def-c1-002",
+        "defect_type": "surface_wear",
+        "family": "surface",
+        "severity_label": "Minor",
+        "severity_score": 3,
+        "grade_impact": 0.473
+      }
+    ],
+    "defects_accepted": 2,
+    "defects_pending_review": 0,
+    "views_analyzed": 2,
+    "analysis_complete": true,
+    "pressing_recommendation": "uncertain",
+    "pressing_improvement": null,
+    "pressable_defect_ids": [],
+    "non_pressable_defect_ids": [],
+    "estimated_current_value": null,
+    "estimated_pressed_value": null,
+    "estimated_pressing_cost": 15.0,
+    "estimated_grading_fee": 45.0,
+    "pressing_roi_percentage": null,
+    "caps_applied": [],
+    "per_defect_attribution": [
+      {
+        "detection_id": "def-c1-002",
+        "defect_type": "surface_dirt",
+        "source_class": "surface_wear",
+        "severity_band": "light",
+        "points": 2.1
+      },
+      {
+        "detection_id": "def-c1-001",
+        "defect_type": "corner_blunting",
+        "source_class": "corner_wear",
+        "severity_band": "minor",
+        "points": 1.05
+      },
+      {
+        "detection_id": "def-c1-001",
+        "defect_type": "corner_blunting",
+        "source_class": "corner_wear",
+        "severity_band": "minor",
+        "points": 0.0
+      }
+    ],
+    "cap_absorptions": [],
+    "current_score": 96.85,
+    "total_deduction": 3.1500000000000004,
+    "gross_deduction": 3.1500000000000004,
+    "warnings": [],
+    "provenance": {
+      "schema_version": "1.0.0",
+      "rubric_version": "5386f0cd2d50a94f80e4b4c5ae26aaf5380a46294233fbab3dd1076ac64091f9",
+      "policy_version": "8dbe503414a317fbb6bc949b89a630f6f16cdaac4c00ec4411d5a69399a21183",
+      "harness_version": "b60d35404ebf",
+      "model_refs": {},
+      "pipeline_run_id": "7cf8682b-4413-4bcd-8a3a-6462feedfc46",
+      "created_at": "2026-08-22T14:04:32.928000+00:00"
+    }
+  },
+  "provenance": {
+    "schema_version": "1.0.0",
+    "rubric_version": "5386f0cd2d50a94f80e4b4c5ae26aaf5380a46294233fbab3dd1076ac64091f9",
+    "policy_version": "8dbe503414a317fbb6bc949b89a630f6f16cdaac4c00ec4411d5a69399a21183",
+    "harness_version": "b60d35404ebf",
+    "model_refs": {},
+    "pipeline_run_id": "7cf8682b-4413-4bcd-8a3a-6462feedfc46",
+    "created_at": "2026-08-22T14:04:32.928000+00:00"
+  }
+}

@@ -1,0 +1,95 @@
+package com.comicgrader.app.ui.results
+
+// WO-H P1-2: the pending_audit projection (generated through the backend's
+// own GradeReport serializer, see generate_pending_audit_fixture.py) carries
+// current_grade=null. The client used to render JsonPrimitive.content of
+// JsonNull, the literal string "null", as a grade and let it be saved to
+// Collection. These pins lock the fixed contract.
+
+import androidx.test.core.app.ApplicationProvider
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.assertIsDisplayed
+import com.comicgrader.app.collection.CollectionStore
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import java.io.File
+
+@RunWith(RobolectricTestRunner::class)
+class AuditPendingAuditTest {
+
+    private fun fixture(): kotlinx.serialization.json.JsonObject =
+        Json { ignoreUnknownKeys = true }.parseToJsonElement(
+            javaClass.getResourceAsStream("/fixtures/audit_pending_audit_projected.json")!!
+                .readBytes().decodeToString(),
+        ).jsonObject
+
+    private fun parsed(): AuditResult? = AuditResult.fromJson(fixture())
+
+    @Test
+    fun nullGradeParsesToNullGradeNotLiteralString() {
+        val result = parsed()
+        assertTrue("the payload must still parse into an AuditResult", result != null)
+        assertNull("current_grade=null must parse to a NULL grade", result!!.gradeStr)
+        assertEquals("pending_audit", result.gradingStatus)
+        assertEquals(true, result.auditLockRequired)
+        assertTrue(result.isPendingAudit)
+    }
+
+    @Test
+    fun usableGradeGateBlocksCollectionAcceptance() {
+        val result = parsed()!!
+        assertFalse("a null grade is never usable", result.hasUsableGrade)
+        // Contrast: a complete payload with a numeric grade stays acceptable.
+        val complete = Json { ignoreUnknownKeys = true }.parseToJsonElement(
+            javaClass.getResourceAsStream("/fixtures/audit_uncapped_projected.json")!!
+                .readBytes().decodeToString(),
+        ).jsonObject
+        val ok = AuditResult.fromJson(complete)!!
+        assertTrue(ok.hasUsableGrade)
+        assertFalse(ok.isPendingAudit)
+    }
+
+    @Test
+    fun screenShowsPendingStateAndDisablesAccept() {
+        val store = CollectionStore.fromFile(
+            File(
+                androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+                    .cacheDir,
+                "woh_pending_${System.nanoTime()}.json",
+            ),
+        )
+        androidx.compose.ui.platform.AndroidViewComposeFeatureChecker_isUnused = Unit
+        org.junit.Assert.assertNotNull(ApplicationProvider.getApplicationContext<android.content.Context>())
+        composeRule.setContent {
+            AuditScreen(result = parsed()!!, jobId = "job-pending", collection = store)
+        }
+        // Explicit explanatory state, never the literal "null".
+        composeRule.onNodeWithText("Grade pending").assertIsDisplayed()
+        composeRule.onNodeWithText("A human audit is required before a numeric grade is issued.")
+            .assertIsDisplayed()
+        // Accept is disabled with an explanation on the button.
+        composeRule.onNodeWithText("Grade required before saving").assertIsDisplayed()
+        // Nothing was saved.
+        assertEquals(0, store.count())
+    }
+
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    @Suppress("unused")
+    private val unused: Unit = Unit
+}
+
+// Placeholder reference kept out of compilation concerns above; remove if
+// the compiler flags it. (AndroidViewComposeFeatureChecker does not exist;
+// this line is never referenced.)

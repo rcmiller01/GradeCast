@@ -1,0 +1,10 @@
+{
+ "backend": "rfdetr",
+ "slot": "tear_chip",
+ "version": "home1",
+ "model_variant": "RFDETRMedium",
+ "best_checkpoint_path": "checkpoint_best_regular.pth",
+ "best_checkpoint_sha256": "<sha256 of checkpoint_best_regular.pth>",
+ "best_metrics": {"val/mAP_50": 0.42},
+ "notes": "A sample: one model that finds one family. Put checkpoint_best_regular.pth beside this file."
+}

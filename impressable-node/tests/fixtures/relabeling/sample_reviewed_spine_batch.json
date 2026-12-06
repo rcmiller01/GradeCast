@@ -1,0 +1,78 @@
+{
+  "family": "spine_defects",
+  "batch_name": "spine_defects_pass1",
+  "iteration": 1,
+  "sampling_strategy": "pass1_high_then_medium_then_low_unique_images",
+  "records": [
+    {
+      "candidate": {
+        "source_name": "annotations_v2_all.json",
+        "source_path": "C:\\Users\\rober\\Documents\\comic_grader\\impressable-node\\data\\annotations_v2\\all.json",
+        "source_kind": "coco_annotations_json",
+        "image_name": "sample_spine_book.jpg",
+        "image_path": "C:\\Users\\rober\\Documents\\comic_grader\\data\\premium_dataset\\images\\train\\sample_spine_book.jpg",
+        "original_size": [
+          600,
+          900
+        ],
+        "normalized_size": null,
+        "scale_factor": null,
+        "family": "spine_defects",
+        "defect_class": "spine_tick",
+        "class_id": 10,
+        "subtype_hint": "spine_tick",
+        "confidence": 0.91,
+        "confidence_bucket": "high",
+        "bbox_xyxy": [
+          18.0,
+          410.0,
+          36.0,
+          444.0
+        ],
+        "bbox_normalized_xyxy": [
+          0.03,
+          0.455556,
+          0.06,
+          0.493333
+        ],
+        "candidate_rank_within_image": 1,
+        "candidate_rank_within_family": 1,
+        "metadata": {
+          "annotation_id": 42,
+          "source": "coco_annotation"
+        }
+      },
+      "corrected_bbox_xyxy": [
+        19.0,
+        412.0,
+        34.0,
+        441.0
+      ],
+      "added_instances": [],
+      "final_annotation": {
+        "family": "spine_defects",
+        "type": "spine_tick",
+        "visual_pattern": "short linear break",
+        "location": "spine",
+        "severity": 2,
+        "confidence_in_label": "high",
+        "canonicality": "canonical",
+        "review_action": "corrected_bbox",
+        "notes_freeform": "short color-breaking vertical tick at mid spine, clearly visible against dark cover",
+        "color_break": "yes",
+        "orientation": "vertical",
+        "clustered": "no",
+        "surface_reflection": null,
+        "paper_tone": null,
+        "edge_side": null,
+        "corner": null,
+        "penetrates_paper": null,
+        "media_type": null,
+        "removable_by_pressing": null,
+        "spans_front_back": null
+      },
+      "reviewer": "sample_reviewer",
+      "reviewed_at": "2026-04-03T20:05:00+00:00"
+    }
+  ]
+}

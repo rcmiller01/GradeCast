@@ -1,0 +1,133 @@
+---
+# Spine Defects Family Rubric — v1
+# -------------------------------------------------------------------
+# Canonical reference for the spine_defects family lane.
+# Used by: detector lane, challenger lane, severity lane,
+#          human review, downstream grading, training-data export.
+# -------------------------------------------------------------------
+
+family_bucket: spine_defects
+version: "1"
+family_ruleset_version: "1.0"
+
+description: |
+  Defects primarily associated with the spine region: spine stress marks,
+  spine ticks, color-breaking and non-color-breaking marks, spine roll,
+  and wear clustering along the spine band. A finding belongs here only
+  when the spine region is the primary spatial and semantic anchor.
+
+# -----------
+# Scope
+# -----------
+included_defect_themes:
+  - spine stress marks
+  - spine ticks (color-breaking and non-color-breaking)
+  - clusters of repeated spine stress marks
+  - spine roll (structural deformation)
+  - spine wear from handling / repeated opening
+
+excluded_defect_themes:
+  - general cover creases far from the spine
+  - corner blunting without spine involvement
+  - tears better classified as edge/tear defects
+  - staple rust unless spine-rooted
+  - general discoloration or foxing near the spine unless clearly spine-wear-related
+
+core_rule: |
+  A finding belongs in spine_defects only when the spine region is the
+  primary spatial and semantic anchor of the defect.
+
+# -----------
+# Spatial prior
+# -----------
+spatial_prior:
+  strong_location_cues:
+    - defect on or very near the spine edge/band
+    - defect vertically oriented or spine-aligned
+    - placement consistent with opening/handling stress
+    - repeated marks following the spine line
+  weak_location_cues:
+    - marks slightly off-spine but plausibly caused by spine stress
+
+# -----------
+# Impostor patterns
+# -----------
+impostor_patterns:
+  - printed art lines near the spine
+  - cover design boundaries or dark line art
+  - glare or specular reflection on glossy covers
+  - shadows caused by page curvature or camera angle
+  - scanner streaks or capture noise
+  - broad crease/fold marks that are not truly spine-rooted
+  - compression artifacts in low-quality images
+
+# -----------
+# Severity guidance
+# -----------
+severity_guidance:
+  trace:
+    score_range: "1-2"
+    description: |
+      Barely perceptible, isolated, minimal spine stress with very low visual
+      impact. Visible only under ideal light/magnification.
+  minor:
+    score_range: "3-4"
+    description: |
+      Small number of light spine marks with limited visual impact; may include
+      subtle non-color-breaking stress. Visible under raking light.
+  moderate:
+    score_range: "5-6"
+    description: |
+      Clearly visible spine stress/ticks or repeated marks; visual impact
+      obvious but not catastrophic. Typically grade-relevant at 7.0–8.5.
+  major:
+    score_range: "7-8"
+    description: |
+      Strong visible spine wear, repeated or prominent ticks, obvious grading
+      impact. Usually grade-cap at sub-7.0.
+  severe:
+    score_range: "9-10"
+    description: |
+      Extensive or highly prominent spine damage with heavy visual and likely
+      structural grading impact. Grade-cap sub-6.0.
+
+severity_dimensions:
+  - number of spine marks
+  - visibility/prominence
+  - whether color is broken
+  - length and depth of the mark
+  - clustering or distribution along the spine (upper/middle/lower)
+  - whether cosmetic-only or structurally significant
+
+# -----------
+# Note themes (guidance for defect_notes field)
+# -----------
+note_themes:
+  - approximate count of visible spine marks
+  - whether color-breaking appears present
+  - whether marks appear clustered or isolated
+  - relative position along the spine (upper, middle, lower)
+  - description of visual prominence
+  - uncertainty notes when image quality is poor
+
+note_examples:
+  - "Two visible spine ticks in upper spine area, one appears color-breaking."
+  - "Cluster of light spine stress lines in mid-spine region, non-color-breaking appearance."
+  - "Single prominent lower-spine tick with clear white break against dark cover."
+
+# -----------
+# Challenge guidance
+# -----------
+challenger_veto_reasons:
+  - printed art line pattern consistent with design, not physical defect
+  - glare or reflection from glossy surface
+  - scanner artifact or digital noise
+  - shadow from page curl or camera angle
+
+# -----------
+# Model/ruleset version references
+# -----------
+model_version_refs:
+  detector: "spine_detector_v1"
+  challenger: "spine_challenger_v1"
+  severity: "spine_severity_v1"

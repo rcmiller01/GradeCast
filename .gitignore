@@ -1,0 +1,22 @@
+# Settings with passwords: never commit .env (copy .env.example instead).
+.env
+.env.*
+!.env.example
+
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+node_modules/
+dist/
+build/
+.gradle/
+*.log
+.DS_Store
+
+# Model weights and databases never go in this repository.
+*.pt
+*.pth
+*.onnx
+*.safetensors
+*.sqlite3

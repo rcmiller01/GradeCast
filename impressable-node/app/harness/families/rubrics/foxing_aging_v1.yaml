@@ -1,0 +1,54 @@
+family_bucket: foxing_aging
+version: "1"
+family_ruleset_version: "1.0"
+description: Age spotting, oxidation browning, and foxing-like patterning.
+impostor_patterns:
+  - printed_halftone_or_dot_pattern
+  - printing_halftone       # regular evenly-spaced dot grid from comic printing process
+  - scanner_dust_or_capture_noise
+  - scanner_glare           # smooth highlight gradient from scan lamp; no substrate damage
+  - liquid_stain_patch_better_classified_as_stain_discoloration
+  - deliberate_cover_speckle_art
+  - stain_like_irregular_patch
+  - uncertain_age_toning
+  - uniform_toning          # even global yellowing/browning with no localized spot pattern
+
+# -----------
+# Hard negatives — these visual patterns should NEVER be classified as foxing
+# -----------
+hard_negatives:
+  printing_halftone:
+    description: |
+      Regular grid of ink dots from comic printing. Unlike foxing, halftone dots
+      are geometrically regular (consistent size and spacing) and appear across
+      the entire printed area. Foxing spots are irregular in size and distribution.
+  scanner_glare:
+    description: |
+      Smooth bright gradient from scan lamp reflection. No distinct spot morphology.
+      Real foxing spots have defined edges and brown/tan coloration, not white/bright.
+  uniform_toning:
+    description: |
+      Global even yellowing with no distinct spot pattern. Foxing requires localized
+      spots or clusters. Uniform toning without spots belongs to paper_aging category.
+boundary_guidance:
+  age_related_positive: Prefer foxing when the pattern reads as repeated age spotting, diffuse browning, edge tanning, or oxidation-like transfer rather than a liquid patch.
+  stain_boundary: Prefer stain_discoloration when the signal looks liquid-like, ringed, smeared, residue-driven, or irregular in a way that breaks the age-pattern interpretation.
+  ambiguous_tonal_case: Prefer review when age-toning versus stain semantics remain unresolved.
+severity_guidance:
+  trace: { score_range: "1-2", description: Sparse faint spots with low grading impact. }
+  minor: { score_range: "3-4", description: Visible isolated spots or light edge tanning. }
+  moderate: { score_range: "5-6", description: Repeated spotting clusters or broad aging tone. }
+  major: { score_range: "7-8", description: Prominent spotting or strong brown transfer over a large area. }
+  severe: { score_range: "9-10", description: Dominant age damage obvious at a glance. }
+note_themes:
+  - density and spread of spots
+  - edge tanning versus interior spotting
+  - whether stain_discoloration remains plausible
+  - whether the morphology reads as age patterning versus liquid discoloration
+note_examples:
+  - Light speckling concentrated along top edge, age-related not liquid-like.
+  - Broad tan shift on back cover with repeated foxing spots near staples.
+model_version_refs:
+  detector: foxing_aging_detector_v1_stub
+  challenger: foxing_aging_challenger_v1_stub
+  severity: foxing_aging_severity_v1_stub

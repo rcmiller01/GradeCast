@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- A debug install sits beside the beta on a phone: its own name keeps the two apart. -->
+    <application android:label="GradeCast Dev" tools:replace="android:label">
+        <!-- Debug-only synthetic interruption fixture. It has no production
+             manifest entry and is addressed only by explicit instrumentation. -->
+        <service
+            android:name=".debug.SyntheticInterruptionService"
+            android:exported="false"
+            android:process=":synthetic_interruption" />
+    </application>
+</manifest>

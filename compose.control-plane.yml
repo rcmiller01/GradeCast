@@ -1,0 +1,193 @@
+name: comic-grader-control-plane
+
+services:
+  postgres:
+    image: ${POSTGRES_IMAGE:-pgvector/pgvector:pg17-bookworm@sha256:cf134a767f474095eeba57e0117be8e568e011a63f33fbf252f14c9b760f8e6f}
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes:
+      - ${CONTROL_PLANE_DATA_ROOT:?set CONTROL_PLANE_DATA_ROOT}/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    networks: [control]
+
+  redis:
+    image: ${REDIS_IMAGE:-redis:8-alpine@sha256:becdda6c7f4b3fb42e42fd7f120bbf5c54c4caaaf16f26da24e4563d2c1f0576}
+    restart: unless-stopped
+    command: ["redis-server", "/usr/local/etc/redis/redis.conf"]
+    volumes:
+      - ${CONTROL_PLANE_DATA_ROOT:?set CONTROL_PLANE_DATA_ROOT}/redis:/data
+      - ${REDIS_CONFIG_PATH:?set REDIS_CONFIG_PATH}:/usr/local/etc/redis/redis.conf:ro
+      - ${REDIS_ACL_PATH:?set REDIS_ACL_PATH}:/run/secrets/redis-users.acl:ro
+    ports:
+      - "${LAN_BIND_IP:?set LAN_BIND_IP}:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "--user", "health", "--pass", "${REDIS_HEALTH_PASSWORD:?set REDIS_HEALTH_PASSWORD}", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    networks: [control]
+
+  rustfs:
+    image: ${RUSTFS_IMAGE:-rustfs/rustfs:1.0.0-beta.12@sha256:41fe89380f4120a337790c02af192c3fe7bb55c3edc2e6e9357b487b47c6ab21}
+    restart: unless-stopped
+    environment:
+      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:?set RUSTFS_ACCESS_KEY}
+      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:?set RUSTFS_SECRET_KEY}
+      RUSTFS_ADDRESS: ":9000"
+      RUSTFS_CONSOLE_ADDRESS: ":9001"
+    volumes:
+      - ${CONTROL_PLANE_DATA_ROOT:?set CONTROL_PLANE_DATA_ROOT}/rustfs:/data
+    ports:
+      - "${LAN_BIND_IP:?set LAN_BIND_IP}:${RUSTFS_LAN_PORT:-9100}:9000"
+    networks: [control]
+
+  api:
+    image: ${CONTROL_PLANE_API_IMAGE:?set CONTROL_PLANE_API_IMAGE}
+    build:
+      context: .
+      dockerfile: impressable-node/Dockerfile
+    restart: unless-stopped
+    env_file: ${CONTROL_PLANE_SECRET_ENV_FILE:?set CONTROL_PLANE_SECRET_ENV_FILE}
+    environment:
+      APP_ENV: beta
+      AUTH_PROVIDER: local
+      AUTH_STRICT_ENABLED: "true"
+      # Sign-up with an invite code (alpha plan M1.5). Off until the operator turns it on; it also
+      # needs PUBLIC_WEB_APP_ORIGIN (the emailed links point there) and a working EMAIL_BACKEND.
+      AUTH_REGISTRATION_ENABLED: ${AUTH_REGISTRATION_ENABLED:-false}
+      APP_BASE_URL: ${PUBLIC_WEB_APP_ORIGIN:-}
+      # "Your comic is ready" emails (alpha plan M2.3). The API only reads this to tell the web app
+      # whether such emails are sent; the result-mailer service below sends them.
+      RESULT_EMAIL_ENABLED: ${RESULT_EMAIL_ENABLED:-false}
+      ALLOW_DEV_AUTH_FALLBACKS: "false"
+      ALLOW_X_USER_ID_AUTH: "false"
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      JOB_QUEUE_MODE: redis
+      JOB_STORE_REQUIRE_REDIS: "true"
+      REDIS_URL: ${REDIS_CONTROL_URL:?set REDIS_CONTROL_URL}
+      CAPTURE_STORE_BACKEND: s3
+      CAPTURE_S3_BUCKET: ${CAPTURE_S3_BUCKET:?set CAPTURE_S3_BUCKET}
+      CAPTURE_S3_PREFIX: capture-archive
+      S3_BUCKET: ${CAPTURE_S3_BUCKET}
+      S3_ENDPOINT_URL: http://rustfs:9000
+      S3_FORCE_PATH_STYLE: "true"
+      DOWNLOAD_MODELS_ON_START: "false"
+      SLAB_AUTO_SWITCH: "0"
+      BIND_HOST: 0.0.0.0
+      BIND_PORT: "5031"
+      # The audit page does not show boxes the merge marked as duplicates (live since the 10-09 release).
+      PREMIUM_AUDIT_HIDE_DUPLICATES: "true"
+      # Each deployment sets these in its .env: its time zone, and which accounts' phones sync their
+      # collection (full, read-only or off). Every other account's phone syncs in full (alpha plan M4.3).
+      NODE_TIMEZONE: ${NODE_TIMEZONE:-UTC}
+      COLLECTION_SYNC_DEFAULT: ${COLLECTION_SYNC_DEFAULT:-full}
+      COLLECTION_SYNC_FULL_USER_IDS: ${COLLECTION_SYNC_FULL_USER_IDS:-}
+      COLLECTION_SYNC_READONLY_USER_IDS: ${COLLECTION_SYNC_READONLY_USER_IDS:-}
+      COLLECTION_SYNC_OFF_USER_IDS: ${COLLECTION_SYNC_OFF_USER_IDS:-}
+    ports:
+      - "127.0.0.1:${CONTROL_PLANE_API_PORT:-5031}:5031"
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      rustfs: { condition: service_started }
+    networks: [control]
+
+  audit-ui:
+    image: ${AUDIT_UI_IMAGE:?set AUDIT_UI_IMAGE}
+    build:
+      context: .
+      dockerfile: impressable-pwa/Dockerfile
+      args:
+        VITE_API_URL: ${PUBLIC_CAPTURE_API_ORIGIN:?set PUBLIC_CAPTURE_API_ORIGIN}
+        VITE_APP_ENV: beta
+        VITE_BETA_AUTH_STRICT: "true"
+        VITE_ALLOW_DEV_AUTH_FALLBACKS: "false"
+        VITE_ALLOW_X_USER_ID_AUTH: "false"
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${CONTROL_PLANE_UI_PORT:-5080}:80"
+    networks: [control]
+
+  capture-ingester:
+    image: ${CONTROL_PLANE_API_IMAGE:?set CONTROL_PLANE_API_IMAGE}
+    restart: unless-stopped
+    command: ["python", "scripts/capture_result_ingester.py"]
+    entrypoint: []
+    healthcheck:
+      disable: true
+    env_file: ${CONTROL_PLANE_SECRET_ENV_FILE:?set CONTROL_PLANE_SECRET_ENV_FILE}
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      JOB_QUEUE_MODE: redis
+      JOB_STORE_REQUIRE_REDIS: "true"
+      REDIS_URL: ${REDIS_CONTROL_URL:?set REDIS_CONTROL_URL}
+      CAPTURE_STORE_BACKEND: s3
+      CAPTURE_S3_BUCKET: ${CAPTURE_S3_BUCKET:?set CAPTURE_S3_BUCKET}
+      CAPTURE_S3_PREFIX: capture-archive
+      S3_ENDPOINT_URL: http://rustfs:9000
+      S3_FORCE_PATH_STYLE: "true"
+      PREMIUM_AUDIT_HIDE_DUPLICATES: "true"
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      rustfs: { condition: service_started }
+    networks: [control]
+
+  # The watch (alpha plan M1.8): checks the queue, the worker, today's jobs, the disk and the backups
+  # every five minutes and sends a phone alert through ntfy when something is wrong. It changes
+  # nothing but its own alert state. Without NTFY_TOPIC it still checks and logs, but sends nothing.
+  watch:
+    image: ${CONTROL_PLANE_API_IMAGE:?set CONTROL_PLANE_API_IMAGE}
+    restart: unless-stopped
+    command: ["python", "scripts/alpha_watch.py", "--loop"]
+    entrypoint: []
+    healthcheck:
+      disable: true
+    env_file: ${CONTROL_PLANE_SECRET_ENV_FILE:?set CONTROL_PLANE_SECRET_ENV_FILE}
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      JOB_QUEUE_MODE: redis
+      JOB_STORE_REQUIRE_REDIS: "true"
+      REDIS_URL: ${REDIS_CONTROL_URL:?set REDIS_CONTROL_URL}
+      WATCH_DISK_PATHS: /watch/data
+      # So the watch knows whether missing "ready" emails are a fault or the owner's choice.
+      RESULT_EMAIL_ENABLED: ${RESULT_EMAIL_ENABLED:-false}
+    volumes:
+      # An empty folder on the data disk, read-only: enough to read how full that disk is.
+      - ${CONTROL_PLANE_DATA_ROOT:?set CONTROL_PLANE_DATA_ROOT}/watch:/watch/data:ro
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks: [control]
+
+  # The "your comic is ready" emails (alpha plan M2.3). Every 20 seconds it looks for books that
+  # finished, and emails the owner a link to the result page. It reads finished jobs and writes only
+  # its own table; the ingester and the worker do not know it exists. Off (it stays up and sends
+  # nothing) unless RESULT_EMAIL_ENABLED=true. Switched on without PUBLIC_WEB_APP_ORIGIN, a real
+  # EMAIL_BACKEND and EMAIL_FROM_ADDRESS it says what is missing and exits, so it shows as restarting.
+  result-mailer:
+    image: ${CONTROL_PLANE_API_IMAGE:?set CONTROL_PLANE_API_IMAGE}
+    restart: unless-stopped
+    command: ["python", "scripts/result_mailer.py", "--loop"]
+    entrypoint: []
+    healthcheck:
+      disable: true
+    env_file: ${CONTROL_PLANE_SECRET_ENV_FILE:?set CONTROL_PLANE_SECRET_ENV_FILE}
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      APP_BASE_URL: ${PUBLIC_WEB_APP_ORIGIN:-}
+      RESULT_EMAIL_ENABLED: ${RESULT_EMAIL_ENABLED:-false}
+    depends_on:
+      postgres: { condition: service_healthy }
+    networks: [control]
+
+networks:
+  control:
+    internal: false

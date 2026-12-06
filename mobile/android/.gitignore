@@ -1,0 +1,15 @@
+# Android build outputs
+.gradle/
+.kotlin/
+build/
+local.properties
+dev/build/
+dev/*.jpg
+dev/*.jpeg
+dev/*.png
+dev/*.webp
+
+# IDE
+.idea/
+*.iml
+.DS_Store

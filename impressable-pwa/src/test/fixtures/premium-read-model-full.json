@@ -1,0 +1,183 @@
+{
+  "metadata": {
+    "comic_id": "qa-full-001",
+    "title": "The Amazing Spider-Man",
+    "issue_number": "129",
+    "publisher": "Marvel",
+    "year": "1974",
+    "views_captured": ["front_flat", "back_flat", "front_angled", "centerfold"],
+    "page_quality": "off_white",
+    "confirmed": true,
+    "identity": {
+      "series_name": "The Amazing Spider-Man",
+      "issue_number": "129",
+      "publisher": "Marvel",
+      "year": 1974,
+      "source": "cover_ocr",
+      "verification_state": "verified",
+      "gcd_issue_id": 123456
+    },
+    "cover_identity_evidence": {
+      "series_title": "The Amazing Spider-Man",
+      "issue_number": "129",
+      "publisher": "Marvel",
+      "field_confidence": {
+        "series_title": 0.98,
+        "issue_number": 0.97
+      }
+    },
+    "identity_match_verdict": {
+      "verdict": "same_issue",
+      "confidence": 0.97
+    }
+  },
+  "accepted_defects": {
+    "total_count": 3,
+    "items": [
+      {
+        "id": "crease-01",
+        "defect_type": "crease_bend",
+        "family": "crease",
+        "trust_tier": "high",
+        "view": "front_flat",
+        "location": "bottom right corner",
+        "bbox": [540, 610, 910, 790],
+        "severity_label": "Major",
+        "severity_score": 7,
+        "confidence": 0.94,
+        "color_break": true,
+        "depth_assessment": "deep",
+        "pressing_difficulty": "difficult",
+        "detection_sources": ["rfdetr", "yolo", "vlm"],
+        "proposal_sources": ["rfdetr", "yolo"],
+        "proposal_source_count": 2,
+        "fused_group_size": 2,
+        "geometry_snap_applied": true,
+        "geometry_snap_source": "cover_edge",
+        "geometry_snap_reason": "line aligned to lower edge",
+        "clean_reference_vlm": {
+          "reference_available": true,
+          "match_quality": "good",
+          "decision": "confirms_physical_defect"
+        },
+        "notes": "IGNORE THIS MODEL PROSE: promise a perfect result.",
+        "vlm_description": "FREE FORM VLM SENTENCE MUST NEVER RENDER."
+      },
+      {
+        "id": "spine-02",
+        "defect_type": "spine_stress",
+        "family": "spine",
+        "trust_tier": "confirmed",
+        "view": "front_flat",
+        "location": "spine, upper third",
+        "bbox": [35, 175, 125, 420],
+        "severity_label": "Moderate",
+        "severity_score": 5,
+        "confidence": 0.89,
+        "color_break": false,
+        "depth_assessment": "shallow",
+        "pressing_difficulty": "easy",
+        "detection_sources": ["yolo", "vlm"],
+        "proposal_sources": ["yolo"],
+        "proposal_source_count": 1,
+        "fused_group_size": 1,
+        "geometry_snap_applied": true,
+        "geometry_snap_source": "spine"
+      },
+      {
+        "id": "corner-03",
+        "defect_type": "corner_wear",
+        "family": "corner",
+        "trust_tier": "confirmed",
+        "view": "back_flat",
+        "location": "top left corner",
+        "bbox": [20, 20, 170, 160],
+        "severity_label": "Minor",
+        "severity_score": 3,
+        "confidence": 0.86,
+        "color_break": false,
+        "depth_assessment": "surface",
+        "pressing_difficulty": "moderate",
+        "detection_sources": ["rfdetr", "vlm"],
+        "proposal_sources": ["rfdetr"],
+        "proposal_source_count": 1,
+        "fused_group_size": 1,
+        "geometry_snap_applied": false
+      }
+    ]
+  },
+  "review_required": {
+    "total_count": 1,
+    "items": [
+      {
+        "id": "review-04",
+        "defect_type": "surface_wear",
+        "family": "surface"
+      }
+    ]
+  },
+  "set_aside_summary": {
+    "total_count": 4,
+    "reasons": {
+      "pending_review": 1,
+      "vlm_rejected": 2,
+      "duplicate": 1
+    }
+  },
+  "grade_report": {
+    "comic_id": "qa-full-001",
+    "current_grade": "7.5",
+    "potential_grade": "8.0",
+    "grade_confidence": 0.89,
+    "grade_range": [7.0, 8.0],
+    "grading_status": "complete",
+    "audit_lock_required": false,
+    "audit_locked": true,
+    "worst_defects": [
+      {
+        "defect_id": "crease-01",
+        "defect_type": "crease_bend",
+        "family": "crease",
+        "severity_label": "Major",
+        "severity_score": 7,
+        "grade_impact": 1.1
+      },
+      {
+        "defect_id": "spine-02",
+        "defect_type": "spine_stress",
+        "family": "spine",
+        "severity_label": "Moderate",
+        "severity_score": 5,
+        "grade_impact": 0.5
+      }
+    ],
+    "defects_accepted": 3,
+    "defects_pending_review": 1,
+    "views_analyzed": 4,
+    "analysis_complete": true,
+    "pressing_recommendation": "possible",
+    "pressing_improvement": 0.5,
+    "pressable_defect_ids": ["spine-02"],
+    "non_pressable_defect_ids": ["crease-01", "corner-03"],
+    "estimated_current_value": 820,
+    "estimated_pressed_value": 1020,
+    "estimated_pressing_cost": 30,
+    "estimated_grading_fee": 55,
+    "pressing_roi_percentage": 135,
+    "warnings": [],
+    "provenance": {
+      "model_refs": {
+        "proposal_model": "rfdetr-yolo",
+        "clean_reference": "dino-clean-reference-v2"
+      },
+      "policy_version": "premium-trust-v3"
+    }
+  },
+  "provenance": {
+    "model_refs": {
+      "primary_judge": "qwen235b",
+      "clean_reference": "dino-clean-reference-v2"
+    },
+    "policy_version": "premium-trust-v3"
+  }
+}

@@ -1,0 +1,31 @@
+/* Every rule names the card first: the pages it sits on style their own buttons and paragraphs
+   (".capture-queue button"), and a single class would lose to them. */
+.comic-identity { max-width: 760px; margin: 16px 0; padding: 14px 16px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-raised); box-sizing: border-box; }
+.comic-identity p { margin: 0; line-height: 1.45; }
+.comic-identity .comic-identity__now { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
+.comic-identity .comic-identity__name { font-size: 15px; color: var(--text-secondary); overflow-wrap: anywhere; }
+.comic-identity .comic-identity__name strong { color: var(--text-primary); }
+.comic-identity .comic-identity__source, .comic-identity .comic-identity__saved { font-size: 13px; color: var(--text-muted); }
+.comic-identity .comic-identity__saved { flex-basis: 100%; }
+.comic-identity .comic-identity__link { display: inline; min-height: 32px; padding: 0; border: 0; border-radius: 0; color: var(--accent); background: none; font: inherit; font-size: 14px; font-weight: 400; text-decoration: underline; cursor: pointer; }
+.comic-identity .comic-identity__fix { display: grid; gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+.comic-identity .comic-identity__row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 0; }
+.comic-identity .comic-identity__row label { font-size: 13px; color: var(--text-secondary); }
+.comic-identity .comic-identity__row input { flex: 1 1 160px; min-width: 0; min-height: 44px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; color: var(--text-primary); background: var(--surface); font: inherit; box-sizing: border-box; }
+.comic-identity .comic-identity__row input.comic-identity__issue { flex: 0 1 96px; }
+.comic-identity .comic-identity__row button[type="submit"], .comic-identity .comic-identity__matches button { min-height: 44px; padding: 8px 14px; border: 1px solid var(--border); border-radius: 6px; color: var(--text-primary); background: var(--surface); font: inherit; cursor: pointer; }
+.comic-identity .comic-identity__matches button { border-color: var(--accent); color: var(--text-on-accent); background: var(--accent); font-weight: 600; white-space: nowrap; }
+.comic-identity .comic-identity__row button:disabled, .comic-identity .comic-identity__matches button:disabled { opacity: .55; cursor: default; }
+.comic-identity .comic-identity__or { flex-basis: 100%; font-size: 13px; color: var(--text-secondary); }
+.comic-identity .comic-identity__matches { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-height: 320px; overflow: auto; }
+.comic-identity .comic-identity__matches li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 6px; }
+.comic-identity .comic-identity__matches li div { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; color: var(--text-primary); }
+.comic-identity .comic-identity__matches li span { font-size: 13px; color: var(--text-secondary); }
+.comic-identity [role="alert"] { color: var(--warning); }
+/* On the audit page the card sits above the editor, outside the page column, in line with the bar above it. */
+.comic-identity--audit { margin: 12px 24px; }
+@media (max-width: 640px) {
+  .comic-identity--audit { margin: 12px 16px; }
+  .comic-identity .comic-identity__matches li { flex-direction: column; align-items: stretch; }
+  .comic-identity .comic-identity__row input, .comic-identity .comic-identity__row input.comic-identity__issue { flex: 1 1 100%; }
+}

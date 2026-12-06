@@ -1,0 +1,35 @@
+{
+  "schema_version": "premium_live_preaccept_calibration.v1",
+  "policy_version": "live-preaccept-2026-07-20-v1",
+  "policy": {
+    "enabled": true,
+    "minimum_samples": 50,
+    "minimum_wilson_lower_95": 0.9,
+    "require_no_review_reasons": true,
+    "judge_positive_verdicts": ["accept", "accepted", "confirm", "confirmed", "keep", "positive"],
+    "disallowed_review_reason_prefixes": ["context=", "zoom=", "impostor=", "reject"]
+  },
+  "families": {
+    "color_fading": {"pre_accept": false, "judge_conditioned_samples": 16, "judge_conditioned_precision": 0.5625, "judge_conditioned_wilson_lower_95": 0.331786, "reason": "insufficient_samples"},
+    "corner_wear": {"pre_accept": false, "judge_conditioned_samples": 93, "judge_conditioned_precision": 0.935484, "judge_conditioned_wilson_lower_95": 0.86632, "reason": "wilson_lower_bound_below_target"},
+    "crease_bend": {"pre_accept": false, "judge_conditioned_samples": 14, "judge_conditioned_precision": 0.571429, "judge_conditioned_wilson_lower_95": 0.325906, "reason": "insufficient_samples"},
+    "detached_cover": {"pre_accept": false, "judge_conditioned_samples": 0, "judge_conditioned_precision": null, "judge_conditioned_wilson_lower_95": null, "reason": "insufficient_samples"},
+    "foxing": {"pre_accept": false, "judge_conditioned_samples": 0, "judge_conditioned_precision": null, "judge_conditioned_wilson_lower_95": null, "reason": "insufficient_samples"},
+    "missing_piece": {"pre_accept": false, "judge_conditioned_samples": 0, "judge_conditioned_precision": null, "judge_conditioned_wilson_lower_95": null, "reason": "insufficient_samples"},
+    "spine_issue": {"pre_accept": false, "judge_conditioned_samples": 90, "judge_conditioned_precision": 0.566667, "judge_conditioned_wilson_lower_95": 0.463641, "reason": "wilson_lower_bound_below_target"},
+    "spine_stress": {"pre_accept": false, "judge_conditioned_samples": 0, "judge_conditioned_precision": null, "judge_conditioned_wilson_lower_95": null, "reason": "insufficient_samples"},
+    "stain": {"pre_accept": false, "judge_conditioned_samples": 1, "judge_conditioned_precision": 1.0, "judge_conditioned_wilson_lower_95": 0.206549, "reason": "insufficient_samples"},
+    "staple_issue": {"pre_accept": false, "judge_conditioned_samples": 13, "judge_conditioned_precision": 0.923077, "judge_conditioned_wilson_lower_95": 0.66686, "reason": "insufficient_samples"},
+    "surface_wear": {"pre_accept": false, "judge_conditioned_samples": 0, "judge_conditioned_precision": null, "judge_conditioned_wilson_lower_95": null, "reason": "insufficient_samples"},
+    "tape": {"pre_accept": false, "judge_conditioned_samples": 0, "judge_conditioned_precision": null, "judge_conditioned_wilson_lower_95": null, "reason": "insufficient_samples"},
+    "tear_chip": {"pre_accept": false, "judge_conditioned_samples": 46, "judge_conditioned_precision": 0.5, "judge_conditioned_wilson_lower_95": 0.361189, "reason": "insufficient_samples"},
+    "water_damage": {"pre_accept": false, "judge_conditioned_samples": 1, "judge_conditioned_precision": 0.0, "judge_conditioned_wilson_lower_95": 0.0, "reason": "insufficient_samples"},
+    "writing_marking": {"pre_accept": false, "judge_conditioned_samples": 2, "judge_conditioned_precision": 0.5, "judge_conditioned_wilson_lower_95": 0.094529, "reason": "insufficient_samples"}
+  },
+  "provenance": {
+    "source_export": "../../../artifacts/audit_training_exports/2026-07-19_live_wave1_closeout.json",
+    "source_analysis": "../../../artifacts/auto_accept_calibration/judge_agreement_2026-07-20.json",
+    "qualification": "judge-positive, no persisted review reasons, Wilson lower 95 >= 0.90, n >= 50",
+    "qualifying_families": []
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "finalize": {
+    "job_id": "golden-job",
+    "message": "Job queued for grading in the API background task runner.",
+    "status": "SYNC_SUBMITTED"
+  },
+  "history": {
+    "items": [
+      {
+        "created_at": "<NUM>",
+        "image_s3_keys": {
+          "back_cover": "uploads/user-gold/golden-job/golden_comic_#1__back_cover__<NUM>.jpg",
+          "front_cover": "uploads/user-gold/golden-job/golden_comic_#1__front_cover__<NUM>.jpg"
+        },
+        "job_id": "golden-job",
+        "job_mode": "premium_grade",
+        "pipeline_action": "grading",
+        "pipeline_version": "premium_v1",
+        "source_image_refs": {
+          "back_cover": {
+            "mime_type": null,
+            "original_filename": "Golden Comic.jpg",
+            "relative_path": "Golden Comic",
+            "s3_key": "uploads/user-gold/golden-job/golden_comic_#1__back_cover__<NUM>.jpg",
+            "sha256": null,
+            "side": null,
+            "size_bytes": null
+          },
+          "front_cover": {
+            "mime_type": null,
+            "original_filename": "Golden Comic.jpg",
+            "relative_path": "Golden Comic",
+            "s3_key": "uploads/user-gold/golden-job/golden_comic_#1__front_cover__<NUM>.jpg",
+            "sha256": null,
+            "side": null,
+            "size_bytes": null
+          }
+        },
+        "status_final": "FINAL_COMPLETE",
+        "updated_at": "<NUM>",
+        "user_id": "user-gold"
+      }
+    ]
+  },
+  "presign": {
+    "comic_key": "golden_comic_#1",
+    "job_id": "golden-job",
+    "presigned_urls": {
+      "angled_front": {
+        "content_type": "image/jpeg",
+        "expires_in": 3600,
+        "method": "PUT",
+        "s3_key": "uploads/user-gold/golden-job/golden_comic_#1__angled_front__<NUM>.jpg",
+        "url": "http://127.0.0.1:<PORT>/premium/dev-upload/uploads/user-gold/golden-job/golden_comic_%231__angled_front__<NUM>.jpg"
+      },
+      "back_cover": {
+        "content_type": "image/jpeg",
+        "expires_in": 3600,
+        "method": "PUT",
+        "s3_key": "uploads/user-gold/golden-job/golden_comic_#1__back_cover__<NUM>.jpg",
+        "url": "http://127.0.0.1:<PORT>/premium/dev-upload/uploads/user-gold/golden-job/golden_comic_%231__back_cover__<NUM>.jpg"
+      },
+      "centerfold": {
+        "content_type": "image/jpeg",
+        "expires_in": 3600,
+        "method": "PUT",
+        "s3_key": "uploads/user-gold/golden-job/golden_comic_#1__centerfold__<NUM>.jpg",
+        "url": "http://127.0.0.1:<PORT>/premium/dev-upload/uploads/user-gold/golden-job/golden_comic_%231__centerfold__<NUM>.jpg"
+      },
+      "front_cover": {
+        "content_type": "image/jpeg",
+        "expires_in": 3600,
+        "method": "PUT",
+        "s3_key": "uploads/user-gold/golden-job/golden_comic_#1__front_cover__<NUM>.jpg",
+        "url": "http://127.0.0.1:<PORT>/premium/dev-upload/uploads/user-gold/golden-job/golden_comic_%231__front_cover__<NUM>.jpg"
+      }
+    },
+    "required_slots": [
+      "front_cover",
+      "back_cover",
+      "angled_front",
+      "centerfold"
+    ]
+  },
+  "status": {
+    "comic_title": "Golden Comic",
+    "created_at": "<NUM>",
+    "error": "",
+    "final_result": {
+      "accepted_defects": [],
+      "grade_report": {
+        "current_grade": "9.2"
+      },
+      "metadata": {
+        "comic_title": "Golden Comic",
+        "issue_number": "1"
+      },
+      "notes": [],
+      "review_required": false
+    },
+    "grade_record_id": null,
+    "image_s3_keys": {
+      "back_cover": "uploads/user-gold/golden-job/golden_comic_#1__back_cover__<NUM>.jpg",
+      "front_cover": "uploads/user-gold/golden-job/golden_comic_#1__front_cover__<NUM>.jpg"
+    },
+    "issue_number": "1",
+    "job_id": "golden-job",
+    "job_mode": "premium_grade",
+    "pipeline_action": "grading",
+    "pipeline_version": "premium_v1",
+    "progress_final": 100,
+    "result_s3_key": "",
+    "stage_final": "complete",
+    "status_final": "FINAL_COMPLETE",
+    "triage_candidates_remaining": null,
+    "triage_candidates_total": null,
+    "triage_stage": null,
+    "updated_at": "<NUM>",
+    "user_id": "user-gold"
+  }
+}

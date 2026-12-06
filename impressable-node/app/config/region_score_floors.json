@@ -1,0 +1,5 @@
+{
+ "schema_version": "region_score_floors_v1",
+ "about": "Per-family score floors for staged-triage regions. PREMIUM_REGION_SCORE_FLOORS names a set; a region is held when its best RF-DETR score is below the floor of its canonical family (spine_stress and spine_split read as spine_issue, staple_detached as staple_issue); a family the set does not name falls back to PREMIUM_MIN_REGION_SCORE. Unset keeps the global floor alone. This copy holds no sets, so its floors are neutral: fit your own for your own models and add them here as {\"sets\": {\"<name>\": {\"floors\": {\"<family>\": <score>, ...}}}}. The hosted service's fitted floors are kept with its models.",
+ "sets": {}
+}

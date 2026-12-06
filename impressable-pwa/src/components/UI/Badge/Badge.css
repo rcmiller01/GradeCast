@@ -1,0 +1,37 @@
+.badge, .grade-badge, .severity-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  border-radius: var(--radius-full);
+  font-family: var(--font-mono);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.badge-sm { min-height: 20px; padding: 0 var(--space-2); font-size: var(--text-xs); }
+.badge-md { min-height: 24px; padding: 0 var(--space-2); font-size: var(--text-xs); }
+.badge-lg { min-height: 28px; padding: 0 var(--space-3); font-size: var(--text-sm); }
+.badge-default { color: var(--color-text-secondary); background: var(--color-surface-2); }
+.badge-primary { color: var(--accent-teal); background: var(--color-primary-100); }
+.badge-success { color: var(--color-success); background: var(--color-success-light); }
+.badge-warning { color: var(--accent-yellow); background: var(--color-warning-light); }
+.badge-error { color: var(--color-danger); background: var(--color-error-light); }
+.badge-info { color: var(--accent-blue-soft); background: var(--color-info-light); }
+.badge-dot-indicator { width: 6px; height: 6px; border-radius: var(--radius-full); background: currentColor; }
+
+.grade-badge { border: 1px solid; font-variant-numeric: tabular-nums; }
+.grade-badge-sm { min-height: 22px; padding: 0 var(--space-2); font-size: var(--text-xs); }
+.grade-badge-md { min-height: 28px; padding: 0 var(--space-3); font-size: var(--text-sm); }
+.grade-badge-lg { min-height: 36px; padding: 0 var(--space-4); font-size: var(--text-base); }
+/* Six Slab Night bands; fill + ink pairs come from [data-band] in slab-night.css. */
+.grade-badge[data-band] { color: var(--on-band); background: var(--band); border-color: var(--band); }
+.grade-certified { box-shadow: 0 0 0 2px rgb(0 0 0 / 0.16); }
+.grade-cert-icon { display: flex; align-items: center; justify-content: center; width: 14px; height: 14px; color: var(--color-bg); background: currentColor; border-radius: var(--radius-full); }
+.grade-label { opacity: 0.88; }
+
+.severity-badge { min-height: 22px; padding: 0 var(--space-2); text-transform: uppercase; letter-spacing: 0.025em; }
+.severity-badge-sm { font-size: var(--text-xs); }
+.severity-badge-md { font-size: var(--text-sm); }
+.severity-minor { color: var(--accent-blue-soft); background: var(--color-info-light); }
+.severity-moderate { color: var(--accent-yellow); background: var(--color-warning-light); }
+.severity-major { color: var(--sev-moderate); background: var(--color-warning-light); }
+.severity-severe { color: var(--color-danger); background: var(--color-error-light); }

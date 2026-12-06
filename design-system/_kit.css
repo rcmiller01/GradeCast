@@ -1,0 +1,224 @@
+/* GradeCast — component kit.
+   A deliberately small vocabulary. Every screen composes from these primitives.
+   If a screen needs something not here, add it here first — bespoke per-screen
+   styling is how this becomes a cluttered mess. */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  background-image: var(--page-backdrop);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---- Card-preview scaffolding (not part of the app) ---- */
+.sheet { padding: var(--space-6); }
+.sheet__title {
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  margin: 0 0 var(--space-5);
+}
+.row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+.stack { display: flex; flex-direction: column; gap: var(--space-3); }
+.grid { display: grid; gap: var(--space-3); }
+.label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+.note {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  max-width: 62ch;
+  margin: var(--space-4) 0 0;
+}
+.note strong { color: var(--text-2); font-weight: 600; }
+
+/* ---- Type ---- */
+.h-display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: -.02em;
+  text-transform: uppercase;
+  margin: 0;
+}
+.h1 { font-size: var(--text-3xl); }
+.h2 { font-size: var(--text-2xl); }
+.h3 { font-size: var(--text-lg); font-style: normal; text-transform: none; }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+/* ---- Surface ---- */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  padding: var(--space-4);
+}
+.card--flush { padding: 0; overflow: hidden; }
+.card--raised { background: var(--surface-2); box-shadow: var(--sh-md); }
+
+/* ---- Buttons. One primary per screen. ---- */
+.btn {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--text-sm);
+  letter-spacing: .02em;
+  border-radius: var(--r-full);
+  border: 1px solid transparent;
+  padding: 10px 20px;
+  cursor: pointer;
+  transition: var(--t-fast);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  white-space: nowrap;
+}
+.btn--primary   { background: var(--teal); color: var(--teal-on); }
+.btn--secondary { background: transparent; color: var(--text); border-color: var(--border-strong); }
+.btn--ghost     { background: transparent; color: var(--text-2); }
+.btn--danger    { background: transparent; color: var(--danger); border-color: var(--danger); }
+.btn:disabled, .btn[aria-disabled="true"] {
+  background: var(--surface-2);
+  color: var(--text-faint);
+  border-color: var(--border);
+  cursor: not-allowed;
+}
+.btn--sm { padding: 6px 14px; font-size: var(--text-xs); }
+.btn--lg { padding: 14px 28px; font-size: var(--text-base); }
+.btn--block { width: 100%; justify-content: center; }
+
+/* ---- Badges ---- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .04em;
+  padding: 4px 10px;
+  border-radius: var(--r-full);
+  border: 1px solid var(--border-strong);
+  color: var(--text-2);
+  background: var(--surface-2);
+  white-space: nowrap;
+}
+.badge--dot::before {
+  content: '';
+  width: 6px; height: 6px;
+  border-radius: var(--r-full);
+  background: currentColor;
+}
+
+/* Grade badge — the only place the grade scale may appear. */
+.grade {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  padding: 5px 12px;
+  border-radius: var(--r-md);
+  border: 1px solid;
+  background: var(--surface-2);
+}
+.grade__n { font-size: var(--text-lg); line-height: 1; }
+.grade__t { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
+.grade--gem       { color: var(--grade-gem);       border-color: var(--grade-gem); }
+.grade--near-mint { color: var(--grade-near-mint); border-color: var(--grade-near-mint); }
+.grade--very-fine { color: var(--grade-very-fine); border-color: var(--grade-very-fine); }
+.grade--fine      { color: var(--grade-fine);      border-color: var(--grade-fine); }
+.grade--very-good { color: var(--grade-very-good); border-color: var(--grade-very-good); }
+.grade--good      { color: var(--grade-good);      border-color: var(--grade-good); }
+.grade--fair      { color: var(--grade-fair);      border-color: var(--grade-fair); }
+.grade--poor      { color: var(--grade-poor);      border-color: var(--grade-poor); }
+
+/* Provenance — must travel with every grade, including exports. */
+.prov { font-family: var(--font-mono); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: var(--r-sm); }
+.prov--ai       { color: var(--teal);      background: rgb(45 212 191 / .12); }
+.prov--adjusted { color: var(--blue);      background: var(--info-wash); }
+.prov--self     { color: var(--yellow);    background: var(--warning-wash); }
+
+/* Severity + confidence bands */
+.sev { font-family: var(--font-mono); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: var(--r-sm); }
+.sev--minor    { color: var(--blue);   background: var(--info-wash); }
+.sev--moderate { color: var(--yellow); background: var(--warning-wash); }
+.sev--major    { color: var(--danger); background: var(--danger-wash); }
+
+.conf { display: inline-flex; gap: 2px; align-items: center; }
+.conf__bar { width: 4px; height: 11px; border-radius: 1px; background: var(--border-strong); }
+.conf--high .conf__bar:nth-child(-n+3),
+.conf--med  .conf__bar:nth-child(-n+2),
+.conf--low  .conf__bar:nth-child(-n+1) { background: var(--text-2); }
+
+/* Grade impact — always negative, always mono, always reconciles to the total. */
+.impact { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: var(--text-sm); color: var(--danger); }
+
+/* ---- List row — the collection/defect workhorse ---- */
+.rowitem {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+.rowitem:last-child { border-bottom: 0; }
+.rowitem__thumb {
+  width: 44px; height: 66px;
+  border-radius: var(--r-sm);
+  background: linear-gradient(160deg, #1d2942, #0e1626);
+  border: 1px solid var(--border-strong);
+  flex: none;
+}
+.rowitem__body { flex: 1; min-width: 0; }
+.rowitem__title { font-weight: 600; font-size: var(--text-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rowitem__meta { font-size: var(--text-xs); color: var(--text-muted); }
+.rowitem__right { text-align: right; flex: none; }
+
+/* ---- Stat tile ---- */
+.stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: var(--space-3) var(--space-4); }
+.stat__k { font-family: var(--font-mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-faint); }
+.stat__v { font-family: var(--font-display); font-size: var(--text-2xl); font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 2px; }
+.stat__d { font-family: var(--font-mono); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
+.up   { color: var(--success); }
+.down { color: var(--danger); }
+
+/* ---- Phone frame for screen previews ---- */
+.phone {
+  width: 375px;
+  height: 760px;
+  border-radius: 34px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  background-image: var(--page-backdrop);
+  overflow: hidden;
+  position: relative;
+  box-shadow: var(--sh-lg);
+  display: flex;
+  flex-direction: column;
+}
+.phone__body { flex: 1; overflow: hidden; padding: var(--space-4); }
+.phone__nav {
+  height: var(--bottomnav-h);
+  border-top: 1px solid var(--border);
+  background: rgb(9 13 22 / .92);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  flex: none;
+}
+.navitem { display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--text-faint); font-size: 10px; }
+.navitem--on { color: var(--teal); }
+.navitem__ico { width: 20px; height: 20px; border-radius: 5px; border: 1.5px solid currentColor; }

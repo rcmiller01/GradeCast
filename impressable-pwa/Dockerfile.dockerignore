@@ -1,0 +1,22 @@
+# Build from the repository root; send only the runtime/build inputs.
+# Excludes Git history, private captures, model weights, caches and credentials.
+**
+!impressable-pwa/
+!impressable-pwa/package.json
+!impressable-pwa/package-lock.json
+!impressable-pwa/index.html
+!impressable-pwa/vite.config.ts
+!impressable-pwa/tsconfig*.json
+!impressable-pwa/src/
+!impressable-pwa/src/**
+!impressable-pwa/public/
+!impressable-pwa/public/images/
+!impressable-pwa/public/images/pwa-192x192.png
+!impressable-pwa/public/images/pwa-512x512.png
+!impressable-pwa/nginx.conf
+!config/
+!config/audit_family_policy.json
+**/__pycache__/**
+**/*.pyc
+**/.env
+**/.env.*

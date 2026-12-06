@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "note": "Short CGC-style codes for the grade ladder in grading_rules.json (score_bands). Keyed by the rung's grade string. The ladder itself lives only in grading_rules.json; tests and boot validation require this file to cover exactly those rungs.",
+  "short": {
+    "10.0": "GM",
+    "9.9": "MT",
+    "9.8": "NM/M",
+    "9.6": "NM+",
+    "9.4": "NM",
+    "9.2": "NM-",
+    "9.0": "VF/NM",
+    "8.5": "VF+",
+    "8.0": "VF",
+    "7.5": "VF-",
+    "7.0": "FN/VF",
+    "6.0": "FN",
+    "5.0": "VG/FN",
+    "4.0": "VG",
+    "3.0": "GD/VG",
+    "2.0": "GD",
+    "1.0": "FR",
+    "0.5": "PR"
+  }
+}
