@@ -13,9 +13,10 @@ import React, { useCallback, useRef, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { PREMIUM_SLOTS, SLOT_LABELS, SLOT_HINTS } from '../types/premiumJob';
-import type { PremiumSlot, PremiumJobRecord, CapturedSlot, LocalInferenceStatus } from '../types/premiumJob';
+import type { PremiumSlot, PremiumJobRecord, CapturedSlot, LocalInferenceStatus, LocalPremiumResult } from '../types/premiumJob';
 import { storeImage } from '../services/captureBuffer';
 import { runLocalPremiumInference } from '../services/localPremiumInference';
+import { premiumComicKey } from '../services/premiumComicKey';
 import { savePremiumJob } from '../db/premiumJobDB';
 import premiumSyncWorker from '../services/premiumSyncWorker';
 import { ComicSearchTypeahead } from '../components/ComicID/ComicSearchTypeahead';
@@ -76,7 +77,7 @@ export function PremiumUploadPage() {
     // Inference status
     const [inferenceStatus, setInferenceStatus] = useState<LocalInferenceStatus>('idle');
     const [inferenceStage, setInferenceStage] = useState('');
-    const [inferenceResult, setInferenceResult] = useState<ReturnType<typeof runLocalPremiumInference> extends Promise<infer T> ? T : never | null>(null as any);
+    const [inferenceResult, setInferenceResult] = useState<LocalPremiumResult | null>(null);
 
     // Job creation
     const [jobId] = useState(() => crypto.randomUUID());
@@ -94,14 +95,17 @@ export function PremiumUploadPage() {
         };
     }, []);
 
-    // Revoke object URLs on unmount
+    // Revoke object URLs on unmount. The cleanup reads the latest previews through a ref: with an
+    // empty dependency list it would otherwise see the first render's (empty) previews.
+    const slotPreviewsRef = useRef(slotPreviews);
+    slotPreviewsRef.current = slotPreviews;
     useEffect(() => {
         return () => {
-            Object.values(slotPreviews).forEach((url) => {
+            Object.values(slotPreviewsRef.current).forEach((url) => {
                 if (url) URL.revokeObjectURL(url);
             });
         };
-    }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    }, []);
 
     const allSlotsCaptured = PREMIUM_SLOTS.every((s) => slotCaptures[s]);
     const canRunInference =
@@ -237,7 +241,7 @@ export function PremiumUploadPage() {
                     onPostprocess: () => setInferenceStage('postprocess'),
                 },
             );
-            setInferenceResult(result as any);
+            setInferenceResult(result);
             setInferenceStatus('complete');
             setInferenceStage('done');
         } catch (err) {
@@ -259,10 +263,10 @@ export function PremiumUploadPage() {
             comic_title: comicTitle,
             issue_number: issueNumber,
             comic_catalog_id: comicCatalogId ?? undefined,
-            comic_key: `${comicTitle}_#${issueNumber}` || 'unknown_#unknown',
+            comic_key: premiumComicKey(comicTitle, issueNumber),
             slots: slotCaptures as Partial<Record<PremiumSlot, CapturedSlot>>,
             local_inference_status: inferenceResult ? 'complete' : 'idle',
-            local_result: inferenceResult as any ?? undefined,
+            local_result: inferenceResult ?? undefined,
             finalization_status: 'SYNC_PENDING',
             finalization_attempts: 0,
             pipeline_version: 'premium_v1',
@@ -437,7 +441,7 @@ export function PremiumUploadPage() {
             {/* Local result summary */}
             {LOCAL_PREMIUM_STUB_ENABLED && inferenceStatus === 'complete' && inferenceResult && (
                 <div className="cg-routes-premiumuploadpage-18" >
-                    <LocalResultSummary result={inferenceResult as any} isOnline={isOnline} />
+                    <LocalResultSummary result={inferenceResult} isOnline={isOnline} />
                 </div>
             )}
 

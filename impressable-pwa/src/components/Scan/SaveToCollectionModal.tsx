@@ -63,8 +63,8 @@ export function SaveToCollectionModal({
         if (initialTitle.trim()) {
             runSearch(initialTitle, initialIssueNumber);
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []); // intentionally once
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- search once, on open, with the title the modal opened with
+    }, []);
 
     const handleManualSearch = (e?: React.FormEvent) => {
         e?.preventDefault();

@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { Calculator, Sparkles } from 'lucide-react';
+import { Calculator } from 'lucide-react';
 import { describe, expect, it, vi } from 'vitest';
 import { IconTile, NumberedCard, PremiumUpsellCard, ProTipBanner, SectionHeading, StatusPill } from '.';
 

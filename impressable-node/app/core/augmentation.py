@@ -100,7 +100,7 @@ class AugmentationPipeline:
 def load_augmentation_config(path: Path) -> Dict:
     try:
         import yaml  # type: ignore[import-not-found]
-    except ImportError as exc:  # noqa: BLE001
+    except ImportError as exc:
         raise RuntimeError("PyYAML is required to load augmentation configs") from exc
 
     with Path(path).open("r", encoding="utf-8") as fp:

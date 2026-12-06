@@ -27,7 +27,7 @@ export function AccountCard() {
       } catch { /* unknown: keep the password step */ }
     })();
     return () => { current = false; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- ask once per account; getAccessToken is a new function on every render
   }, [userId]);
   const typeDelete = hasPassword === false;
 

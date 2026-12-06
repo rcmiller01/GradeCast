@@ -110,7 +110,7 @@ export function InventoryPage() {
                         const err = await response.json();
                         toast.error(`Connection failed: ${err.detail}`);
                     }
-                } catch (e) {
+                } catch {
                     toast.error('Failed to complete eBay connection');
                 }
             };
@@ -158,7 +158,7 @@ export function InventoryPage() {
             } else {
                 toast.error('Failed to get eBay auth URL');
             }
-        } catch (err) {
+        } catch {
             toast.error('Failed to initiate eBay connection');
         }
     };

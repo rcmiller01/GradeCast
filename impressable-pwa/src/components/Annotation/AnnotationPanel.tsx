@@ -17,7 +17,7 @@ export interface AnnotationPanelProps {
     onClose: () => void;
 }
 
-export function AnnotationPanel({ selectedDefects, defectTypes: _defectTypes, onSave, onUpdate, onDelete, onClose }: AnnotationPanelProps) {
+export function AnnotationPanel({ selectedDefects, onSave, onUpdate, onDelete, onClose }: AnnotationPanelProps) {
     const [edits, setEdits] = useState<Record<string, AnnotationData>>({});
     const [isSaving, setIsSaving] = useState(false);
 
@@ -37,7 +37,7 @@ export function AnnotationPanel({ selectedDefects, defectTypes: _defectTypes, on
             }
         });
         setEdits(newEdits);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- rebuild on a new selection only; edits is read to keep what was typed, and setting it here would loop
     }, [selectedDefects]);
 
     const handleSeverityChange = (id: string, severity: AnnotationData['severity']) => {

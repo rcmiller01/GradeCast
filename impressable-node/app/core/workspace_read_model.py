@@ -47,7 +47,7 @@ from __future__ import annotations
 import warnings
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any, Dict, List, Optional, Tuple
+from typing import TYPE_CHECKING, Any, Dict, List, Optional, Tuple
 
 from pydantic import BaseModel, Field
 
@@ -68,6 +68,10 @@ from app.core.provenance import ProvenanceHeader
 # TrustTier is canonical in trust_engine; import from there instead of defining locally.
 # workspace_read_model uses HIGH / CONFIRMED / MARGINAL — all present in trust_engine.TrustTier.
 from app.services.trust_engine import TrustTier  # noqa: F401
+
+if TYPE_CHECKING:  # annotation-only names; the functions import them where they run
+    from app.core.defect_mapper import SAHIDetection
+    from app.models.analysis import Defect
 
 
 def _trust_tier(evidence: DefectEvidence) -> TrustTier:
@@ -670,7 +674,7 @@ def _attach_bands_to_profile(profile, sahi_dets, evidences=None) -> None:
                 detail["view_multiplier"] = mult_by_id[det_id]
 
 
-def _evidence_to_sahi_detection(e: DefectEvidence) -> "SAHIDetection":  # type: ignore[name-defined]
+def _evidence_to_sahi_detection(e: DefectEvidence) -> "SAHIDetection":
     """Convert a DefectEvidence to a SAHIDetection for the CIL pipeline."""
     from app.core.defect_mapper import SAHIDetection
 
@@ -693,7 +697,7 @@ def _evidence_to_sahi_detection(e: DefectEvidence) -> "SAHIDetection":  # type: 
     )
 
 
-def _structural_remap(e: "DefectEvidence") -> str:  # type: ignore[name-defined]
+def _structural_remap(e: DefectEvidence) -> str:
     """Route structural-spine and structural-staple defects to the
     spine_issue / staple_detached condition_mapping entries so the CIL
     pipeline applies the harsher dimension weights.
@@ -714,7 +718,7 @@ def _structural_remap(e: "DefectEvidence") -> str:  # type: ignore[name-defined]
     return e.defect_type
 
 
-def _evidence_to_legacy_defect(e: DefectEvidence) -> "Defect":  # type: ignore[name-defined]
+def _evidence_to_legacy_defect(e: DefectEvidence) -> "Defect":
     """Convert a DefectEvidence to the legacy Defect schema."""
     from app.models.analysis import Defect
     from app.core.subtype_resolver import resolve_subtype

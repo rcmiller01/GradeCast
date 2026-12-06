@@ -51,7 +51,7 @@ export function ScanPage() {
     // Top Level State
     const [scanMode, setScanMode] = useState<'quick' | 'full'>('full');
     const [wizardResetKey, setWizardResetKey] = useState(0);
-    const [_activeView, setActiveView] = useState<'front' | 'back'>('front');
+    const [, setActiveView] = useState<'front' | 'back'>('front');
 
     // View States
     const [frontState, setFrontState] = useState<ViewState>(initialViewState);
@@ -60,7 +60,7 @@ export function ScanPage() {
     // Comic identity input (user-editable)
     const [comicTitle, setComicTitle] = useState('');
     const [comicIssueNumber, setComicIssueNumber] = useState('');
-    const [_comicCatalogId, setComicCatalogId] = useState<string | null>(null);
+    const [, setComicCatalogId] = useState<string | null>(null);
     const [enrichedIdentity, setEnrichedIdentity] = useState<Partial<IdentityOverride>>({});
     const [showSaveModal, setShowSaveModal] = useState(false);
 

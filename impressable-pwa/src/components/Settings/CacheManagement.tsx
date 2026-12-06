@@ -47,7 +47,7 @@ export function CacheManagement() {
 
     useEffect(() => {
         loadStats();
-    }, [owner]); // eslint-disable-line react-hooks/exhaustive-deps
+    }, [owner]); // eslint-disable-line react-hooks/exhaustive-deps -- reload when the owner changes; loadStats is a new function on every render
 
     const formatBytes = (bytes: number): string => {
         if (bytes === 0) return '0 Bytes';

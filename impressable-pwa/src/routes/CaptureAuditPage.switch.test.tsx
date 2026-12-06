@@ -27,7 +27,7 @@ const Guided = ({ capture }: { capture: CaptureAuditAdapter }) => <div>
 // Like the real AuditPage, the full editor reports its cases as soon as it opens (and whenever onChange changes).
 const Full = ({ capture }: { capture: CaptureAuditAdapter }) => {
   useEffect(() => { capture.onChange(capture.initialCases.map(c => ({ ...c, title: `${c.title} (full)` })), capture.selectedCaseId, false); },
-    [capture.onChange]); // eslint-disable-line react-hooks/exhaustive-deps
+    [capture.onChange]); // eslint-disable-line react-hooks/exhaustive-deps -- mirrors the real editor: report again only when onChange changes
   return <div><p>Full editor</p>
     <button onClick={() => capture.onChange(capture.initialCases.map(c => ({ ...c, title: 'Full edit' })), capture.selectedCaseId, false)}>Full edit</button>
   </div>;

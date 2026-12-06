@@ -24,7 +24,7 @@ except ImportError:  # pragma: no cover
             super().__init__(detail)
 
 
-from PIL import Image, ImageChops, ImageEnhance, ImageFilter, ImageOps
+from PIL import Image
 
 Image.MAX_IMAGE_PIXELS = None  # allow large covers
 
@@ -178,13 +178,11 @@ def tile_image(
 def apply_vignette(image: Image.Image, intensity: float = 0.15) -> Image.Image:
     if intensity <= 0:
         return image
-    width, height = image.size
-    vignette = Image.new("L", (width, height), 0)
-    gradient = ImageOps.radial_gradient("L")
-    gradient = gradient.resize((width, height))
-    vignette = ImageChops.multiply(vignette, gradient)  # type: ignore[name-defined]
-    mask = ImageEnhance.Brightness(vignette).enhance(intensity)
-    return Image.composite(image, Image.new("RGB", image.size, color=0), mask)
+    # Darken toward the edges by up to `intensity`: the mask keeps the image where it is 255 (the
+    # centre) and blends toward black as the radial gradient rises to the edges.
+    gradient = Image.radial_gradient("L").resize(image.size)
+    mask = gradient.point(lambda distance: max(0, round(255 - intensity * distance)))
+    return Image.composite(image, Image.new(image.mode, image.size, color=0), mask)
 
 
 def add_gaussian_noise(image: Image.Image, sigma: float = 0.01) -> Image.Image:

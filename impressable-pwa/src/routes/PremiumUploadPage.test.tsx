@@ -126,6 +126,29 @@ describe('PremiumUploadPage quality gate', () => {
         expect(await screen.findByText('warn')).toBeInTheDocument();
     });
 
+    it('revokes the preview of a captured view when the page closes', async () => {
+        // The unmount cleanup used to read slotPreviews from the first render ({}), so no preview
+        // URL was ever revoked; an eslint-disable on its dependency list hid that.
+        mocks.checkImageQualityFile.mockResolvedValue(passingQualityReport());
+        const created = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:front-preview');
+        const revoked = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+        try {
+            const { container, unmount } = renderPage();
+            fireEvent.click(screen.getByTitle(SLOT_HINTS[PREMIUM_SLOTS[0]]));
+            fireEvent.change(container.querySelector('input[type="file"]')!, {
+                target: { files: [imageFile()] },
+            });
+            await waitFor(() => expect(mocks.storeImage).toHaveBeenCalledOnce());
+            await waitFor(() => expect(created).toHaveBeenCalled());
+            expect(revoked).not.toHaveBeenCalledWith('blob:front-preview');
+            unmount();
+            expect(revoked).toHaveBeenCalledWith('blob:front-preview');
+        } finally {
+            created.mockRestore();
+            revoked.mockRestore();
+        }
+    });
+
     it('submits captured views without exposing the synthetic local grade', async () => {
         mocks.checkImageQualityFile.mockResolvedValue(passingQualityReport());
         const { container } = renderPage();
