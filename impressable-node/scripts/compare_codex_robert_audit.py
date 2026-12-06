@@ -73,7 +73,7 @@ def _database_url() -> str:
     _load_dotenv(NODE_ROOT / ".env")
     return os.environ.get(
         "DATABASE_URL",
-        "postgresql://dev:devpassword@127.0.0.1:5434/comic_grader",
+        "postgresql://dev@127.0.0.1:5434/comic_grader",
     )
 
 

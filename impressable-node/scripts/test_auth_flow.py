@@ -35,7 +35,7 @@ def test_auth_flow():
     print("=" * 70)
 
     # Initialize database
-    database_url = os.getenv("DATABASE_URL", "postgresql://dev:devpassword@127.0.0.1:5434/comic_grader")
+    database_url = os.getenv("DATABASE_URL", "postgresql://dev@127.0.0.1:5434/comic_grader")
     print(f"\n[1] Initializing database: {database_url}")
     init_db(database_url)
     print("[OK] Database initialized")

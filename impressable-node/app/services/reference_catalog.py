@@ -342,8 +342,9 @@ class ReferenceCatalogService:
         port = os.getenv("GCD_DB_PORT", "5432")
         name = os.getenv("GCD_DB_NAME", "gcd")
         user = os.getenv("GCD_DB_USER", "postgres")
-        password = os.getenv("GCD_DB_PASSWORD", "postgres")
-        return f"postgresql://{user}:{password}@{host}:{port}/{name}"
+        password = os.getenv("GCD_DB_PASSWORD")
+        auth = f"{user}:{password}" if password else user
+        return f"postgresql://{auth}@{host}:{port}/{name}"
 
     def is_available(self) -> bool:
         if self._gcd is not None and hasattr(self._gcd, "is_available"):

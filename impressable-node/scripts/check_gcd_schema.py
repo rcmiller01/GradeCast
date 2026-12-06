@@ -1,6 +1,6 @@
 import psycopg2
 
-conn = psycopg2.connect('postgresql://postgres:postgres@localhost:5433/gcd')
+conn = psycopg2.connect('postgresql://postgres@localhost:5433/gcd')
 cur = conn.cursor()
 cur.execute("SELECT column_name, data_type FROM information_schema.columns WHERE table_name = 'gcd_issue' AND column_name IN ('on_sale_date', 'publication_date', 'key_date')")
 print("Date columns:", cur.fetchall())

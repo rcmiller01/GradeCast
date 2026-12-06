@@ -29,8 +29,8 @@ from psycopg2.extras import Json
 
 CGC_API_BASE = "https://production.api.aws.ccg-ops.com/api"
 CBCS_API_BASE = "https://api.cbcscomics.com"
-DEFAULT_COMIC_DB = "postgresql://dev:devpassword@localhost:5434/comic_grader"
-DEFAULT_GCD_DB = "postgresql://dev:devpassword@localhost:5434/gcd"
+DEFAULT_COMIC_DB = "postgresql://dev@localhost:5434/comic_grader"
+DEFAULT_GCD_DB = "postgresql://dev@localhost:5434/gcd"
 USER_AGENT = "ComicGrader-Census/1.0 (+local aggregate collector)"
 
 CGC_GRADES = (

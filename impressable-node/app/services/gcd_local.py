@@ -34,17 +34,18 @@ class GCDService:
             port = os.getenv("GCD_DB_PORT", "5432")
             name = os.getenv("GCD_DB_NAME", "gcd")
             user = os.getenv("GCD_DB_USER", "postgres")
-            password = os.getenv("GCD_DB_PASSWORD", "postgres")
+            password = os.getenv("GCD_DB_PASSWORD")
             if host:
-                url = f"postgresql://{user}:{password}@{host}:{port}/{name}"
+                auth = f"{user}:{password}" if password else user
+                url = f"postgresql://{auth}@{host}:{port}/{name}"
         if url:
             urls.append(url)
         else:
             urls.extend(
                 [
-                    "postgresql://dev:devpassword@localhost:5434/gcd",
-                    "postgresql://postgres:postgres@localhost:5433/gcd",
-                    "postgresql://postgres:postgres@host.docker.internal:5432/gcd",
+                    "postgresql://dev@localhost:5434/gcd",
+                    "postgresql://postgres@localhost:5433/gcd",
+                    "postgresql://postgres@host.docker.internal:5432/gcd",
                 ]
             )
         self.connection_string = urls[0]

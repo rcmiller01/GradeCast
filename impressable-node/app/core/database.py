@@ -17,9 +17,10 @@ Base = declarative_base()
 
 
 def get_database_url() -> str:
-    """Get database URL from environment or fall back to default."""
+    """Get database URL from environment or fall back to a local default with no password
+    (Postgres then takes it from PGPASSWORD or ~/.pgpass)."""
     return os.getenv(
-        "DATABASE_URL", "postgresql://dev:devpassword@localhost:5432/comic_grader"
+        "DATABASE_URL", "postgresql://dev@localhost:5432/comic_grader"
     )
 
 

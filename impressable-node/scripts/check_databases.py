@@ -3,7 +3,7 @@
 
 from sqlalchemy import create_engine, text
 
-DATABASE_URL = "postgresql://dev:devpassword@localhost:5433/postgres"
+DATABASE_URL = "postgresql://dev@localhost:5433/postgres"
 
 def main():
     engine = create_engine(DATABASE_URL)

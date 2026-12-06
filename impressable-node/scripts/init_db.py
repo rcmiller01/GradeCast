@@ -41,7 +41,7 @@ def main():
     # Initialize database engine
     database_url = os.getenv(
         "DATABASE_URL",
-        "postgresql://dev:devpassword@localhost:5432/comic_grader"
+        "postgresql://dev@localhost:5432/comic_grader"
     )
     print(f"Connecting to: {database_url.split('@')[1]}")  # Don't print password
 

@@ -21,7 +21,7 @@ CORRECTIONS_DB_CONFIG = {
     "port": int(os.getenv("GCD_DB_PORT", "5433")),
     "dbname": os.getenv("GCD_DB_NAME", "gcd"),
     "user": os.getenv("GCD_DB_USER", "postgres"),
-    "password": os.getenv("GCD_DB_PASSWORD", "postgres"),
+    "password": os.getenv("GCD_DB_PASSWORD"),
 }
 
 

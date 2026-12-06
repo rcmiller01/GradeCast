@@ -22,7 +22,7 @@ GCD_DB_CONFIG = {
     "port": int(os.getenv("GCD_DB_PORT", "5434")),
     "dbname": os.getenv("GCD_DB_NAME", "gcd"),
     "user": os.getenv("GCD_DB_USER", "dev"),
-    "password": os.getenv("GCD_DB_PASSWORD", "devpassword"),
+    "password": os.getenv("GCD_DB_PASSWORD"),
 }
 
 

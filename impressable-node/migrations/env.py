@@ -23,7 +23,7 @@ config = context.config
 # Read DATABASE_URL from env, fall back to dev default
 DATABASE_URL = os.getenv(
     "DATABASE_URL",
-    "postgresql://dev:devpassword@localhost:5432/comic_grader",
+    "postgresql://dev@localhost:5432/comic_grader",
 )
 config.set_main_option("sqlalchemy.url", DATABASE_URL)
 
