@@ -44,6 +44,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 # TrustTier is canonical in trust_engine — import from there to avoid duplication.
 from app.services.trust_engine import TrustTier  # noqa: F401 (re-exported)
+from app.core.type_guards import is_strict_number
 
 # ---------------------------------------------------------------------------
 # Public constants
@@ -608,7 +609,7 @@ class MetricsCollector:
         Returns a dict keyed by defect family name.  If ``family`` is given,
         returns a single-entry dict for that family only.
         """
-        if isinstance(family, (int, float)) and window_hours == 168:
+        if is_strict_number(family) and window_hours == 168:
             window_hours = float(family)
             family = None
         records = self._window(window_hours)
@@ -659,7 +660,7 @@ class MetricsCollector:
         window_hours: float = 168,
     ) -> Dict[str, FamilySeverityStats]:
         """Heuristic vs VLM severity disagreement rates, by defect family."""
-        if isinstance(family, (int, float)) and window_hours == 168:
+        if is_strict_number(family) and window_hours == 168:
             window_hours = float(family)
             family = None
         records = self._window(window_hours)
@@ -695,7 +696,7 @@ class MetricsCollector:
         window_hours: float = 168,
     ) -> Dict[str, ReviewBurdenStats]:
         """MEDIUM/LOW trust detections requiring human review, by family."""
-        if isinstance(family, (int, float)) and window_hours == 168:
+        if is_strict_number(family) and window_hours == 168:
             window_hours = float(family)
             family = None
         records = self._window(window_hours)

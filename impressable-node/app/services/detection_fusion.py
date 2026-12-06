@@ -26,6 +26,7 @@ from app.services.defect_class_relationships import (
     family_key_for_class,
 )
 from app.services.trust_engine import AcceptanceConfig
+from app.core.type_guards import is_strict_number
 
 logger = logging.getLogger(__name__)
 
@@ -436,7 +437,7 @@ class ThreeWayFusion:
             vlm_says_no = (
                 yd.get("vlm_rejected")
                 or (
-                    isinstance(vlm_adj, (int, float))
+                    is_strict_number(vlm_adj)
                     and vlm_adj < self.VLM_NEGATIVE_ADJ_THRESHOLD
                 )
             )
@@ -456,7 +457,7 @@ class ThreeWayFusion:
                         yd.get("class_name"),
                         yolo_conf_orig,
                         m2f_quality,
-                        vlm_adj if isinstance(vlm_adj, (int, float)) else 0.0,
+                        vlm_adj if is_strict_number(vlm_adj) else 0.0,
                     )
                 else:
                     dropped += 1

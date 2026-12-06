@@ -24,6 +24,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
+from app.core.type_guards import is_strict_number
+
 
 DINO_REFERENCE_PROPOSAL_SOURCE = "dino_reference_delta"
 DINO_REFERENCE_CLASS_ID = -1
@@ -45,7 +47,7 @@ def _boolish(value: Any, *, default: bool = False) -> bool:
         return default
     if isinstance(value, bool):
         return value
-    if isinstance(value, (int, float)):
+    if is_strict_number(value):
         return bool(value)
     normalized = str(value).strip().lower()
     if normalized in {"1", "true", "t", "yes", "y", "on"}:

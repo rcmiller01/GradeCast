@@ -33,6 +33,7 @@ from enum import Enum
 from typing import Any, Dict, List, Optional, Tuple
 
 from app.services.defect_class_relationships import class_consensus_credit
+from app.core.type_guards import is_strict_int
 
 
 # ---------------------------------------------------------------------------
@@ -478,7 +479,7 @@ class TrustAssigner:
         refutation_score = compute_refutation_score(detection, cfg)
 
         stage_count = detection.get("consensus_count", 0)
-        if not isinstance(stage_count, int):
+        if not is_strict_int(stage_count):
             stage_count = int(stage_count) if stage_count else 0
 
         mask_quality = detection.get("mask_quality_score")

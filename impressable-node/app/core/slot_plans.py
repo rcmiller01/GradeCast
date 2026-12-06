@@ -14,6 +14,7 @@ from app.core.guide_strings import (
     GuideStringValidationError,
     check_plan_coverage,
 )
+from app.core.type_guards import is_strict_int
 
 _SLOT_PLANS_PATH = os.path.join(
     os.path.dirname(__file__), "..", "config", "slot_plans.json"
@@ -112,7 +113,7 @@ def validate_slot_plans(plans: Dict[str, Any], check_catalog: bool = True) -> No
                 )
             guide_keys.add(slot["guide_text_key"])
             order = slot.get("order")
-            if not isinstance(order, int):
+            if not is_strict_int(order):
                 raise SlotPlanValidationError(
                     f"slot_plans: plan '{name}' slot '{sid}' order must be int"
                 )

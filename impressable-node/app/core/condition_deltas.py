@@ -8,6 +8,7 @@ from typing import Dict, List, Optional, Tuple
 from app.core.annotation_schema import BoundingBox
 from app.core.condition_profile import ConditionProfile
 from app.core.defect_mapper import SAHIDetection, get_defect_mapper
+from app.core.type_guards import is_strict_number
 
 DEFAULT_IMAGE_SIZE: Tuple[int, int] = (1000, 1000)
 
@@ -25,9 +26,9 @@ SEVERITY_MAP: Dict[str, float] = {
 def normalize_severity_input(severity: Optional[str | float]) -> float:
     if severity is None:
         return 5.0
-    if isinstance(severity, (int, float)):
+    if is_strict_number(severity):
         return float(severity)
-    token = severity.strip().lower()
+    token = str(severity).strip().lower()
     if token in SEVERITY_MAP:
         return SEVERITY_MAP[token]
     try:

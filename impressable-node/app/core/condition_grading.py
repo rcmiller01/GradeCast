@@ -17,6 +17,7 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
 
 from .condition_profile import ConditionProfile
+from app.core.type_guards import is_strict_number
 
 # ---------------------------------------------------------------------------
 # Rules access. All grading constants live in grading_rules.json. No grading
@@ -796,7 +797,7 @@ def severity_to_rust_band(severity_value) -> str:
             )
         severity_value = inner_sev
     # Bare float (gemma scale)
-    if isinstance(severity_value, (int, float)):
+    if is_strict_number(severity_value):
         return "heavy" if severity_value > 6.5 else (
             "moderate" if severity_value > 3.5 else "light"
         )

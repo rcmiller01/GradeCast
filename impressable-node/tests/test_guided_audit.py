@@ -18,7 +18,7 @@ from alembic.operations import Operations
 from app.core.audit_guide import audit_guide, load_guide
 from app.core.level_grading import LevelItem, grade_levels, load_table
 from app.models.audit import AuditEventCreate, AuditProposalUpsert
-from app.models.db_models import AuditProposal, PremiumGradeRecord
+from app.models.db_models import AuditProposal, CaptureAuditReview, PremiumGradeRecord
 from app.services import capture_audit_queue as queue
 from app.services import capture_result
 from tests.test_capture_result import audit, book, db, lock, store  # noqa: F401  (fixtures and helpers)
@@ -335,6 +335,16 @@ def test_the_operator_can_read_the_median_time_of_completed_audits(db, store):
     assert (summary["completed"], summary["timed"], summary["median_seconds"], summary["p90_seconds"]) == (4, 3, 600, 900)
     assert summary["by_editor"] == {"guided": {"timed": 2, "median_seconds": 450}, "full": {"timed": 1, "median_seconds": 900}}
     assert queue.audit_time_summary(db, user_id="someone-else")["completed"] == 0
+
+
+def test_a_stored_time_of_true_is_not_one_second(db, store):
+    submission, _job = book(db)
+    timed(db, store, submission, 300)
+    review = db.query(CaptureAuditReview).filter(CaptureAuditReview.state == "completed").one()
+    review.snapshot = {**review.snapshot, "active_seconds": True}
+    db.commit()
+    summary = queue.audit_time_summary(db)
+    assert (summary["completed"], summary["timed"], summary["median_seconds"]) == (1, 0, None)
 
 
 def test_the_audit_times_command_prints_the_summary_in_plain_words():

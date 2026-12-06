@@ -19,6 +19,8 @@ import os
 from functools import lru_cache
 from typing import Any, Dict, List, Mapping
 
+from app.core.type_guards import is_strict_int
+
 MIN_BAND = 1
 MAX_BAND = 5
 
@@ -45,7 +47,7 @@ def load_attribute_schema() -> Dict[str, List[Dict[str, Any]]]:
             if not name or name in seen:
                 raise ValueError(f"bad/duplicate attribute name in {family!r}: {name!r}")
             seen.add(name)
-            if not isinstance(attr.get("band_shift"), int):
+            if not is_strict_int(attr.get("band_shift")):
                 raise ValueError(f"{family}.{name}: band_shift must be an int")
             if not str(attr.get("question") or "").strip():
                 raise ValueError(f"{family}.{name}: question is required")

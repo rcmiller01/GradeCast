@@ -35,6 +35,7 @@ from app.services.capture_identity_projection import (
 from app.services.capture_collection import sync_completed_capture_collection
 from app.services.capture_intake import owned_submission
 from app.services.capture_quality import read_failure
+from app.core.type_guards import is_strict_int
 
 
 def latest_job(db, user_id, submission_id):
@@ -438,7 +439,7 @@ def audit_time_summary(db: Session, user_id: str | None = None) -> dict:
         query = query.filter(CaptureAuditReview.user_id == user_id)
     reviews = query.all()
     timed = [(int(review.snapshot["active_seconds"]), (review.snapshot or {}).get("editor") or "unknown")
-             for review in reviews if isinstance((review.snapshot or {}).get("active_seconds"), int)]
+             for review in reviews if is_strict_int((review.snapshot or {}).get("active_seconds"))]
     seconds = sorted(value for value, _editor in timed)
 
     def centile(values: list[int], share: float) -> int | None:

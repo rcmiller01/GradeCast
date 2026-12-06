@@ -42,6 +42,8 @@ from __future__ import annotations
 
 from typing import Dict, FrozenSet, List, Optional, Tuple, Union
 
+from app.core.type_guards import is_strict_int
+
 
 # ─── Canonical taxonomy ─────────────────────────────────────────────────────
 #
@@ -208,7 +210,7 @@ class Taxonomy:
         that is intentionally separate from this canonical taxonomy
         because it accepts richer input).
         """
-        if isinstance(name_or_id, int):
+        if is_strict_int(name_or_id):
             return cls._legacy_id_to_name(name_or_id)
         if not isinstance(name_or_id, str):
             raise TaxonomyError(

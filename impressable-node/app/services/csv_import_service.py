@@ -24,6 +24,7 @@ from app.models.collection_models import (
 from app.services.csv_parsers import parse_csv_smart
 from app.services.gcd_local import GCDService
 from app.services.postgres_collection_adapter import get_collection_service
+from app.core.type_guards import is_strict_int, is_strict_number
 
 
 class CSVImportError(Exception):
@@ -308,7 +309,7 @@ class CSVImportService:
         if "year" in item_data:
             year = item_data["year"]
             if (
-                not isinstance(year, int)
+                not is_strict_int(year)
                 or year < 1900
                 or year > datetime.now().year + 1
             ):
@@ -316,7 +317,7 @@ class CSVImportService:
 
         if "raw_grade" in item_data:
             grade = item_data["raw_grade"]
-            if not isinstance(grade, (int, float)) or grade < 0.1 or grade > 10.0:
+            if not is_strict_number(grade) or grade < 0.1 or grade > 10.0:
                 errors.append(f"Invalid grade: {grade} (must be 0.1-10.0)")
 
         return errors

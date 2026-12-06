@@ -21,6 +21,8 @@ from typing import Any, Dict, List, Mapping, Optional, Sequence
 
 import httpx
 
+from app.core.type_guards import is_strict_number
+
 logger = logging.getLogger(__name__)
 
 JEV_API_URL = "https://api.typesafe.ai/v1/systemone"
@@ -275,5 +277,5 @@ def read_text(read: Mapping[str, Any]) -> str:
         f"{name}={value:.2f}" for name, value in scores.items() if isinstance(value, float)
     )
     confidence = read.get("confidence")
-    conf = f"{confidence:.2f}" if isinstance(confidence, (int, float)) else "n/a"
+    conf = f"{confidence:.2f}" if is_strict_number(confidence) else "n/a"
     return f"Jev read: {read.get('read')} ({conf}); {cues}"

@@ -36,6 +36,7 @@ from app.services.capture_collection import sync_completed_capture_collection
 from app.services.capture_intake import owned_submission
 from app.services import capture_identity, result_email
 from app.services.capture_quality import read_failure
+from app.core.type_guards import is_strict_int
 
 # The families production has no detector for (stain, foxing, surface wear) or covers poorly.
 CHECK_BY_EYE = ["stains", "foxing", "surface wear", "fading", "water damage"]
@@ -96,7 +97,7 @@ def _row(view: str, proposal: dict[str, Any]) -> dict[str, Any] | None:
         "rejected_because": proposal.get("rejectionReason") if status == "rejected" else None,
         "note": (proposal.get("reviewerNote") or None) if status == "noted" else None,
         # Guided audit: more than one defect in the box, and how far off a detached cover is.
-        "count": count if isinstance(count, int) and count > 1 else None,
+        "count": count if is_strict_int(count) and count > 1 else None,
         "state": _STATE_LABELS.get((family, proposal.get("attachmentState"))) if counted else None,
     }
 

@@ -2,6 +2,8 @@ import json
 import os
 from typing import Any, Dict
 
+from app.core.type_guards import is_strict_number
+
 RULES_PATH = os.path.join(
     os.path.dirname(__file__), "..", "config", "grading_rules.json"
 )
@@ -59,7 +61,7 @@ def _validate_rules(rules: Dict[str, Any]):
     for pq, details in rules["page_quality"].items():
         if "score_cap" not in details:
             raise ValueError(f"Page quality {pq} missing score_cap")
-        if not isinstance(details["score_cap"], (int, float)):
+        if not is_strict_number(details["score_cap"]):
             raise ValueError(f"Page quality {pq} score_cap must be a number")
 
     # Validate defects
