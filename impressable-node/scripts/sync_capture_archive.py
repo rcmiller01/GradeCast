@@ -1,11 +1,18 @@
 #!/usr/bin/env python3
-"""Pull byte-exact capture bundles to a Mac replica and post receipts."""
+"""Pull byte-exact capture bundles to a Mac replica and post receipts.
+
+Deletes come the other way: the node serves a tombstone for each book it deleted (Delete forever,
+the 30-day purge, account deletion). The replica removes ``submissions/<id>/`` and posts a receipt,
+which the node keeps as proof. That runs on every pass, even when a book fails to sync.
+"""
 
 from __future__ import annotations
 
 import hashlib
 import json
 import os
+import re
+import shutil
 import sys
 import urllib.error
 import urllib.request
@@ -18,6 +25,8 @@ TOKEN = os.getenv("CAPTURE_SYNC_TOKEN", "")
 REPLICA_ID = os.getenv("CAPTURE_REPLICA_ID", "mac-dev-replica")
 REPLICA_DIR_RAW = os.getenv("CAPTURE_REPLICA_DIR", "")
 REPLICA_DIR = Path(REPLICA_DIR_RAW).expanduser()
+# A submission id is a UUID. Anything else (a path, "..") is refused before it reaches the disk.
+SUBMISSION_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]{0,63}")
 
 
 def request(path: str, method: str = "GET", payload: dict | None = None) -> bytes:
@@ -99,11 +108,43 @@ def sync_submission(summary: dict) -> None:
     print(f"protected {submission_id}: {object_count} objects, {total_bytes} bytes")
 
 
-def main() -> int:
-    if not BASE_URL.startswith(("https://", "http://127.0.0.1", "http://localhost")):
-        raise SystemExit("CAPTURE_SYNC_BASE_URL must use HTTPS or loopback HTTP")
-    if len(TOKEN.encode()) < 32 or not REPLICA_DIR_RAW:
-        raise SystemExit("CAPTURE_SYNC_TOKEN and CAPTURE_REPLICA_DIR are required")
+def remove_submission(submission_id: str) -> int:
+    """Delete the replica's copy of one submission. Returns how many files it held (0 if none)."""
+    if not isinstance(submission_id, str) or not SUBMISSION_ID.fullmatch(submission_id):
+        raise RuntimeError(f"refusing to delete: {submission_id!r} is not a plain submission id")
+    root = REPLICA_DIR / "submissions" / submission_id
+    if root.is_symlink():
+        raise RuntimeError(f"refusing to delete: {root} is a link")
+    if not root.exists():
+        return 0
+    files = sum(1 for path in root.rglob("*") if path.is_file() or path.is_symlink())
+    shutil.rmtree(root)
+    if root.exists():
+        raise RuntimeError(f"replica copy still present at {root}")
+    return files
+
+
+def apply_deletions() -> int:
+    """Remove every book the node deleted and confirm each. Returns how many were confirmed."""
+    confirmed: set[str] = set()
+    while True:
+        waiting = json.loads(request("/capture-sync/deletions?limit=200"))["deletions"]
+        if not waiting:
+            return len(confirmed)
+        for item in waiting:
+            if item["deletion_id"] in confirmed:
+                raise RuntimeError("capture sync server still lists a deletion it confirmed")
+            files = remove_submission(item["submission_id"])
+            request(item["receipt_path"], method="POST", payload={
+                "replica_id": REPLICA_ID,
+                "files_removed": files,
+                "verified_at": datetime.now(timezone.utc).isoformat(),
+            })
+            confirmed.add(item["deletion_id"])
+            print(f"deleted {item['submission_id']}: {files} files")
+
+
+def sync_pending() -> None:
     # Drain pending inventory, rather than repeatedly selecting the first 200
     # already-protected rows and starving later books. A newly ingested result
     # clears protected_at and is eligible for a subsequent receipt.
@@ -116,6 +157,19 @@ def main() -> int:
             break
         for submission in pending:
             sync_submission(submission)
+
+
+def main() -> int:
+    if not BASE_URL.startswith(("https://", "http://127.0.0.1", "http://localhost")):
+        raise SystemExit("CAPTURE_SYNC_BASE_URL must use HTTPS or loopback HTTP")
+    if len(TOKEN.encode()) < 32 or not REPLICA_DIR_RAW:
+        raise SystemExit("CAPTURE_SYNC_TOKEN and CAPTURE_REPLICA_DIR are required")
+    try:
+        sync_pending()
+    finally:
+        # After the sync, so a book deleted while it was being pulled goes too; and even when a
+        # sync failed, so one bad book never holds back a delete.
+        apply_deletions()
     return 0
 
 

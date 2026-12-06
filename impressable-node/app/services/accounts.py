@@ -375,9 +375,10 @@ def delete_account(db: Session, store, sub: str, reason: str = "self") -> dict:
 
     Refused for an operator and while one of the account's books is being graded. The files go
     first: if anything fails after that, the rows are still there and the request can be repeated,
-    whereas rows gone and files left would strand photos nobody can reach to delete.
+    whereas rows gone and files left would strand photos nobody can reach to delete. Copies on the
+    Mac replica are removed by the replica, from the tombstones written here (``capture_replica_deletions``).
     """
-    from app.services import apple_grants
+    from app.services import apple_grants, capture_replica_deletions
     from app.services.capture_intake import _opaque_user_key
 
     user = db.query(User).filter(User.sub == sub).with_for_update().first()
@@ -394,6 +395,10 @@ def delete_account(db: Session, store, sub: str, reason: str = "self") -> dict:
     manual_apple_revocation = apple_grants.revoke_for_account(db, user.id)
     remember_allowance(db, user)        # the one thing kept: a number under a one-way code of the email
     storage_key = _opaque_user_key(user.sub)
+    # The Mac replica's copies go too: a tombstone per book, which the replica applies and confirms.
+    submissions = tables["capture_submissions"]
+    capture_replica_deletions.record(db, db.execute(select(submissions.c.user_id, submissions.c.id).where(
+        submissions.c.user_id.in_(theirs))).all(), "account_deleted")
     keys = set(store.list_keys(f"users/{storage_key}/"))
     for table, columns in (("capture_assets", ("object_key",)), ("capture_artifacts", ("object_key",)),
                            ("capture_jobs", ("manifest_object_key", "result_object_key", "durable_result_object_key"))):

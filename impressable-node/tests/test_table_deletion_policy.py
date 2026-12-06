@@ -34,6 +34,8 @@ ACCOUNT_DELETED_BY_HAND = {
 ACCOUNT_NOT_PERSONAL = {
     "account_deletions": "the record of a deletion: an opaque storage key, counts and the reason",
     "allowance_memory": "kept on purpose: the books used, under a one-way code of the email",
+    "capture_replica_deletions": "kept on purpose: tombstones the Mac replica applies, then the proof it "
+                                 "did; a capture id and the one-way storage key",
     "backup_runs": "nightly backup reports",
     "watch_alerts": "service health alerts",
     "service_switches": "operator switches; changed_by is an operator",
@@ -67,6 +69,13 @@ def test_account_listings_are_current_and_backed_by_code():
     source = inspect.getsource(accounts.delete_account)
     unnamed = sorted(name for name in ACCOUNT_DELETED_BY_HAND if f'"{name}"' not in source)
     assert not unnamed, f"{unnamed}: listed as deleted by hand, but delete_account() never names them"
+
+
+def test_replica_tombstones_outlive_the_deletes_that_write_them():
+    """Both deletes write a tombstone, then sweep. An account id or a foreign key on the tombstone
+    table would let that sweep remove the tombstone before the Mac replica has seen it."""
+    table = TABLES["capture_replica_deletions"]
+    assert not _swept_by_account_delete(table) and not table.foreign_keys
 
 
 # --- permanent comic deletion --------------------------------------------------------------------

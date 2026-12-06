@@ -135,7 +135,7 @@ def test_service_routes_fail_closed_without_their_secret(strict):
             assert response.status_code in (401, 503), (route.path, response.status_code)
         else:                                  # the Stripe webhook with no Stripe keys does nothing
             assert response.json() == {"status": "demo_mode"}
-    assert seen == 7
+    assert seen == 9                           # 7 before the replica deletion routes (2026-12-05)
 
 
 def test_an_ordinary_account_cannot_see_operator_routes(strict):

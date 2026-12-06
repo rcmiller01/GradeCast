@@ -1910,6 +1910,37 @@ class CaptureReplicationReceipt(Base):
     )
 
 
+class CaptureReplicaDeletion(Base):
+    """A captured book the node deleted, which the Mac replica must delete too (migration 043).
+
+    Written in the same transaction as the delete (``capture_replica_deletions.record``), for every
+    book the replica may hold. The sync API serves the ones not yet confirmed; the replica removes
+    its folder for the submission and posts a receipt, recorded here (``replica_id``,
+    ``files_removed``, ``confirmed_at``). It names no one: ``owner_key`` is the one-way storage key,
+    and there is no ``user_id`` column and no foreign key, so neither account deletion nor the
+    comic purge removes the tombstone they have just written.
+    """
+
+    __tablename__ = "capture_replica_deletions"
+
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    submission_id = Column(String(36), nullable=False)
+    owner_key = Column(String(64), nullable=False, index=True)
+    reason = Column(String(20), nullable=False)      # comic_deleted | account_deleted
+    deleted_at = Column(DateTime(timezone=True), nullable=False)
+    replica_id = Column(String(100), nullable=True)
+    files_removed = Column(Integer, nullable=True)
+    confirmed_at = Column(DateTime(timezone=True), nullable=True)
+
+    __table_args__ = (
+        UniqueConstraint("submission_id", name="uq_capture_replica_deletions_submission_id"),
+        CheckConstraint(
+            "reason IN ('comic_deleted', 'account_deleted')",
+            name="ck_capture_replica_deletions_reason",
+        ),
+    )
+
+
 class CaptureResultEmail(Base):
     """The one email a capture job may send its owner when it ends (alpha plan M2.3, migration 035).
 

@@ -231,6 +231,14 @@ class ReplicationReceiptInput(BaseModel):
     verified_at: datetime
 
 
+class ReplicaDeletionReceiptInput(BaseModel):
+    """The replica removed its copy of a deleted book (``files_removed`` may be 0: it never had one)."""
+
+    replica_id: str = Field(min_length=1, max_length=100)
+    files_removed: IntNotBool = Field(ge=0)
+    verified_at: datetime
+
+
 class ReplicationReceiptView(BaseModel):
     submission_id: str
     state: str

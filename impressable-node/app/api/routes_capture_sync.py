@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.limiter import limiter
-from app.models.capture import ReplicationReceiptInput, ReplicationReceiptView
+from app.models.capture import ReplicaDeletionReceiptInput, ReplicationReceiptInput, ReplicationReceiptView
 from app.models.db_models import (
     CaptureArtifact,
     CaptureAsset,
@@ -18,7 +18,7 @@ from app.models.db_models import (
     CaptureJob,
     CaptureSubmission,
 )
-from app.services import capture_intake
+from app.services import capture_intake, capture_replica_deletions
 from app.services.capture_object_store import CaptureObjectStore, get_capture_object_store
 from app.services.capture_quality import read_failure
 
@@ -265,3 +265,52 @@ async def replica_receipt(
     return capture_intake.record_replication_receipt(
         db, store, user_id, submission_id, payload
     )
+
+
+@router.get("/deletions")
+@limiter.limit("120/minute")
+async def list_replica_deletions(
+    request: Request,
+    response: Response,
+    limit: int = Query(200, ge=1, le=500),
+    user_id: str = Depends(_sync_user),
+    db: Session = Depends(get_db),
+):
+    """Books the node deleted whose replica copy is not yet confirmed gone, oldest first."""
+    _no_store(response)
+    return {
+        "deletions": [
+            {
+                "deletion_id": item.id,
+                "submission_id": item.submission_id,
+                "reason": item.reason,
+                "deleted_at": item.deleted_at,
+                "receipt_path": f"/capture-sync/deletions/{item.id}/receipt",
+            }
+            for item in capture_replica_deletions.pending(db, user_id, limit)
+        ]
+    }
+
+
+@router.post("/deletions/{deletion_id}/receipt")
+@limiter.limit("120/minute")
+async def replica_deletion_receipt(
+    request: Request,
+    response: Response,
+    deletion_id: str,
+    payload: ReplicaDeletionReceiptInput,
+    user_id: str = Depends(_sync_user),
+    db: Session = Depends(get_db),
+):
+    """The replica removed its copy. Recorded on the tombstone as the node's proof."""
+    _no_store(response)
+    row = capture_replica_deletions.confirm(
+        db, user_id, deletion_id, payload.replica_id, payload.files_removed, payload.verified_at
+    )
+    return {
+        "deletion_id": row.id,
+        "submission_id": row.submission_id,
+        "replica_id": row.replica_id,
+        "files_removed": row.files_removed,
+        "confirmed_at": row.confirmed_at,
+    }

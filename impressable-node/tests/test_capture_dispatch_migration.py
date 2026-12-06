@@ -18,9 +18,10 @@ def test_dispatch_migration_follows_existing_release_chain():
     config = Config()
     config.set_main_option("script_location", str(ROOT / "migrations"))
     scripts = ScriptDirectory.from_config(config)
-    assert scripts.get_heads() == ["042_apple_revocation"]
+    assert scripts.get_heads() == ["043_capture_replica_deletions"]
     revisions = list(scripts.walk_revisions(base="014_mobile_capture_intake", head="heads"))
     assert [revision.revision for revision in revisions] == [
+        "043_capture_replica_deletions",
         "042_apple_revocation",
         "041_google_handoff_hd",
         "040_oauth_identities",

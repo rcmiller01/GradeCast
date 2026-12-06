@@ -31,13 +31,19 @@ def test_sync_drains_more_than_one_pending_page(sync, monkeypatch):
         seen.append(item["submission_id"])
         pending.remove(item)
 
+    deletes = []
     monkeypatch.setattr(sync, "request", request)
     monkeypatch.setattr(sync, "sync_submission", replicate)
+    monkeypatch.setattr(sync, "apply_deletions", lambda: deletes.append(1))
     assert sync.main() == 0
     assert len(seen) == len(set(seen)) == 205
+    assert deletes == [1]                       # deletes are applied once, after the sync
 
 
 def test_sync_rejects_old_server_instead_of_looping_forever(sync, monkeypatch):
+    deletes = []
     monkeypatch.setattr(sync, "request", lambda path: b'{"submissions":[{"state":"protected"}]}')
+    monkeypatch.setattr(sync, "apply_deletions", lambda: deletes.append(1))
     with pytest.raises(RuntimeError, match="independent protection state"):
         sync.main()
+    assert deletes == [1]                       # a failed sync never holds back a delete

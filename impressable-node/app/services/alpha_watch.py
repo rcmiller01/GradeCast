@@ -4,8 +4,9 @@ It answers the plan's "alerts for worker down, oldest queued job, spend and disk
 backup, which the plan's stop rule names ("pause if a backup fails twice running").
 
 - ``readings(db)``: the job queue in the database and in Redis, today's hosted jobs against the daily
-  cap, jobs that died in the last day, free disk space, and what the nightly backup reported about
-  itself (``backup_runs``, written by ``scripts/record_backup.py``).
+  cap, jobs that died in the last day, free disk space, what the nightly backup reported about
+  itself (``backup_runs``, written by ``scripts/record_backup.py``), and deleted books whose copy on
+  the Mac replica is not yet confirmed gone (``capture_replica_deletions``).
 - ``findings(readings)``: the short list of things that need attention.
 - ``run_once(session_factory)``: compares the findings with what was said before (``watch_alerts``) and
   sends an alert when a problem starts, a reminder every ``WATCH_REPEAT_HOURS`` while it lasts, and one
@@ -32,7 +33,8 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.models.db_models import BackupRun, CaptureJob, WatchAlert
-from app.services import hosted_limits, intake_switch, job_store, problem_reports, result_email
+from app.services import (capture_replica_deletions, hosted_limits, intake_switch, job_store, problem_reports,
+                          result_email)
 
 logger = logging.getLogger(__name__)
 
@@ -141,6 +143,7 @@ def readings(db: Session) -> dict:
         "backup": _backup(db, now),
         "result_emails": result_email.watch_reading(db, now),
         "problem_reports": problem_reports.watch_reading(db, now),
+        "replica_deletions": capture_replica_deletions.watch_reading(db, now),
     }
 
 
@@ -194,6 +197,14 @@ def findings(reading: dict) -> list:
         waited = f", the oldest for {int(reports['oldest_hours'])} hour(s)" if reports.get("oldest_hours") else ""
         add("problem_reports_unread", "A tester reported a problem",
             f"{reports['unread']} problem report(s) waiting to be read{waited}. Read them in Settings, under Problem reports.")
+
+    deletions = reading.get("replica_deletions") or {}
+    if (deletions.get("overdue") or 0) > 0:
+        # Counts and an age only: which book and whose stay off the phone.
+        add("replica_deletions_stalled", "Deleted books are still on the Mac",
+            f"{deletions['overdue']} deleted book(s) have waited more than "
+            f"{int(capture_replica_deletions.overdue_after_hours())} hours for the Mac replica to remove its copy, "
+            f"the oldest for {int(deletions['oldest_hours'] or 0)} hours. Is the capture sync running on the Mac?")
 
     backup = reading.get("backup") or {"configured": False}
     if backup.get("free_gb") is not None and backup["free_gb"] < _number("WATCH_DISK_MIN_FREE_GB", 20) and not low:

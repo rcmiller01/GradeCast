@@ -21,6 +21,7 @@ from sqlalchemy import delete, func, or_, select, tuple_
 
 from app.core.database import get_db_session
 from app.models import db_models
+from app.services import capture_replica_deletions
 from app.models.db_models import (
     CaptureArtifact, CaptureAsset, CaptureJob, CaptureSubmission, Collection, CollectionEvent, MarketValueMatch,
     MarketValueReading,
@@ -302,7 +303,9 @@ def _delete_comics(db, rows):
 
     The stored photos go first, as in account deletion: if anything fails after that, the rows are
     still there and the purge runs again. Kept on purpose: ``hosted_book_ledger`` (books used count
-    against the allowance) and ``problem_reports`` (already sent to the operator).
+    against the allowance) and ``problem_reports`` (already sent to the operator). The Mac replica's
+    copy of a book is removed by the replica itself, from the tombstone written here
+    (``capture_replica_deletions``).
     """
     for start in range(0, len(rows), _PURGE_BATCH):
         batch = rows[start:start + _PURGE_BATCH]
@@ -315,6 +318,8 @@ def _delete_comics(db, rows):
         owner_of = {str(row.id): row.user_id for row in batch}
         book_keys = sorted({(owner_of[item], sid) for item, sid in books.items() if sid not in shared})
         if book_keys:
+            # The Mac replica's copy goes too: a tombstone it applies and confirms (same transaction).
+            capture_replica_deletions.record(db, book_keys, "comic_deleted")
             files, store = _book_files(db, book_keys)
             for key in sorted(files):
                 store.delete(key)

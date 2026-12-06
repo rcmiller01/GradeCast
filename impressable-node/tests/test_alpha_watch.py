@@ -53,6 +53,7 @@ def test_a_healthy_service_raises_nothing():
     ({"disks": [{"path": "/data", "free_gb": 400.0, "free_percent": 62.0}, {"path": "/backups", "free_gb": 6.0, "free_percent": 4.0}]}, "disk_low"),
     ({"backup": {"configured": True, "age_hours": 40.0, "last_ok": True, "consecutive_failures": 0}}, "backup_stale"),
     ({"backup": {"configured": True, "age_hours": 5.0, "last_ok": False, "consecutive_failures": 2}}, "backup_failing"),
+    ({"replica_deletions": {"unconfirmed": 2, "overdue": 1, "oldest_hours": 30.0}}, "replica_deletions_stalled"),
 ])
 def test_each_condition_is_noticed(change, key):
     assert keys({**HEALTHY, **change}) == [key]
