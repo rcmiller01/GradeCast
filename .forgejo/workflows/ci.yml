@@ -1,4 +1,5 @@
-# GradeCast checks: the backend suite, the web suite, the Android unit tests and the route lint.
+# GradeCast checks: the backend suite, the web suite, the Android unit tests, the route lint, the
+# stale-noqa lint and ESLint.
 # Forgejo Actions only (no GitHub Actions). Kept in comic_grader at public/.forgejo/workflows/ci.yml
 # and built to .forgejo/workflows/ci.yml in GradeCast by scripts/public/build_public_tree.py.
 name: GradeCast checks
@@ -74,6 +75,12 @@ jobs:
       - name: Lint — no future annotations in routes
         run: sh ../scripts/lint_no_future_annotations.sh
 
+      # Only RUF100 (a noqa that suppresses nothing) fails; see the script's docstring.
+      - name: Lint — no stale noqa
+        run: |
+          pip install ruff==0.17.6
+          python ../scripts/lint_unused_noqa.py
+
   web-tests:
     name: Web Tests and Build
     runs-on: comic-linux
@@ -100,6 +107,10 @@ jobs:
 
       - name: TypeScript check
         run: npx tsc -b
+
+      # Errors fail the run; warnings do not.
+      - name: ESLint
+        run: npm run lint
 
       - name: Sign-in build guard
         run: node --test scripts/test-auth-build-guard.mjs
