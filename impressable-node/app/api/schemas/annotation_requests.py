@@ -3,6 +3,7 @@
 from typing import List, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
+from app.core.type_guards import FloatNotBool
 
 
 class AnnotationCreate(BaseModel):
@@ -27,7 +28,7 @@ class AnnotationCreate(BaseModel):
     defect_type: str = Field(
         ..., alias="defectType", min_length=1, description="Single defect type"
     )
-    bbox: List[float] = Field(
+    bbox: List[FloatNotBool] = Field(
         ...,
         min_length=4,
         max_length=4,

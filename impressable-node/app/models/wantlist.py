@@ -10,6 +10,7 @@ from enum import Enum
 from typing import Any, Dict, List, Optional
 
 from pydantic import BaseModel, Field
+from app.core.type_guards import FloatNotBool, IntNotBool
 
 # =============================================================================
 # Enums
@@ -64,8 +65,8 @@ class WantlistFilters(BaseModel):
     listing_type: ListingType = ListingType.any
     exclude_lots: bool = True  # Exclude multi-comic lots
     include_lots: bool = False  # Include only lots
-    max_shipping: Optional[float] = None  # Max shipping cost
-    seller_feedback_min: Optional[int] = None  # Minimum seller feedback score
+    max_shipping: Optional[FloatNotBool] = None  # Max shipping cost
+    seller_feedback_min: Optional[IntNotBool] = None  # Minimum seller feedback score
     exclude_international: bool = False
     keywords_include: List[str] = []  # Must contain these words
     keywords_exclude: List[str] = []  # Must NOT contain these words

@@ -5,6 +5,7 @@ from pathlib import Path
 from pydantic import BaseModel
 from sqlalchemy import JSON, Column, Float, Integer, String, create_engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
+from app.core.type_guards import FloatNotBool
 
 # Database setup
 DB_PATH = Path.home() / ".impressable" / "config.db"
@@ -33,14 +34,14 @@ Base.metadata.create_all(bind=engine)
 
 # Pydantic Models for API
 class PricingSettings(BaseModel):
-    press_cost: float = 0.0
-    grading_fee: float = 0.0
-    min_roi_threshold: float = 0.0
+    press_cost: FloatNotBool = 0.0
+    grading_fee: FloatNotBool = 0.0
+    min_roi_threshold: FloatNotBool = 0.0
 
 
 class ThresholdSettings(BaseModel):
-    defect_confidence_min: float = 0.4
-    pressability_confidence_min: float = 0.5
+    defect_confidence_min: FloatNotBool = 0.4
+    pressability_confidence_min: FloatNotBool = 0.5
 
 
 class UserConfig(BaseModel):

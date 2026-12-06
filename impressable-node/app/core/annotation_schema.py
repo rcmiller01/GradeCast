@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any, ClassVar, Dict, List, Mapping
 
 from pydantic import BaseModel, Field, field_validator, model_validator
+from app.core.type_guards import FloatNotBool
 
 DEFAULT_DATASET_VERSION = "v0.1_phase0"
 
@@ -15,10 +16,10 @@ DEFAULT_DATASET_VERSION = "v0.1_phase0"
 class LocationROI(BaseModel):
     """Normalized region-of-interest with coordinates expressed in [0, 1]."""
 
-    x: float = Field(ge=0.0, le=1.0)
-    y: float = Field(ge=0.0, le=1.0)
-    width: float = Field(gt=0.0, le=1.0)
-    height: float = Field(gt=0.0, le=1.0)
+    x: FloatNotBool = Field(ge=0.0, le=1.0)
+    y: FloatNotBool = Field(ge=0.0, le=1.0)
+    width: FloatNotBool = Field(gt=0.0, le=1.0)
+    height: FloatNotBool = Field(gt=0.0, le=1.0)
 
     @model_validator(mode="after")
     def validate_bounds(self) -> "LocationROI":
@@ -30,10 +31,10 @@ class LocationROI(BaseModel):
 class BoundingBox(BaseModel):
     """Absolute pixel-space bounding box."""
 
-    x_min: float = Field(ge=0.0)
-    y_min: float = Field(ge=0.0)
-    x_max: float = Field(gt=0.0)
-    y_max: float = Field(gt=0.0)
+    x_min: FloatNotBool = Field(ge=0.0)
+    y_min: FloatNotBool = Field(ge=0.0)
+    x_max: FloatNotBool = Field(gt=0.0)
+    y_max: FloatNotBool = Field(gt=0.0)
 
     @model_validator(mode="after")
     def validate_bounds(self) -> "BoundingBox":
@@ -63,7 +64,7 @@ class AtomicDefect(BaseModel):
     severity: str | None = Field(
         default=None, description="Severity level: minor, moderate, major, critical"
     )
-    confidence: float = Field(ge=0.0, le=1.0, description="Detection confidence score")
+    confidence: FloatNotBool = Field(ge=0.0, le=1.0, description="Detection confidence score")
 
     # Spatial information
     bbox: BoundingBox | None = Field(
@@ -91,10 +92,10 @@ class AtomicDefect(BaseModel):
         default=None,
         description="Safety level for pressing: low, medium, high, professional_only",
     )
-    expected_grade_delta_min: float = Field(
+    expected_grade_delta_min: FloatNotBool = Field(
         default=0.0, description="Minimum expected grade improvement"
     )
-    expected_grade_delta_max: float = Field(
+    expected_grade_delta_max: FloatNotBool = Field(
         default=0.0, description="Maximum expected grade improvement"
     )
 

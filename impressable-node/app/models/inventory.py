@@ -10,6 +10,7 @@ from enum import Enum
 from typing import Any, Dict, List, Optional
 
 from pydantic import BaseModel, Field
+from app.core.type_guards import FloatNotBool, IntNotBool
 
 # =============================================================================
 # Enums
@@ -58,9 +59,9 @@ class InventoryImage(BaseModel):
     url: Optional[str] = None  # Remote URL if uploaded
     local_path: Optional[str] = None  # Local path if not yet uploaded
     role: str = "front"  # front, back, interior, closeup, etc.
-    order: int = 0
-    width: Optional[int] = None
-    height: Optional[int] = None
+    order: IntNotBool = 0
+    width: Optional[IntNotBool] = None
+    height: Optional[IntNotBool] = None
 
 
 class ConditionProfile(BaseModel):
@@ -75,20 +76,20 @@ class ConditionProfile(BaseModel):
     non_pressable_defects: List[str] = []
     pressing_recommended: bool = False
     potential_grade: Optional[str] = None
-    confidence: float = 0.0
+    confidence: FloatNotBool = 0.0
 
 
 class OwnerMetadata(BaseModel):
     """Owner/acquisition information."""
 
-    purchase_price: Optional[float] = None
+    purchase_price: Optional[FloatNotBool] = None
     purchase_date: Optional[datetime] = None
     acquisition_source: Optional[str] = None  # lcs, ebay, convention, etc.
     cert_number: Optional[str] = None  # CGC/CBCS cert if graded
     notes: Optional[str] = None
     location: Optional[str] = None  # Storage location
     for_sale: bool = False
-    asking_price: Optional[float] = None
+    asking_price: Optional[FloatNotBool] = None
 
 
 class InventoryItem(BaseModel):
@@ -188,14 +189,14 @@ class ChannelConnection(BaseModel):
 class ListingPricing(BaseModel):
     """Pricing information for a listing."""
 
-    price: float
+    price: FloatNotBool
     currency: str = "USD"
     price_type: str = "fixed"  # fixed, auction
-    starting_bid: Optional[float] = None  # For auctions
-    reserve_price: Optional[float] = None
+    starting_bid: Optional[FloatNotBool] = None  # For auctions
+    reserve_price: Optional[FloatNotBool] = None
     best_offer_enabled: bool = False
-    best_offer_auto_accept: Optional[float] = None
-    best_offer_auto_decline: Optional[float] = None
+    best_offer_auto_accept: Optional[FloatNotBool] = None
+    best_offer_auto_decline: Optional[FloatNotBool] = None
 
 
 class ListingShipping(BaseModel):
@@ -203,11 +204,11 @@ class ListingShipping(BaseModel):
 
     template_id: Optional[str] = None  # Provider's shipping template
     domestic_service: Optional[str] = None
-    domestic_cost: Optional[float] = None
+    domestic_cost: Optional[FloatNotBool] = None
     international_service: Optional[str] = None
-    international_cost: Optional[float] = None
-    handling_time: int = 1  # Days
-    package_weight_oz: float = 8.0
+    international_cost: Optional[FloatNotBool] = None
+    handling_time: IntNotBool = 1  # Days
+    package_weight_oz: FloatNotBool = 8.0
     free_shipping: bool = False
 
 
@@ -290,8 +291,8 @@ class ListingTemplate(BaseModel):
 
     # Default pricing
     pricing_strategy: str = "market"  # market, fixed, markup_percent
-    markup_percent: float = 10.0
-    minimum_price: float = 5.0
+    markup_percent: FloatNotBool = 10.0
+    minimum_price: FloatNotBool = 5.0
 
     # Default shipping
     shipping: ListingShipping = Field(default_factory=ListingShipping)

@@ -40,6 +40,7 @@ from app.services import recently_deleted
 from app.services import wanted_comics
 from app.services.postgres_collection_adapter import get_collection_service
 from app.services.usage_service import get_usage_service
+from app.core.type_guards import IntNotBool
 
 logger = logging.getLogger(__name__)
 
@@ -165,9 +166,9 @@ class WantedComic(BaseModel):
     title: str = Field(min_length=1, max_length=300)
     issue_number: str = Field(default="", max_length=30)
     publisher: str = Field(default="", max_length=200)
-    year: Optional[int] = Field(default=None, ge=1800, le=2100)
+    year: Optional[IntNotBool] = Field(default=None, ge=1800, le=2100)
     variant: Optional[str] = Field(default=None, max_length=200)
-    gcd_issue_id: Optional[int] = Field(default=None, ge=1)
+    gcd_issue_id: Optional[IntNotBool] = Field(default=None, ge=1)
     notes: Optional[str] = Field(default=None, max_length=10_000)
 
     @field_validator("title")

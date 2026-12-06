@@ -24,6 +24,7 @@ from app.models.wantlist import (
     WantlistFilters,
     WantlistRule,
 )
+from app.core.type_guards import FloatNotBool
 
 router = APIRouter(prefix="/wantlist", tags=["Wantlist"])
 
@@ -49,7 +50,7 @@ class CreateWantlistRuleRequest(BaseModel):
     publisher: Optional[str] = None
     variant_type: Optional[str] = None
     variant_flags: List[str] = []
-    max_buy_price: float
+    max_buy_price: FloatNotBool
     currency: str = "USD"
     include_shipping: bool = True
     filters: Optional[WantlistFilters] = None
@@ -61,7 +62,7 @@ class CreateWantlistRuleRequest(BaseModel):
 class UpdateWantlistRuleRequest(BaseModel):
     """Request to update a wantlist rule."""
 
-    max_buy_price: Optional[float] = None
+    max_buy_price: Optional[FloatNotBool] = None
     include_shipping: Optional[bool] = None
     filters: Optional[WantlistFilters] = None
     marketplaces: Optional[List[MarketplaceProvider]] = None

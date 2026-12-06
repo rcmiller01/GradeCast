@@ -19,6 +19,7 @@ from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
+from app.core.type_guards import FloatNotBool, IntNotBool
 
 logger = logging.getLogger(__name__)
 
@@ -46,12 +47,12 @@ class COCOAnnotation(BaseModel):
     """Single defect annotation in COCO format"""
 
     defect_type: str = Field(..., description="Defect type (e.g., corner_crease)")
-    bbox: List[float] = Field(
+    bbox: List[FloatNotBool] = Field(
         ..., min_length=4, max_length=4, description="[x, y, width, height]"
     )
-    severity: int = Field(..., ge=1, le=10, description="Severity score 1-10")
+    severity: IntNotBool = Field(..., ge=1, le=10, description="Severity score 1-10")
     description: Optional[str] = Field(None, description="Defect description")
-    confidence: float = Field(
+    confidence: FloatNotBool = Field(
         1.0,
         ge=0.0,
         le=1.0,

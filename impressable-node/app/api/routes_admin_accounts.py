@@ -12,6 +12,7 @@ from app.core.auth import get_current_user
 from app.core.database import get_db
 from app.core.limiter import limiter
 from app.services import accounts, intake_switch
+from app.core.type_guards import IntNotBool
 
 router = APIRouter(prefix="/admin", tags=["Admin Accounts"])
 
@@ -22,7 +23,7 @@ class PauseRequest(BaseModel):
 
 class InviteCreate(BaseModel):
     label: Optional[str] = Field(None, max_length=200)
-    expires_in_days: Optional[int] = Field(accounts.INVITE_DEFAULT_DAYS, ge=1, le=365)
+    expires_in_days: Optional[IntNotBool] = Field(accounts.INVITE_DEFAULT_DAYS, ge=1, le=365)
 
 
 def _private(response: Response) -> None:

@@ -16,6 +16,7 @@ from enum import Enum
 from typing import Any, Dict, List, Optional
 
 from pydantic import BaseModel, Field
+from app.core.type_guards import FloatNotBool, IntNotBool
 
 
 class CollectionState(str, Enum):
@@ -327,10 +328,10 @@ class CollectionItemCreate(BaseModel):
     title: str
     issue_number: str = ""
     publisher: str = ""
-    year: Optional[int] = None
-    volume: Optional[int] = None
+    year: Optional[IntNotBool] = None
+    volume: Optional[IntNotBool] = None
     variant: Optional[str] = None
-    gcd_issue_id: Optional[int] = None
+    gcd_issue_id: Optional[IntNotBool] = None
     state: CollectionState = CollectionState.OWNED
     notes: Optional[str] = None
     tags: List[str] = Field(default_factory=list)
@@ -342,10 +343,10 @@ class CollectionItemUpdate(BaseModel):
     title: Optional[str] = None
     issue_number: Optional[str] = None
     publisher: Optional[str] = None
-    year: Optional[int] = None
-    volume: Optional[int] = None
+    year: Optional[IntNotBool] = None
+    volume: Optional[IntNotBool] = None
     variant: Optional[str] = None
-    gcd_issue_id: Optional[int] = None
+    gcd_issue_id: Optional[IntNotBool] = None
     state: Optional[CollectionState] = None
     notes: Optional[str] = None
     tags: Optional[List[str]] = None
@@ -355,12 +356,12 @@ class OwnedDetailsCreate(BaseModel):
     """Request model for owned item details."""
 
     acquisition_date: Optional[date] = None
-    acquisition_cost: Optional[float] = None
+    acquisition_cost: Optional[FloatNotBool] = None
     acquisition_source: AcquisitionSource = AcquisitionSource.OTHER
     acquisition_notes: Optional[str] = None
-    raw_grade: Optional[float] = None
+    raw_grade: Optional[FloatNotBool] = None
     is_slabbed: bool = False
-    slab_grade: Optional[float] = None
+    slab_grade: Optional[FloatNotBool] = None
     slab_company: Optional[str] = None
     slab_cert_number: Optional[str] = None
     slab_service: Optional[str] = None
@@ -370,7 +371,7 @@ class OwnedDetailsCreate(BaseModel):
     label_restoration: Optional[str] = None
     label_variant_notes: List[str] = Field(default_factory=list)
     label_raw_lines: List[str] = Field(default_factory=list)
-    label_confidence: Optional[float] = None
+    label_confidence: Optional[FloatNotBool] = None
     metadata_source: Optional[str] = None
     grade_mismatch: bool = False
     location: Optional[str] = None
@@ -379,10 +380,10 @@ class OwnedDetailsCreate(BaseModel):
 class WishlistDetailsCreate(BaseModel):
     """Request model for wishlist item details."""
 
-    target_grade_min: Optional[float] = None
-    target_grade_max: Optional[float] = None
-    target_price_max: Optional[float] = None
-    priority: int = 5
+    target_grade_min: Optional[FloatNotBool] = None
+    target_grade_max: Optional[FloatNotBool] = None
+    target_price_max: Optional[FloatNotBool] = None
+    priority: IntNotBool = 5
     alert_enabled: bool = True
     reason: Optional[str] = None
 

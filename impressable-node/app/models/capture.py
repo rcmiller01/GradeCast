@@ -4,6 +4,7 @@ from datetime import datetime
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+from app.core.type_guards import IntNotBool
 
 
 CaptureSlot = Literal[
@@ -109,7 +110,7 @@ class CaptureEventInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     event_id: str = Field(min_length=1, max_length=100)
-    sequence: int = Field(ge=0)
+    sequence: IntNotBool = Field(ge=0)
     event_type: str = Field(min_length=1, max_length=80)
     asset_id: str | None = Field(default=None, max_length=36)
     created_at_client: datetime | None = None
@@ -225,8 +226,8 @@ class CaptureRetakePendingView(BaseModel):
 class ReplicationReceiptInput(BaseModel):
     replica_id: str = Field(min_length=1, max_length=100)
     manifest_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
-    object_count: int = Field(ge=1)
-    total_bytes: int = Field(ge=1)
+    object_count: IntNotBool = Field(ge=1)
+    total_bytes: IntNotBool = Field(ge=1)
     verified_at: datetime
 
 

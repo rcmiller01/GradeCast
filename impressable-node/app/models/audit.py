@@ -11,6 +11,7 @@ from app.core.audit_geometry import validate_polygon, polygon_bounds
 # original_source, new_value, edited_by, edited_at) rather than inventing a
 # parallel one for the audit side (WO-2026-07-17-A).
 from app.models.premium import MetadataFieldEdit
+from app.core.type_guards import FloatNotBool, IntNotBool
 
 
 class AuditStatus(str, Enum):
@@ -128,10 +129,10 @@ class AuditSourceModels(BaseModel):
 
 
 class AuditEventState(BaseModel):
-    bbox: Optional[List[float]] = Field(None, min_length=4, max_length=4)
-    polygon: Optional[List[tuple[float, float]]] = Field(None, min_length=3, max_length=128)
+    bbox: Optional[List[FloatNotBool]] = Field(None, min_length=4, max_length=4)
+    polygon: Optional[List[tuple[FloatNotBool, FloatNotBool]]] = Field(None, min_length=3, max_length=128)
     family: Optional[str] = None
-    severity_band: Optional[int] = Field(None, ge=1, le=5)
+    severity_band: Optional[IntNotBool] = Field(None, ge=1, le=5)
     status: Optional[AuditStatus] = None
     vlm_notes: Optional[str] = None
     vlm_review_reasons: Optional[List[str]] = None
@@ -194,13 +195,13 @@ class AuditEventDisplay(BaseModel):
 class AuditEventCreate(BaseModel):
     event_id: str
     client_event_id: str
-    client_sequence: Optional[int] = Field(None, ge=0)
+    client_sequence: Optional[IntNotBool] = Field(None, ge=0)
     audit_session_id: str
     collection_item_id: Optional[str] = None
-    gcd_issue_id: Optional[int] = None
+    gcd_issue_id: Optional[IntNotBool] = None
     rl_group_id: Optional[str] = None
-    rl_group_index: Optional[int] = None
-    rl_group_size: Optional[int] = None
+    rl_group_index: Optional[IntNotBool] = None
+    rl_group_size: Optional[IntNotBool] = None
     view: AuditView
     proposal_id: Optional[str] = None
     event_type: AuditEventType
@@ -231,26 +232,26 @@ class AuditProposalUpsert(BaseModel):
     proposal_id: str = Field(..., alias="id")
     family: str
     original_family: Optional[str] = Field(None, alias="originalFamily")
-    severity_band: Optional[int] = Field(None, alias="severityBand", ge=1, le=5)
-    original_severity_band: Optional[int] = Field(
+    severity_band: Optional[IntNotBool] = Field(None, alias="severityBand", ge=1, le=5)
+    original_severity_band: Optional[IntNotBool] = Field(
         None, alias="originalSeverityBand", ge=1, le=5
     )
-    bbox: List[float] = Field(..., min_length=4, max_length=4)
-    original_bbox: Optional[List[float]] = Field(None, alias="originalBbox")
-    polygon: Optional[List[tuple[float, float]]] = Field(None, min_length=3, max_length=128)
-    original_polygon: Optional[List[tuple[float, float]]] = Field(None, alias="originalPolygon", min_length=3, max_length=128)
+    bbox: List[FloatNotBool] = Field(..., min_length=4, max_length=4)
+    original_bbox: Optional[List[FloatNotBool]] = Field(None, alias="originalBbox")
+    polygon: Optional[List[tuple[FloatNotBool, FloatNotBool]]] = Field(None, min_length=3, max_length=128)
+    original_polygon: Optional[List[tuple[FloatNotBool, FloatNotBool]]] = Field(None, alias="originalPolygon", min_length=3, max_length=128)
     status: AuditStatus = AuditStatus.PENDING
     original_status: Optional[AuditStatus] = Field(None, alias="originalStatus")
     source: Optional[str] = None
     consensus_group_id: Optional[str] = Field(None, alias="consensusGroupId")
     proposal_sources: List[str] = Field(default_factory=list, alias="proposalSources")
-    proposal_source_count: Optional[int] = Field(None, alias="proposalSourceCount")
-    fused_group_size: Optional[int] = Field(None, alias="fusedGroupSize")
+    proposal_source_count: Optional[IntNotBool] = Field(None, alias="proposalSourceCount")
+    fused_group_size: Optional[IntNotBool] = Field(None, alias="fusedGroupSize")
     pressability: Optional[str] = None
     color_break: Optional[bool] = Field(None, alias="colorBreak")
     # Guided audit (alpha M2.2). How many defects of this size the box holds (none = one), and for a
     # detached cover how far off it is. None of the three is a model's opinion once a person has set it.
-    defect_count: Optional[int] = Field(None, alias="defectCount", ge=1, le=50)
+    defect_count: Optional[IntNotBool] = Field(None, alias="defectCount", ge=1, le=50)
     attachment_state: Optional[Literal["one_staple", "detached", "detached_split"]] = Field(None, alias="attachmentState")
     dino: Optional[Dict[str, Any]] = None
     vlm: Optional[Dict[str, Any]] = None
@@ -324,7 +325,7 @@ class AuditSessionMetadata(BaseModel):
     series_title: Optional[str] = Field(None, alias="seriesTitle")
     issue_number: Optional[str] = Field(None, alias="issueNumber")
     publisher: Optional[str] = None
-    year: Optional[int] = None
+    year: Optional[IntNotBool] = None
     label_grade: Optional[str] = Field(None, alias="labelGrade")
     cert_no: Optional[str] = Field(None, alias="certNo")
     page_quality: Optional[str] = Field(None, alias="pageQuality")
@@ -352,20 +353,20 @@ class AuditSessionUpsert(BaseModel):
     reference_label: Optional[str] = Field(None, alias="referenceLabel")
     pipeline_version: Optional[str] = Field(None, alias="pipelineVersion")
     source_models: Optional[AuditSourceModels] = Field(None, alias="sourceModels")
-    native_image_width: Optional[int] = Field(None, alias="nativeImageWidth")
-    native_image_height: Optional[int] = Field(None, alias="nativeImageHeight")
-    working_image_width: Optional[int] = Field(None, alias="workingImageWidth")
-    working_image_height: Optional[int] = Field(None, alias="workingImageHeight")
+    native_image_width: Optional[IntNotBool] = Field(None, alias="nativeImageWidth")
+    native_image_height: Optional[IntNotBool] = Field(None, alias="nativeImageHeight")
+    working_image_width: Optional[IntNotBool] = Field(None, alias="workingImageWidth")
+    working_image_height: Optional[IntNotBool] = Field(None, alias="workingImageHeight")
     used_native_image: bool = Field(False, alias="usedNativeImage")
     resolution_mode: Optional[str] = Field(None, alias="resolutionMode")
     page_color: PageColor = Field(PageColor.UNKNOWN, alias="pageColor")
     created_at_client: Optional[datetime] = Field(None, alias="createdAt")
     updated_at_client: Optional[datetime] = Field(None, alias="updatedAt")
     collection_item_id: Optional[str] = Field(None, alias="collectionItemId")
-    gcd_issue_id: Optional[int] = Field(None, alias="gcdIssueId")
+    gcd_issue_id: Optional[IntNotBool] = Field(None, alias="gcdIssueId")
     rl_group_id: Optional[str] = Field(None, alias="rlGroupId")
-    rl_group_index: Optional[int] = Field(None, alias="rlGroupIndex")
-    rl_group_size: Optional[int] = Field(None, alias="rlGroupSize")
+    rl_group_index: Optional[IntNotBool] = Field(None, alias="rlGroupIndex")
+    rl_group_size: Optional[IntNotBool] = Field(None, alias="rlGroupSize")
     submitted_cover_image_uri: Optional[str] = Field(
         None, alias="submittedCoverImageUri"
     )
@@ -405,10 +406,10 @@ class AuditImportRequest(BaseModel):
     title: Optional[str] = None
     issue: Optional[str] = None
     collection_item_id: Optional[str] = None
-    gcd_issue_id: Optional[int] = None
+    gcd_issue_id: Optional[IntNotBool] = None
     rl_group_id: Optional[str] = None
-    rl_group_size: int = Field(100, ge=1, le=10000)
-    rl_group_offset: int = Field(0, ge=0)
+    rl_group_size: IntNotBool = Field(100, ge=1, le=10000)
+    rl_group_offset: IntNotBool = Field(0, ge=0)
     reviewer_id: str = "system"
     submitted_cover_image_uris: Dict[AuditView, str] = Field(default_factory=dict)
     clean_reference_image_uris: Dict[AuditView, str] = Field(default_factory=dict)

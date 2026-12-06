@@ -22,6 +22,7 @@ from app.services.ocr_providers import (
     extract_text,
 )
 from app.services.ocr_parser import parse_comic_from_ocr
+from app.core.type_guards import FloatNotBool, IntNotBool
 
 logger = logging.getLogger(__name__)
 
@@ -456,10 +457,10 @@ class VariantCorrectionRequest(BaseModel):
 
     image_hash: str
     comic_id: Optional[str] = None
-    original_gcd_id: Optional[int] = None
+    original_gcd_id: Optional[IntNotBool] = None
     original_title: Optional[str] = None
-    original_confidence: Optional[float] = None
-    corrected_gcd_id: int
+    original_confidence: Optional[FloatNotBool] = None
+    corrected_gcd_id: IntNotBool
     corrected_title: str
     source_view: Optional[str] = None
 

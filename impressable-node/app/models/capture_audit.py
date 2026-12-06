@@ -5,6 +5,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field
 from app.models.audit import AuditEventCreate, AuditSessionUpsert
+from app.core.type_guards import IntNotBool
 
 
 class CaptureAuditCase(AuditSessionUpsert):
@@ -17,8 +18,8 @@ class ComicIdentityCorrection(BaseModel):
     title: str = Field(min_length=1, max_length=300)
     issue_number: str = Field(default="", max_length=30)
     publisher: str | None = Field(default=None, max_length=200)
-    year: int | None = Field(default=None, ge=1800, le=2100)
-    gcd_issue_id: int | None = Field(default=None, ge=1)
+    year: IntNotBool | None = Field(default=None, ge=1800, le=2100)
+    gcd_issue_id: IntNotBool | None = Field(default=None, ge=1)
 
 
 class CaptureAuditSave(BaseModel):

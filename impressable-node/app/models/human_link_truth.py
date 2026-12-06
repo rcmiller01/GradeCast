@@ -3,6 +3,7 @@
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+from app.core.type_guards import IntNotBool
 
 Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 Identifier = Annotated[str, Field(min_length=1, max_length=100)]
@@ -27,7 +28,7 @@ class CopyRegistration(StrictModel):
 
 class CopyCommand(StrictModel):
     client_event_id: Identifier
-    expected_sequence: int = Field(ge=0)
+    expected_sequence: IntNotBool = Field(ge=0)
 
 
 class SubmissionBinding(CopyCommand):
@@ -90,7 +91,7 @@ class TruthDecision(CopyCommand):
 
 class EnrollmentMember(StrictModel):
     physical_copy_id: Identifier
-    expected_sequence: int = Field(ge=1)
+    expected_sequence: IntNotBool = Field(ge=1)
     role: Role
 
 

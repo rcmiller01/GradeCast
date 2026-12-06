@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 from app.core.annotation_schema import AtomicDefect, ConditionDelta, LocationROI
 
 from .analysis import AnalysisResult
+from app.core.type_guards import FloatNotBool
 
 
 class FullGradingSession(BaseModel):
@@ -48,7 +49,7 @@ class FinalizeDefect(BaseModel):
     id: str
     type: str
     severity: Optional[str] = None
-    bbox: Optional[List[float]] = None
+    bbox: Optional[List[FloatNotBool]] = None
     location_roi: Optional[LocationROI] = None
     notes: Optional[str] = None
 

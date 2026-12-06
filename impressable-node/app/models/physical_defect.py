@@ -7,6 +7,7 @@ from typing import Any, Dict, List, Literal, Optional
 from pydantic import BaseModel, Field, model_validator
 
 from app.models.audit import AuditView
+from app.core.type_guards import FloatNotBool, IntNotBool
 
 
 class PhysicalDefectEventType(str, Enum):
@@ -87,8 +88,8 @@ class PhysicalDefectLinkEventCreate(BaseModel):
     canonical_family_resolutions: Dict[str, str] = Field(default_factory=dict)
     policy_version: Optional[str] = Field(None, max_length=100)
     model_version: Optional[str] = Field(None, max_length=160)
-    activation_threshold: Optional[float] = Field(None, ge=0, le=1)
-    link_confidence: Optional[float] = Field(None, ge=0, le=1)
+    activation_threshold: Optional[FloatNotBool] = Field(None, ge=0, le=1)
+    link_confidence: Optional[FloatNotBool] = Field(None, ge=0, le=1)
 
     @model_validator(mode="after")
     def validate_operation_shape(self):
@@ -231,11 +232,11 @@ class CoverPlaneTransform(BaseModel):
     kind: Literal["homography_v1"] = "homography_v1"
     source_space: Literal["decoded_pixel"] = "decoded_pixel"
     target_space: Literal["canonical_cover_plane"] = "canonical_cover_plane"
-    matrix_3x3: Optional[List[List[float]]] = None
-    decoded_width: int = Field(..., gt=0)
-    decoded_height: int = Field(..., gt=0)
-    canonical_width: int = Field(..., gt=0)
-    canonical_height: int = Field(..., gt=0)
+    matrix_3x3: Optional[List[List[FloatNotBool]]] = None
+    decoded_width: IntNotBool = Field(..., gt=0)
+    decoded_height: IntNotBool = Field(..., gt=0)
+    canonical_width: IntNotBool = Field(..., gt=0)
+    canonical_height: IntNotBool = Field(..., gt=0)
     validation_receipt_id: Optional[str] = Field(None, min_length=1, max_length=160)
 
     @model_validator(mode="after")
@@ -266,7 +267,7 @@ class PhysicalLinkObservationCandidate(BaseModel):
     view: AuditView
     family: str = Field(..., min_length=1, max_length=100)
     source_kind: Literal["automatic", "human_added"]
-    bbox: List[float] = Field(..., min_length=4, max_length=4)
+    bbox: List[FloatNotBool] = Field(..., min_length=4, max_length=4)
     cover_plane_transform: CoverPlaneTransform
 
 
@@ -279,7 +280,7 @@ class PhysicalLinkSuggestionRequest(BaseModel):
     )
     scorer_version: Literal["physical_link_geometry.v1"] = "physical_link_geometry.v1"
     policy_version: str = Field(..., min_length=1, max_length=100)
-    activation_threshold: float = Field(0.9, ge=0, le=1)
+    activation_threshold: FloatNotBool = Field(0.9, ge=0, le=1)
     calibration_status: Literal["unvalidated"] = "unvalidated"
     suggestions_only: Literal[True] = True
 

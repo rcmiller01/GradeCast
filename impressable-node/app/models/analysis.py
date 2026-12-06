@@ -4,6 +4,7 @@ from pydantic import BaseModel, model_validator
 
 # Import AtomicDefect for use in AnalysisResult
 from app.core.annotation_schema import AtomicDefect as AtomicDefectSchema
+from app.core.type_guards import FloatNotBool, IntNotBool
 
 
 class Defect(BaseModel):
@@ -14,10 +15,10 @@ class Defect(BaseModel):
     pressability: str = "none"
     fix_method_category: str = "none"
     safety_level: str = "medium"
-    expected_grade_delta_min: float = 0.0
-    expected_grade_delta_max: float = 0.0
-    bbox: List[float]
-    confidence: float
+    expected_grade_delta_min: FloatNotBool = 0.0
+    expected_grade_delta_max: FloatNotBool = 0.0
+    bbox: List[FloatNotBool]
+    confidence: FloatNotBool
     severity: Optional[str] = None
     roi_region: Optional[str] = None
     source: Optional[str] = None
@@ -47,7 +48,7 @@ class AnalysisResult(BaseModel):
     current_grade: str
     potential_grade: str
     defects: List[Defect]
-    defect_count: int = 0
+    defect_count: IntNotBool = 0
 
     # Atomic defects (enriched format for training/analysis)
     atomic_defects: List[AtomicDefectSchema] = []
@@ -66,16 +67,16 @@ class AnalysisResult(BaseModel):
     grading_meta: Optional[Dict[str, Any]] = None  # Trace logic for gating/caps
 
     # Confidence metrics (CIL)
-    confidence_score: float = 1.0
-    grade_range: Optional[List[float]] = None  # [min, max]
+    confidence_score: FloatNotBool = 1.0
+    grade_range: Optional[List[FloatNotBool]] = None  # [min, max]
     confidence_display: Optional[str] = None  # "8.0-8.5 (85% confidence)"
 
     # Dimension scores (CIL - 0.0=perfect, 1.0=destroyed)
-    dimension_scores: Optional[Dict[str, float]] = None
+    dimension_scores: Optional[Dict[str, FloatNotBool]] = None
 
     # Fair Market Value (FMV) - pricing context
-    fmv_current: Optional[float] = None  # Price at current grade
-    fmv_potential: Optional[float] = None  # Price at potential grade
+    fmv_current: Optional[FloatNotBool] = None  # Price at current grade
+    fmv_potential: Optional[FloatNotBool] = None  # Price at potential grade
     fmv_source: Optional[str] = None  # "live", "static", "mixed"
     fmv_last_updated: Optional[str] = None  # ISO datetime
     fmv_locked: bool = False  # True if user doesn't have PRICING_FULL
