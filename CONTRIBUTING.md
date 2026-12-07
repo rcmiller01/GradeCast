@@ -13,6 +13,7 @@ change needs before it is merged.
 - Never add model weights, comic cover photos, photos of real people's books, or anyone's personal data
   to this repository. The tests use drawn or generated images.
 - Report security problems privately, as [SECURITY.md](SECURITY.md) says, not in an issue.
+- Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## Running the tests
 
@@ -46,10 +47,8 @@ cd impressable-pwa
 npm ci
 npx vitest run
 npx tsc -b
-npx eslint <the files you changed>
+npm run lint
 ```
-
-The whole of `src` does not pass eslint yet, so lint the files you change.
 
 ### The Android app (`mobile/android/`)
 
