@@ -13,8 +13,8 @@ from typing import Dict, Optional
 from uuid import uuid4
 
 import bcrypt
+import jwt
 from fastapi import HTTPException, status
-from jose import JWTError, jwt
 from sqlalchemy.orm import Session
 
 from app.core.auth_policy import auth_strict_enabled
@@ -164,14 +164,14 @@ def verify_access_token(token: str) -> Dict:
         elif key_id == previous_key_id and os.getenv("JWT_PREVIOUS_SECRET_KEY"):
             secret = os.environ["JWT_PREVIOUS_SECRET_KEY"]
         else:
-            raise JWTError("unknown signing key")
+            raise jwt.InvalidTokenError("unknown signing key")
         payload = jwt.decode(
             token,
             secret,
             algorithms=["HS256"],
             issuer=_issuer(),
             audience=_audience(),
-            options={"require_exp": True, "require_iat": True, "require_nbf": True},
+            options={"require": ["exp", "iat", "nbf"]},
         )
 
         # Verify token type
@@ -202,7 +202,7 @@ def verify_access_token(token: str) -> Dict:
                 )
         return payload
 
-    except JWTError as e:
+    except jwt.PyJWTError:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid token",
