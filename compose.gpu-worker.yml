@@ -38,10 +38,10 @@ services:
       # Detection: RF-DETR only, one unified model plus the specialists in this folder. YOLO is not a
       # proposal source; the harness still opens YOLO_MODEL_PATH and records its hash in each result.
       PREMIUM_PROPOSAL_DETECTORS: rfdetr
-      PREMIUM_RFDETR_SPECIALIST_DIR: /app/models/runs/specialists_20261118_ck1200_corner
+      PREMIUM_RFDETR_SPECIALIST_DIR: /app/models/runs/specialists_20261207_ck1400_missing
       # Classes taken off the unified model so a specialist serves them.
       PREMIUM_RFDETR_UNIFIED_EXCLUDE: writing_marking
-      PREMIUM_REGION_SCORE_FLOORS: perfamily_20261110_ck1k_tear
+      PREMIUM_REGION_SCORE_FLOORS: perfamily_20261207_ck1400_missing
       PREMIUM_RFDETR_MIN_MAP50: "0.20"
       PREMIUM_RFDETR_CONF_THRESHOLD: "0.10"
       PREMIUM_MIN_REGION_SCORE: "0.002"
