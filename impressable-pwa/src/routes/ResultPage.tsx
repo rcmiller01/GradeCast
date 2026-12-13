@@ -1,3 +1,4 @@
+import { pageColorFromQuality, pageColorLabels } from '../utils/pageColor';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ComicIdentityCard } from '../components/ComicIdentityCard';
@@ -27,7 +28,7 @@ function changes(counts: ResultCounts): string {
     counts.severity_changed && plural(counts.severity_changed, 'severity changed'),
     counts.type_changed && plural(counts.type_changed, 'type changed'), counts.noted && plural(counts.noted, 'noted'),
   ].filter(Boolean);
-  return parts.length ? parts.join(' · ') : 'You kept every finding as the AI proposed it.';
+  return parts.join(' · ');
 }
 
 function detail(row: ResultDefect): string {
@@ -63,23 +64,37 @@ function Cost({ cost }: { cost: ModelCost }) {
 
 function Ready({ result, comic, cost, actions }: { result: CaptureResult; comic: ReactNode; cost: ReactNode; actions: ReactNode }) {
   const rows = result.defects ?? [];
+  const summary = result.review_summary;
+  const status = result.counts && changes(result.counts);
+  const reference = summary?.compared_to === 'prior_review' ? 'the previous review' : 'the initial findings';
   return <>
     <header><p className="capture-queue-eyebrow">YOUR RESULT</p><h1>{result.title || 'Your comic'}</h1></header>
     {comic}
     <div className="result-grade">
       <p className="result-grade-number" aria-label="Your grade">{result.grade}</p>
       <div><p className="result-grade-caption">{result.locked_in ? 'Your grade, locked in' : 'Your grade, locked after your audit'}</p>
-        {result.counts && <p>{changes(result.counts)}</p>}</div>
+        {status && <p>{status}</p>}
+        {summary && <>
+          <p>{summary.observed_boxes} observation{summary.observed_boxes === 1 ? '' : 's'} · {summary.linked_pairs} pair{summary.linked_pairs === 1 ? '' : 's'} · {summary.counted_boxes} counted box{summary.counted_boxes === 1 ? '' : 'es'}</p>
+          <p>Page condition · {pageColorLabels[pageColorFromQuality(summary.page)]}</p>
+        </>}
+      </div>
     </div>
+    {summary && summary.changes.length > 0 && <details className="result-edits" open={summary.changes.length <= 4}>
+      <summary>Changes from {reference} ({summary.changes.length})</summary>
+      <ul>{summary.changes.map((line, index) => <li key={index}>{line}</li>)}</ul>
+    </details>}
     <h2>What your audit found</h2>
     {rows.length === 0 && <p>Your audit kept no findings and rejected none.</p>}
     {VIEWS.filter(([view]) => rows.some(row => row.view === view)).map(([view, name]) =>
       <section key={view} aria-label={name} className="result-view"><h3>{name}</h3>
         <ul>{rows.filter(row => row.view === view).map(row =>
-          <li key={row.id} className={`result-row result-row--${row.status}`}><strong>{row.label}</strong><span>{detail(row)}</span></li>)}</ul>
+          <li key={row.id} className={`result-row result-row--${row.status}`}><strong>{row.label}</strong><span>{detail(row)}</span>
+            {row.grade_note && <span className="result-pair">{row.grade_note}</span>}
+          </li>)}</ul>
       </section>)}
     <section aria-label="Check by eye" className="result-eye"><h2>Check by eye</h2>
-      <p>The app doesn't detect these yet.</p>
+      <p>These can be easy to miss, even when the app suggests some.</p>
       <ul>{(result.check_by_eye ?? []).map(item => <li key={item}>{item}</li>)}</ul></section>
     <aside role="note" aria-label="Not checked" className="result-notice">
       <p>Not checked: {(result.not_checked ?? []).join(', ')}.</p><p>{result.disclaimer}</p></aside>
@@ -158,11 +173,11 @@ export function ResultPage() {
         {result.locked_in
           ? <p className="result-locked-in" role="status">Locked in. It is off your audit queue and kept
             in <Link to="/history">History</Link>. <Link to="/collection/list">View in your collection</Link></p>
-          : <p className="result-locked-in">Done with this comic? Locking it in takes it off your Completed list; it stays in your
-            collection and in History.</p>}
+          : <p className="result-locked-in">Your grade is saved. Removing this comic from Completed keeps it in your
+            collection and History.</p>}
         {lockInError && <div className="capture-queue-error" role="alert">{lockInError}</div>}
         <p className="capture-queue-shortcuts">
-          {!result.locked_in && <button type="button" className="capture-queue-primary" disabled={lockingIn} onClick={() => void lockItIn()}>Lock it in</button>}
+          {!result.locked_in && <button type="button" className="capture-queue-primary" disabled={lockingIn} onClick={() => void lockItIn()}>Lock it in and remove from queue</button>}
           <Link to={`/audit-queue/${result.submission_id}`}>See your audit</Link></p>
       </>} />
       <p className="result-reopen"><button type="button" className="audit-button" disabled={reopening} onClick={() => void reopen()}>Reopen the audit</button>

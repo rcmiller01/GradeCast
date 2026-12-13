@@ -1,7 +1,7 @@
 import { validSeverity } from './auditSeverity';
 import { VIRTUAL_CANVAS_SIZE } from '../constants/bbox';
-import { isAuditAutoResolved, isAuditSpotCheck } from '../services/auditTriageService';
-import type { AuditCase, AuditFamily, AuditProposal, AuditStatus, AuditView, RejectionReason, SeverityBand } from '../types/audit';
+import { isAuditAutoResolved, isAuditSpotCheck, proposalIsHumanVerified, proposalWasFirstPassProjected } from '../services/auditTriageService';
+import type { AuditCase, AuditFamily, AuditProposal, AuditStatus, AuditView, RejectionReason } from '../types/audit';
 
 /** What the guided audit (alpha plan M2.2) asks, in what order, and when a box needs nothing more. No rendering here. */
 
@@ -32,9 +32,9 @@ export function needsTester(proposal: AuditProposal): boolean {
 }
 
 /** The order the boxes are asked in. Doubtful ones first, then by photo, then top to bottom. It never reshuffles. */
-export function buildQueue(cases: AuditCase[]): QueueEntry[] {
+export function buildQueue(cases: AuditCase[], reviewEverything = false): QueueEntry[] {
   return cases
-    .flatMap(auditCase => auditCase.proposals.filter(needsTester).map(proposal => ({ auditCase, proposal })))
+    .flatMap(auditCase => auditCase.proposals.filter(p => reviewEverything || needsTester(p)).map(proposal => ({ auditCase, proposal })))
     .sort((a, b) =>
       STATUS_ORDER[a.proposal.status] - STATUS_ORDER[b.proposal.status]
       || VIEW_ORDER.indexOf(a.auditCase.view) - VIEW_ORDER.indexOf(b.auditCase.view)
@@ -49,7 +49,11 @@ export function duplicateTargets(auditCase: AuditCase, proposal: AuditProposal):
 }
 
 /** Nothing more to ask about this box. The server asks the same of a completed audit. */
-export function isSettled(proposal: AuditProposal, auditCase: AuditCase): boolean {
+export function isSettled(proposal: AuditProposal, auditCase: AuditCase, reviewEverything = false): boolean {
+  const auto = isAuditAutoResolved(proposal);
+  if ((isAuditSpotCheck(proposal) || (auto && reviewEverything)
+    || (!auto && proposalWasFirstPassProjected(proposal, auditCase.auditLog)))
+    && !proposalIsHumanVerified(proposal, auditCase.auditLog)) return false;
   if (proposal.status === 'rejected') {
     if (proposal.rejectionReason === 'rejected_duplicate') {
       return proposal.duplicateResolution === 'linked' && proposal.canonicalDuplicateAuditSessionId === auditCase.id
@@ -66,17 +70,4 @@ export function whereOnCover([x1, y1, x2, y2]: Bbox): string {
   const vertical = y < 1 / 3 ? 'Top' : y > 2 / 3 ? 'Bottom' : 'Middle';
   const horizontal = x < 1 / 3 ? 'left' : x > 2 / 3 ? 'right' : 'center';
   return vertical === 'Middle' && horizontal === 'center' ? 'Center' : `${vertical} ${horizontal}`;
-}
-
-/** The band a counted kind's count gives (Robert, 13 Nov 2026: spine ticks, 1-2 Trace ... over 20 Severe). */
-export function bandFromCount(count: number, bounds: number[]): SeverityBand {
-  const band = bounds.findIndex(highest => count <= highest);
-  return (band === -1 ? bounds.length + 1 : band + 1) as SeverityBand;
-}
-
-/** A kept box of a counted kind carries the band its count gives; anything else is left as it is. */
-export function withCountedBand(proposal: AuditProposal, bounds: number[] | undefined): AuditProposal {
-  if (!bounds || proposal.status !== 'accepted') return proposal;
-  const band = bandFromCount(proposal.defectCount ?? 1, bounds);
-  return proposal.severityBand === band ? proposal : { ...proposal, severityBand: band };
 }

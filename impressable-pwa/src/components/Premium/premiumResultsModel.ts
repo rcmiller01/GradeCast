@@ -296,7 +296,11 @@ export function buildGradingJourney(
                 ? 'partial'
                 : 'unavailable';
     const calculateSummary = calculateStatus === 'complete'
-        ? `Structured grade ${formatGrade(report?.current_grade)} calculated at ${formatPercent(report?.grade_confidence)} confidence.`
+        ? report?.audit_locked
+            ? `Confirmed grade ${formatGrade(report.current_grade)} from the reviewed defects.`
+            : typeof report?.grade_confidence === 'number'
+                ? `Structured grade ${formatGrade(report.current_grade)} calculated at ${formatPercent(report.grade_confidence)} confidence.`
+                : `Structured grade ${formatGrade(report?.current_grade)}.`
         : calculateStatus === 'partial'
             ? 'Grade calculation is present but still refining or awaiting audit.'
             : calculateStatus === 'failed'

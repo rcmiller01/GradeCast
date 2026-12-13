@@ -6,7 +6,7 @@ import copy
 import json
 from functools import lru_cache
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterable
 
 from app.core.audit_levels import load_table
 
@@ -15,6 +15,20 @@ GUIDE_PATH = Path(__file__).resolve().parents[1] / "config" / "audit_guide_v2.js
 
 class AuditGuideError(ValueError):
     """The audit guide file is not usable."""
+
+
+def book_paper(answers: Iterable[str | None], initial: str | None) -> str | None:
+    """Resolve one book-level choice, including drafts from the old per-view editor.
+
+    An unknown answer carries no correction. Ignore copies of the original
+    reading when a later view contains a correction. Two different corrections
+    require the reviewer to choose, irrespective of session order.
+    """
+    known = {value for value in answers if value and value != "unknown"}
+    corrections = known - {initial}
+    if len(corrections) > 1:
+        raise AuditGuideError("Choose one page condition for the whole book before finishing.")
+    return next(iter(corrections), initial)
 
 
 @lru_cache(maxsize=1)
@@ -58,6 +72,20 @@ def _built() -> dict[str, Any]:
 def audit_guide() -> dict[str, Any]:
     """The guide as the audit receives it. A fresh copy each time, so a caller cannot change it for others."""
     return copy.deepcopy(_built())
+
+
+def counted_kind(family: str) -> bool:
+    return bool(load_guide()["kinds"].get(family, {}).get("count_bands"))
+
+
+def reviewed_band(family: str, band: int | None, count: int | None) -> int | None:
+    """A measured tick count has one possible band. Unknown is never one tick."""
+    bounds = load_guide()["kinds"].get(family, {}).get("count_bands")
+    if not bounds:
+        return band
+    if type(count) is not int or not 1 <= count <= 50:
+        return None
+    return 1 + sum(count > high for high in bounds)
 
 
 def structural_kind(family: str) -> bool:

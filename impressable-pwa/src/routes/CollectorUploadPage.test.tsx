@@ -59,3 +59,12 @@ describe('collector upload review', () => {
     expect(screen.getByRole('button', { name: 'Remove old.jpg' })).toBeEnabled();
   });
 });
+
+it('offers a second draft only for a verified refusal and keeps editing available', async () => {
+  vi.mocked(intake.loadUploadDraft).mockResolvedValue({ ...draft(), refused: true });
+  vi.mocked(intake.readUploadPlan).mockResolvedValue(plan);
+  render(<MemoryRouter><CollectorUploadPage /></MemoryRouter>);
+  expect(await screen.findByRole('button', { name: 'Start another draft' })).toBeEnabled();
+  expect(screen.getByRole('combobox')).toBeEnabled();
+  expect(screen.getByRole('button', { name: 'Remove old.jpg' })).toBeEnabled();
+});

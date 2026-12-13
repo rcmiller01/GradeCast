@@ -142,9 +142,23 @@ struct GuidedAuditView: View {
             let _ = store.revision
             let waiting = draft.waiting(queue: store.queue)
             let kept = draft.kept(queue: store.queue)
+            let rejected = draft.caseIDs.flatMap { id in
+                draft.boxes(caseID: id).filter { $0.status == "rejected" }.map { (id, $0) }
+            }
             let byEye = (draft.guide?.checkByEye ?? AuditWords.byEye).joined(separator: ", ")
             progress
             Text("Before you finish").font(.title2.bold()).foregroundStyle(Slab.text)
+            Panel {
+                Picker("Page condition for this book", selection: Binding(get: { draft.pageCondition }, set: { value in
+                    store.edit { $0.setPageCondition(value) }
+                })) {
+                    if draft.pageCondition.isEmpty { Text("Choose one condition").tag("") }
+                    ForEach(AuditDraft.pageOptions, id: \.self) { value in
+                        Text(AuditDraft.pageLabel(value)).tag(value)
+                    }
+                }.pickerStyle(.menu)
+                Text("One answer applies to the whole book. Unknown keeps the original reading.").font(.caption)
+            }
             if store.queue.isEmpty { Text("The app found nothing to check on this comic.").foregroundStyle(Slab.textSecondary) }
             Text("Everything that counts toward the grade (\(kept.count))").font(.headline).foregroundStyle(Slab.text)
             if kept.isEmpty { Text("Nothing is kept on this comic.").font(.callout).foregroundStyle(Slab.muted) }
@@ -158,9 +172,20 @@ struct GuidedAuditView: View {
                     }
                 }
             }
+            if !rejected.isEmpty {
+                DisclosureGroup("Rejected boxes (\(rejected.count))") {
+                    ForEach(Array(rejected.enumerated()), id: \.offset) { _, item in
+                        Button {
+                            store.look(caseID: item.0, proposalID: item.1.id)
+                        } label: {
+                            Text("\(AuditWords.viewLabel(draft.view(caseID: item.0))) · \(AuditWords.whereOnCover(item.1.bbox)) · \(AuditWords.kindLabel(item.1.family, guide: draft.guide))")
+                        }.font(.callout)
+                    }
+                }
+            }
             Panel {
                 Text("Check by eye: \(byEye).").font(.callout.weight(.semibold))
-                Text("The app doesn't detect these yet. If you see any, add them.").font(.callout)
+                Text("These can be easy to miss. Add any the app missed.").font(.callout)
                 Button("Add a missed defect") { adding = "choose" }.font(.callout)
                 Toggle("I have looked for these", isOn: $looked).font(.callout)
             }
@@ -179,9 +204,14 @@ struct GuidedAuditView: View {
                 }
             }
             if let error = store.finishError { Text(error).font(.callout).foregroundStyle(Slab.danger) }
-            Button(store.finishing ? "Finishing..." : "Finish audit") { Task { await store.finish() } }
+            Button(store.finishing ? "Finishing..." : "Finish and see grade") {
+                Task {
+                    await store.finish()
+                    if store.phase == .finished { onFinished(); dismiss() }
+                }
+            }
                 .buttonStyle(PrimaryButtonStyle())
-                .disabled(!looked || !waiting.isEmpty || store.finishing || isConflict)
+                .disabled(!looked || draft.pageCondition.isEmpty || !waiting.isEmpty || store.finishing || isConflict)
                 .accessibilityIdentifier("audit.finish")
             if !draft.caseIDs.isEmpty { Button("Back") { store.backFromChecklist() }.buttonStyle(.bordered) }
         }
@@ -266,6 +296,34 @@ private struct BoxScreen: View {
             }
     }
 
+    @ViewBuilder private func flatMatch(_ box: AuditBox) -> some View {
+        if let flatID = draft.flatCaseID(for: entry.caseID), box.family != "custom" {
+            let targets = draft.flatChoices(caseID: entry.caseID, proposalID: entry.proposalID)
+            if !targets.isEmpty || box.viewMatch != "auto" {
+                let selected = targets.first { "same:" + $0.id == box.viewMatch }
+                Panel {
+                    Picker("Match to the flat photo", selection: Binding(get: { box.viewMatch }, set: { value in
+                        store.edit { $0.setViewMatch(caseID: entry.caseID, proposalID: entry.proposalID, choice: value) }
+                    })) {
+                        if box.viewMatch.hasPrefix("same:") && selected == nil { Text("Review this match").tag(box.viewMatch) }
+                        Text("Match automatically").tag("auto")
+                        Text("Different damage · count separately").tag("distinct")
+                        ForEach(Array(targets.enumerated()), id: \.element.id) { index, target in
+                            Text("Same as \(index + 1) · \(AuditWords.whereOnCover(target.bbox))").tag("same:" + target.id)
+                        }
+                    }.pickerStyle(.menu)
+                    if let selected, let image = store.images[flatID] {
+                        PhotoCrop(image: image, bbox: selected.bbox, marks: [selected.bbox]).id(selected.id)
+                    }
+                    if box.viewMatch.hasPrefix("same:") && selected == nil {
+                        Text("The flat box changed or is already paired. Choose again.").foregroundStyle(Slab.danger)
+                    }
+                    Text("A matched pair counts once at the stronger severity. Both photos stay in the review.").font(.caption)
+                }
+            }
+        }
+    }
+
     @ViewBuilder private var answerPart: some View {
         let box = current
         let kindGuide = guide?.kinds[box.family]
@@ -313,6 +371,7 @@ private struct BoxScreen: View {
                         store.edit { $0.setFamily(caseID: entry.caseID, proposalID: entry.proposalID, family: "missing_piece") }
                     }.buttonStyle(.bordered)
                 }
+                flatMatch(box)
                 if box.family == "detached_cover" {
                     question("How far off is the cover?") {
                         ForEach(kindGuide?.states ?? [], id: \.id) { state in
@@ -321,11 +380,14 @@ private struct BoxScreen: View {
                             }
                         }
                     }
-                } else if kindGuide?.countBands != nil {
-                    let band = box.severityBand ?? 1
+                } else if box.family == "spine_issue" || kindGuide?.countBands != nil {
                     Panel {
-                        Text("\((guide?.bands ?? AuditWords.bandNames)[band - 1])").font(.headline)
-                        if let words = kindGuide?.descriptions?[safe: band - 1] { Text(words).font(.callout) }
+                        if let band = box.severityBand, box.defectCount != nil, (1...5).contains(band) {
+                            Text((guide?.bands ?? AuditWords.bandNames)[band - 1]).font(.headline)
+                            if let words = kindGuide?.descriptions?[safe: band - 1] { Text(words).font(.callout) }
+                        } else {
+                            Text("Count the ticks before continuing.").font(.headline)
+                        }
                         Text("The band comes from how many ticks you count.").font(.caption).foregroundStyle(Slab.muted)
                     }
                 } else {
@@ -353,7 +415,10 @@ private struct BoxScreen: View {
                 }
                 if box.family != "detached_cover" && kindGuide?.states?.contains(where: { $0.id == box.attachmentState }) != true {
                     let count = box.defectCount ?? 1
-                    question(kindGuide?.countBands != nil ? "How many ticks are in the box?" : "How many like this are in the box?") {
+                    question(box.family == "spine_issue" || kindGuide?.countBands != nil ? "How many ticks are in the box?" : "How many like this are in the box?") {
+                        if box.family == "spine_issue" && box.defectCount == nil {
+                            Button("Confirm 1 tick") { setCount(1) }.buttonStyle(.bordered)
+                        }
                         HStack(spacing: 20) {
                             Button { setCount(count - 1) } label: { Image(systemName: "minus.circle.fill").font(.title) }
                                 .disabled(count <= 1).accessibilityLabel("One fewer")
@@ -368,7 +433,7 @@ private struct BoxScreen: View {
             HStack {
                 Button("Back") { store.back() }.buttonStyle(.bordered).disabled(store.index == 0)
                 Spacer()
-                Button("Next") { store.next() }.buttonStyle(.borderedProminent).disabled(!settled)
+                Button("Next") { store.next() }.buttonStyle(.borderedProminent).disabled(!settled || (saidNo && box.status != "rejected"))
                     .accessibilityIdentifier("audit.next")
             }
             Button("Add a missed defect", action: addMissed).font(.callout)

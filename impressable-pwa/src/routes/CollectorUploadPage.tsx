@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { checkUploadPhoto, loadUploadDraft, newUploadDraft, readUploadPlan, requiredUploadSlots, saveUploadDraft, selectUploadPhoto, submitUploadDraft, type UploadDraft, type UploadPhoto, type UploadPlan } from '../services/captureUploadService';
+import { checkUploadPhoto, loadUploadDraft, newUploadDraft, readUploadPlan, requiredUploadSlots, saveUploadDraft, selectUploadPhoto, submitUploadDraft, switchUploadDraft, type UploadDraft, type UploadPhoto, type UploadPlan } from '../services/captureUploadService';
 import { NextBookNotice } from '../components/NextBookNotice';
 import './CollectorUploadPage.css';
 
@@ -40,6 +40,16 @@ function CollectorUploadEditor({ owner }: { owner: string }) {
     try { await save(next); } catch { setError('Could not save this selection on this browser. Free local storage and try again.'); }
     finally { if (mounted.current) setBusy(false); }
   }
+  async function switchSelection() {
+    if (!draft || busy) return;
+    setBusy(true); setError(''); setStatus('');
+    try {
+      const next = await switchUploadDraft(draft);
+      if (mounted.current) setDraft(next);
+    } catch (e) {
+      if (mounted.current) setError(e instanceof Error ? e.message : 'Could not switch drafts.');
+    } finally { if (mounted.current) setBusy(false); }
+  }
   async function select(files: File[]) {
     if (!draft || !plan || !files.length) return;
     setBusy(true); setError('');
@@ -49,7 +59,7 @@ function CollectorUploadEditor({ owner }: { owner: string }) {
       for (const file of files) photos.push(await selectUploadPhoto(file));
       const all = [...draft.photos, ...photos];
       if (new Set(all.map(photo => photo.sha256)).size !== all.length) throw new Error('The same photo was selected twice. Choose a different photo for each view.');
-      await save({ ...draft, photos: all }); setStatus('Photos saved on this browser. Assign each view and check the previews.');
+      await save({ ...draft, sameComic: false, photos: all }); setStatus('Photos saved on this browser. Assign each view and check the previews.');
     } catch (e) { setError(e instanceof Error ? e.message : 'Photo selection failed.'); }
     finally { if (mounted.current) setBusy(false); }
   }
@@ -83,16 +93,21 @@ function CollectorUploadEditor({ owner }: { owner: string }) {
       <aside className="collector-upload-notice" role="note" aria-label="Supported formats"><strong>Standard comics only</strong><p>This version grades single-issue comics. Omnibuses, hardcovers, trade paperbacks and magazines aren't supported yet and may get an unreliable grade.</p></aside>
       <p>Select JPEG originals from your phone, tablet or computer. Existing photos and photos without capture dates are welcome. Older photos describe the condition shown then.</p></header>
     <p><Link to="/audit-queue">Open your account audit queue</Link></p>
-    {draft.jobId ? <div role="status"><h2>Submitted for assessment</h2><p>Your original photos were verified and your assessment is queued. Grading and your saved human review are separate steps.</p>{draft.submissionId && <p><Link to={`/results/${draft.submissionId}`}>Follow this comic to its result</Link></p>}<p><Link to="/audit-queue">Follow progress in your audit queue</Link></p><button disabled={busy} onClick={() => void update(newUploadDraft(owner))}>Upload another comic</button></div> : <>
+    {(draft.parkedId && (!draft.locked || draft.jobId)) || (draft.refused && !draft.locked)
+      ? <aside className="collector-upload-notice">
+          <p>{draft.parkedId ? 'A second selection is saved on this browser.' : 'No submission was created. Edit these photos or save them for later.'}</p>
+          <button disabled={busy} onClick={() => void switchSelection()}>{draft.parkedId ? 'Return to saved draft' : 'Start another draft'}</button>
+        </aside> : null}
+    {draft.jobId ? <div role="status"><h2>Submitted for assessment</h2><p>Your original photos were verified and your assessment is queued. Grading and your saved human review are separate steps.</p>{draft.submissionId && <p><Link to={`/results/${draft.submissionId}`}>Follow this comic to its result</Link></p>}<p><Link to="/audit-queue">Follow progress in your audit queue</Link></p><button disabled={busy} onClick={() => void update({ ...newUploadDraft(owner), parkedId: draft.parkedId })}>Upload another comic</button></div> : <>
       <section aria-label="View instructions"><h2>Views for this comic</h2><ol>{[...plan.slots].sort((a, b) => a.order - b.order).map(slot => <li key={slot.id}><strong>{slot.guide?.title || label(slot.id)}</strong> · {required.includes(slot.id) ? 'Required' : 'Optional'}<p>{slot.guide?.body} {spineGuides[slot.id]}</p></li>)}</ol></section>
       <p>Keep every edge visible, avoid glare and inspect fine detail at full size. Preview orientation does not change the original file. Capture time is unknown unless available from source evidence; selection and upload times are recorded separately.</p>
       <label className="collector-upload-picker">Choose photos<input type="file" accept="image/jpeg,.jpg,.jpeg" multiple disabled={busy || draft.locked} onChange={event => { const files = Array.from(event.target.files ?? []); event.target.value = ''; void select(files); }} /></label>
       <div className="collector-upload-photos">{draft.photos.map(photo => <article key={photo.id}>
         <Preview photo={photo} /><strong>{photo.name}</strong><span>{(photo.blob.size / 1024 / 1024).toFixed(1)} MB · original retained</span>
-        <label>Assign view for {photo.name}<select value={photo.slot} disabled={busy || draft.locked} onChange={event => void update({ ...draft, photos: draft.photos.map(p => p.id === photo.id ? { ...p, slot: event.target.value, quality: undefined } : p) })}><option value="">Choose a view</option>{plan.slots.map(slot => <option key={slot.id} value={slot.id} disabled={draft.photos.some(p => p.id !== photo.id && p.slot === slot.id)}>{slot.guide?.title || label(slot.id)}</option>)}</select></label>
+        <label>Assign view for {photo.name}<select value={photo.slot} disabled={busy || draft.locked} onChange={event => void update({ ...draft, sameComic: false, photos: draft.photos.map(p => p.id === photo.id ? { ...p, slot: event.target.value, quality: undefined } : p) })}><option value="">Choose a view</option>{plan.slots.map(slot => <option key={slot.id} value={slot.id} disabled={draft.photos.some(p => p.id !== photo.id && p.slot === slot.id)}>{slot.guide?.title || label(slot.id)}</option>)}</select></label>
         {photo.quality && <div><strong>Quality: {photo.quality.verdict}</strong>{photo.quality.issues.filter(i => i.message).map((i, n) => <p key={n}>{i.message}</p>)}{photo.quality.recommendations.map((r, n) => <p key={n}>{r}</p>)}{photo.quality.verdict === 'warn' && <p>Further quality review or acknowledgment may be required in your queue before assessment.</p>}</div>}
         {photo.receipt && <p>Uploaded original verified</p>}
-        {!draft.locked && <button disabled={busy} onClick={() => void update({ ...draft, photos: draft.photos.filter(p => p.id !== photo.id) })}>Remove {photo.name}</button>}
+        {!draft.locked && <button disabled={busy} onClick={() => void update({ ...draft, sameComic: false, photos: draft.photos.filter(p => p.id !== photo.id) })}>Remove {photo.name}</button>}
       </article>)}</div>
       <label><input type="checkbox" checked={draft.sameComic} disabled={busy || draft.locked} onChange={event => void update({ ...draft, sameComic: event.target.checked })} /> These photos show the same physical comic. I reviewed their detail and view assignments.</label>
       {!ready && <p>Assign a different photo to every required view before checking quality.</p>}
@@ -101,7 +116,7 @@ function CollectorUploadEditor({ owner }: { owner: string }) {
       <div className="collector-upload-actions">{!draft.locked && <button disabled={busy || !ready} onClick={() => void run(false)}>Check photo quality</button>}
         <button disabled={busy || !ready || !draft.sameComic || !checked || blocked} onClick={() => void run(true)}>{draft.locked ? 'Resume submission' : 'Submit for assessment'}</button>
         {busy && operation.current && <button onClick={() => operation.current?.abort()}>Pause</button>}</div>
-      {draft.locked && <p>This set is bound to its saved account submission. Resume to finish uploading the same originals.</p>}
+      {draft.locked && <p>{draft.submissionId ? 'Resume to finish uploading these originals to the existing submission.' : 'Submission status is unconfirmed. Resume to check the saved ID before sending anything else.'}</p>}
       <p>Your unfinished selection is saved on this browser for reopening and retry. Keep your own originals; clearing browser storage removes the local draft. Uploading does not grant training consent or add an inventory copy.</p>
     </>}
     {status && <p role="status">{status}</p>}{error && <p role="alert">{error}</p>}

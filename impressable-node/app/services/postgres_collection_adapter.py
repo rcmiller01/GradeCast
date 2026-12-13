@@ -554,6 +554,7 @@ class PostgresCollectionService:
             variant=db_item.variant,
             gcd_issue_id=db_item.gcd_issue_id,
             grade=float(db_item.grade) if db_item.grade is not None else None,
+            previous_grade=(db_item.extra_data or {}).get("previous_grade") if db_item.grade is None else None,
             grade_source=db_item.grade_source,
             grade_confidence=float(db_item.grade_confidence) if db_item.grade_confidence is not None else None,
             grading_state=db_item.grading_state or "fuzzy",

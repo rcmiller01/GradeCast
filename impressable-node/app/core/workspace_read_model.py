@@ -493,7 +493,7 @@ class GradeReport(BaseModel):
     comic_id: str
     current_grade: Optional[str] = None
     potential_grade: Optional[str] = None
-    grade_confidence: float = Field(ge=0.0, le=1.0)
+    grade_confidence: Optional[float] = Field(ge=0.0, le=1.0)
     grade_range: Optional[Tuple[float, float]] = None
     grading_status: str = "complete"
     audit_lock_required: bool = False
@@ -551,7 +551,7 @@ class GradeReport(BaseModel):
         return {
             "grade": self.current_grade,
             "potential_grade": self.potential_grade,
-            "confidence": f"{int(self.grade_confidence * 100)}%",
+            "confidence": None if self.grade_confidence is None else f"{int(self.grade_confidence * 100)}%",
             "defects_accepted": self.defects_accepted,
             "defects_pending_review": self.defects_pending_review,
             "pressing": self.pressing_recommendation,
@@ -562,8 +562,9 @@ class GradeReport(BaseModel):
         lines = [
             f"Grade: {self.current_grade or 'Pending audit'}",
             f"Potential Grade (after pressing/cleaning): {self.potential_grade or 'Pending audit'}",
-            f"Confidence: {int(self.grade_confidence * 100)}%",
         ]
+        if self.grade_confidence is not None:
+            lines.append(f"Confidence: {int(self.grade_confidence * 100)}%")
         if self.grade_range:
             lo, hi = self.grade_range
             lines.append(f"Grade Range: {lo:.1f} – {hi:.1f}")
@@ -1458,16 +1459,28 @@ class WorkspaceReadModel:
         set_aside = _build_set_aside_summary(all_defects)
 
         accepted_evidence = [e for e in all_defects if _is_accepted(e)]
-        grade = calculator.compute(
-            accepted=accepted_evidence,
-            comic_id=result.comic_id,
-            page_quality=result.page_quality,
-            views_analyzed=result.views_processed,
-            pending_review=review.total_count,
-            pressing_analysis=result.pressing if result.pressing else None,
-            warnings=list(result.warnings),
-            views_processed=result.views_processed,
-        )
+        if result.grading_status == "confirmed_after_audit" and result.audit_lock is not None:
+            # A recalculation here would silently switch rubrics and reintroduce
+            # comparison-engine caps, ranges and attributions on older locks.
+            grade = GradeReport(
+                comic_id=result.comic_id, current_grade=result.current_grade,
+                potential_grade=result.potential_grade, grade_confidence=None,
+                grade_range=None, analysis_complete=True,
+                defects_accepted=len(result.audit_lock.locked_defect_ids),
+                views_analyzed=len(result.views), warnings=list(result.warnings),
+                pressing_improvement=round(float(result.potential_grade) - float(result.current_grade), 1),
+            )
+        else:
+            grade = calculator.compute(
+                accepted=accepted_evidence,
+                comic_id=result.comic_id,
+                page_quality=result.page_quality,
+                views_analyzed=result.views_processed,
+                pending_review=review.total_count,
+                pressing_analysis=result.pressing if result.pressing else None,
+                warnings=list(result.warnings),
+                views_processed=result.views_processed,
+            )
         if result.grading_status == "slab_label_authoritative":
             grade.current_grade = result.current_grade
             grade.potential_grade = result.potential_grade

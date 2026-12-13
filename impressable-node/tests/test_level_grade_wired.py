@@ -50,7 +50,7 @@ def test_the_locked_grade_is_the_level_grade_of_what_the_tester_kept(db, store):
 
 def test_a_spine_box_kept_as_spine_damage_is_graded_as_ticks(db, store):
     submission, _job = book(db)
-    audit(db, store, submission, extra=lambda _body, front, _back: added(front, "spine", "spine_issue", severityBand=3))
+    audit(db, store, submission, extra=lambda _body, front, _back: added(front, "spine", "spine_issue", severityBand=3, defectCount=8))
     shown = lock(db, store, submission)
     as_ticks = grade_levels(KEPT + [LevelItem("spine", "spine_stress", 3)])
     assert shown["grade"] == as_ticks.grade

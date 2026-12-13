@@ -45,6 +45,7 @@ class PageColor(str, Enum):
     LIGHT_TAN = "light_tan"
     TAN = "tan"
     BROWN = "brown"
+    SLIGHTLY_BRITTLE = "slightly_brittle"
     BRITTLE = "brittle"
 
 
@@ -61,6 +62,7 @@ class AuditEventType(str, Enum):
     BBOX_RESET = "bbox_reset"
     FAMILY_CHANGED = "family_changed"
     SEVERITY_CHANGED = "severity_changed"
+    VIEW_MATCH_CHANGED = "view_match_changed"
     VLM_NOTES_EDITED = "vlm_notes_edited"
     QA_NOTE_EDITED = "qa_note_edited"
     BOX_ADDED = "box_added"
@@ -134,12 +136,29 @@ StructuralState = Literal["one_staple", "detached", "detached_split", "partial_s
                           "sized_piece", "third_of_cover"]
 
 
+class AuditViewMatch(BaseModel):
+    """An explicit grading instruction in a capture review. Omitted or null means automatic."""
+
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    mode: Literal["same", "distinct"]
+    flat_id: str | None = Field(None, alias="flatId", min_length=1, max_length=100, exclude_if=lambda x: x is None)
+
+    @model_validator(mode="after")
+    def check_target(self):
+        if (self.mode == "same") != bool(self.flat_id):
+            raise ValueError("Only a match to the same mark can specify a flat box")
+        return self
+
+
 class AuditEventState(BaseModel):
+    view_match: Optional[AuditViewMatch] = None
     bbox: Optional[List[FloatNotBool]] = Field(None, min_length=4, max_length=4)
     polygon: Optional[List[tuple[FloatNotBool, FloatNotBool]]] = Field(None, min_length=3, max_length=128)
     family: Optional[str] = None
     severity_band: Optional[IntNotBool] = Field(None, ge=1, le=5)
     attachment_state: Optional[StructuralState] = None
+    defect_count: Optional[IntNotBool] = Field(None, ge=1, le=50)
+    color_break: Optional[bool] = None
     status: Optional[AuditStatus] = None
     vlm_notes: Optional[str] = None
     vlm_review_reasons: Optional[List[str]] = None
@@ -171,8 +190,9 @@ class AuditEventState(BaseModel):
     def serialize_outline(self, handler):
         data = handler(self)
         # Missing means unchanged; explicit null means reset to a rectangle.
-        if "attachment_state" not in self.model_fields_set:
-            data.pop("attachment_state", None)
+        for key in ("attachment_state", "defect_count", "color_break", "view_match"):
+            if key not in self.model_fields_set:
+                data.pop(key, None)
         if "polygon" not in self.model_fields_set:
             data.pop("polygon", None)
         return data
@@ -262,6 +282,7 @@ class AuditProposalUpsert(BaseModel):
     # detached cover how far off it is. None of the three is a model's opinion once a person has set it.
     defect_count: Optional[IntNotBool] = Field(None, alias="defectCount", ge=1, le=50)
     attachment_state: Optional[StructuralState] = Field(None, alias="attachmentState")
+    view_match: Optional[AuditViewMatch] = Field(None, alias="viewMatch")
     dino: Optional[Dict[str, Any]] = None
     vlm: Optional[Dict[str, Any]] = None
     vlm_notes: Optional[str] = Field(None, alias="vlmNotes")
@@ -291,7 +312,7 @@ class AuditProposalUpsert(BaseModel):
     def serialize_outline(self, handler):
         data = handler(self)
         # Keep legacy save payloads stable when neither outline field was sent.
-        for field, alias in (("polygon", "polygon"), ("original_polygon", "originalPolygon")):
+        for field, alias in (("polygon", "polygon"), ("original_polygon", "originalPolygon"), ("view_match", "viewMatch")):
             if field not in self.model_fields_set:
                 data.pop(field, None)
                 data.pop(alias, None)
@@ -452,7 +473,7 @@ class AuditGradeLockResponse(BaseModel):
     grading_status: str
     current_grade: str
     potential_grade: str
-    grade_confidence: float
+    grade_confidence: Optional[float]
     locked_defect_count: int
     grade_report: Dict[str, Any]
 

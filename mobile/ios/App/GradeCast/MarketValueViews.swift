@@ -18,9 +18,15 @@ struct BookPage: View {
                     Spacer()
                     if let grade = item.grade { GradeBadge(grade: String(format: "%.1f", grade), short: nil) }
                 }
-                MarketValueSection(itemID: item.id)
+                if let previous = item.previousGrade {
+                    Text("Review in progress · Previous grade \(String(format: "%.1f", previous))")
+                } else {
+                    MarketValueSection(itemID: item.id)
+                }
                 if let id = item.captureSubmissionID {
-                    NavigationLink(value: ScanRoute.result(id)) { Text("Your grading result") }
+                    NavigationLink(value: ScanRoute.result(id)) {
+                        Text(item.previousGrade == nil ? "Your grading result" : "View review")
+                    }
                 }
             }
             .padding(24)

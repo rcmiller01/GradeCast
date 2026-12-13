@@ -1480,14 +1480,19 @@ class QwenJudgeAgent:
 # Shared helpers
 # ---------------------------------------------------------------------------
 
-def _pil_to_b64(img: Image.Image, max_dim: int = 768) -> str:
-    """Encode a PIL image as base64 JPEG, resizing if needed."""
+def judge_wire_image(img: Image.Image, max_dim: int = 768) -> Image.Image:
+    """Use the serializer's geometry for cached staged reviewer sheets."""
     w, h = img.size
     if max(w, h) > max_dim:
         scale = max_dim / max(w, h)
-        img = img.resize((int(w * scale), int(h * scale)), Image.LANCZOS)
+        img = img.resize((max(1, int(w * scale)), max(1, int(h * scale))), Image.LANCZOS)
+    return img
+
+
+def _pil_to_b64(img: Image.Image, max_dim: int = 768) -> str:
+    """Encode a PIL image as base64 JPEG, resizing if needed."""
     buf = io.BytesIO()
-    img.save(buf, format="JPEG", quality=85)
+    judge_wire_image(img, max_dim).save(buf, format="JPEG", quality=85)
     return base64.b64encode(buf.getvalue()).decode("utf-8")
 
 

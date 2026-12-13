@@ -6,6 +6,13 @@ import XCTest
 /// Alpha plan M5.1: sign-in, sign-up with a code, sign-out, sign-out everywhere and account deletion, against
 /// the same routes the web and Android call (`impressable-node/app/api/auth.py`).
 final class AccountAPITests: XCTestCase {
+    func testAnOpenReviewHasOnlyAPreviousGrade() throws {
+        let json = #"{"id":"comic","grade":null,"previous_grade":6.5}"#
+        let item = try JSONDecoder().decode(GradeCastKit.CollectionItem.self, from: Data(json.utf8))
+        XCTAssertNil(item.grade)
+        XCTAssertEqual(item.previousGrade, 6.5)
+    }
+
     func testRegisterSendsTheCodeAndConsentVersionsAndReturnsTheServerWords() async throws {
         let http = FakeHTTP()
         http.answer("POST", "/api/auth/register", status: 201,

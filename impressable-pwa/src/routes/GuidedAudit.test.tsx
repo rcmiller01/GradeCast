@@ -47,10 +47,10 @@ function fixture(): AuditCase[] {
   ]);
 }
 
-function open(cases = fixture(), coverOutlines?: Record<string, number[][]>) {
+function open(cases = fixture(), coverOutlines?: Record<string, number[][]>, reviewEverything = false) {
   const onChange = vi.fn<CaptureAuditAdapter['onChange']>();
   const onComplete = vi.fn<CaptureAuditAdapter['onComplete']>(async () => {});
-  const capture: CaptureAuditAdapter = { initialCases: cases, selectedCaseId: cases[0].id, reviewEverything: false,
+  const capture: CaptureAuditAdapter = { initialCases: cases, selectedCaseId: cases[0].id, reviewEverything,
     physicalComicId: 'one', onChange, onComplete, blocked: false, coverOutlines };
   render(<GuidedAudit capture={capture} guide={guide} />);
   const latest = (): AuditCase[] => onChange.mock.calls[onChange.mock.calls.length - 1][0];
@@ -64,6 +64,66 @@ const lookOver = () => { while (screen.queryByRole('button', { name: 'Nothing mo
 
 describe('the guided audit', () => {
   beforeEach(() => { vi.restoreAllMocks(); });
+
+  it('skips 109 completed items on resume, still requires all photos, and can revisit rejected items', () => {
+    const cases = fixture().map(c => ({ ...c, proposals: [] as AuditProposal[] }));
+    const previous = Array.from({ length: 109 }, (_, i) => box('done' + i, 'tear_chip',
+      i ? { severityBand: 1, status: 'accepted' } : { status: 'rejected', rejectionReason: 'artwork' }));
+    cases[0].proposals = normalizeImportedAuditCases([{ ...cases[0], proposals: [
+      ...previous, box('last', 'crease_bend', { severityBand: 3 }),
+    ] }])[0].proposals;
+    const { onComplete } = open(cases);
+    expect(screen.getByRole('status')).toHaveTextContent('109 of 110 checked');
+    click('Yes, it is damage'); click('Next');
+    expect(screen.getByRole('status')).toHaveTextContent('Photo 1 of 2');
+    click('Nothing more on this photo');
+    expect(screen.getByRole('status')).toHaveTextContent('Photo 2 of 2');
+    click('Nothing more on this photo');
+    fireEvent.click(screen.getByText('Rejected boxes (1)'));
+    click('Review rejected box');
+    expect(screen.getByRole('radio', { name: 'It is part of the artwork' })).toBeChecked();
+    click('Next');
+    expect(onComplete).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Finish & next' })).toBeDisabled();
+  });
+
+  it('finds a missing tick count after a settled answer even in an older auto-resolved draft', () => {
+    const cases = normalizeImportedAuditCases([{ id: 'c-front', title: 'Test', view: 'front_flat', imageUrl: 'blob:front', proposals: [
+      box('done', 'tear_chip', { status: 'accepted', severityBand: 1 }),
+      box('ticks', 'spine_issue', { status: 'accepted', severityBand: 4, vlm: { evidence: { audit_auto_resolved: true } } }),
+    ] }]);
+    open(cases);
+    expect(screen.getByText('How many ticks are in the box?')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
+    click('Confirm 1 tick'); click('Next');
+    expect(screen.getByRole('status')).toHaveTextContent('Photo 1 of 1');
+  });
+
+  it('requires real confirmation of a pre-filled spot check', () => {
+    const cases = normalizeImportedAuditCases([{ id: 'c-front', title: 'Test', view: 'front_flat', imageUrl: 'blob:front', proposals: [
+      box('spot', 'corner_wear', { status: 'accepted', severityBand: 1,
+        vlm: { evidence: { audit_auto_resolved: true, qa_sample: true } } }),
+    ] }]);
+    const { find } = open(cases);
+    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
+    click('Yes, it is damage');
+    expect(find('spot').vlm.evidence?.human_verified).toBe(true);
+    expect(screen.getByRole('button', { name: 'Next' })).toBeEnabled();
+  });
+
+  it('retains review everything across a change of editors', () => {
+    const cases = normalizeImportedAuditCases([{ id: 'c-front', title: 'Test', view: 'front_flat', imageUrl: 'blob:front', proposals: [
+      box('auto', 'corner_wear', { status: 'accepted', severityBand: 1, vlm: { evidence: { audit_auto_resolved: true } } }),
+    ] }]);
+    const { onChange, onComplete, latest } = open(cases, undefined, true);
+    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
+    click('Yes, it is damage');
+    expect(onChange).toHaveBeenCalledWith(latest(), 'c-front', true);
+    click('Next'); lookOver();
+    fireEvent.click(screen.getByLabelText('I have looked for these'));
+    click('Finish & next');
+    expect(onComplete).toHaveBeenCalledWith(latest(), true);
+  });
 
   it('asks about the boxes that need a person, the doubtful one first, and leaves the settled ones out', () => {
     expect(buildQueue(fixture()).map(entry => entry.proposalId)).toEqual(['eye', 'tear', 'cover']);
@@ -195,6 +255,14 @@ describe('the guided audit', () => {
     expect(screen.getByRole('button', { name: 'Next' })).toBeEnabled();
   });
 
+  it('offers the current grade after all required checks', () => {
+    const { onComplete } = open(fixture().map(c => ({ ...c, proposals: [] })));
+    lookOver();
+    fireEvent.click(screen.getByRole('checkbox', { name: 'I have looked for these' }));
+    click('Finish and see grade');
+    expect(onComplete).toHaveBeenCalledWith(expect.any(Array), false, 'grade');
+  });
+
   it('will not finish until every box is checked and the by-eye list is confirmed', async () => {
     const { onComplete } = open();
     click('Yes, it is damage'); click('Next');
@@ -203,14 +271,16 @@ describe('the guided audit', () => {
     lookOver();                                                                 // the whole photos, one at a time
     expect(screen.getByRole('heading', { name: 'Before you finish' })).toBeInTheDocument();
     expect(screen.getByText(/stains, foxing, surface wear, fading, water damage/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Finish audit' })).toBeDisabled();
+    expect(screen.getByText(/easy to miss/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Finish and see grade' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Finish & next' })).toBeDisabled();
     fireEvent.click(screen.getByRole('checkbox', { name: 'I have looked for these' }));
-    click('Finish audit');
+    click('Finish & next');
     expect(onComplete).toHaveBeenCalledTimes(1);
     const [cases, everything] = onComplete.mock.calls[0];
     expect(everything).toBe(false);
     expect(cases.flatMap(c => c.proposals).filter(p => p.id !== 'auto').map(p => p.status)).toEqual(['accepted', 'accepted', 'rejected']);
-    expect(await screen.findByRole('button', { name: 'Finish audit' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Finish & next' })).toBeInTheDocument();
   });
 
   it('goes back to an earlier box without losing the answer', () => {
@@ -268,9 +338,9 @@ describe('the guided audit', () => {
     lookOver();                                                                 // the whole photos, one at a time
     expect(screen.getByText('The app found nothing to check on this comic.')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('checkbox', { name: 'I have looked for these' }));
-    click('Finish audit');
+    click('Finish & next');
     expect(await screen.findByRole('alert')).toHaveTextContent('Completion is still pending');
-    expect(screen.getByRole('button', { name: 'Finish audit' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Finish & next' })).toBeEnabled();
   });
 
   it('offers a ruler on a finding whose photo has a cover outline, and says why not otherwise', () => {
@@ -291,10 +361,13 @@ describe('the guided audit', () => {
   it('counts spine damage as ticks: the band comes from the count, and it asks about the colour', () => {
     const cases = normalizeImportedAuditCases([{ id: 'c-front', title: 'Synthetic comic', view: 'front_flat', imageUrl: 'blob:front',
       proposals: [box('spine', 'spine_issue', { status: 'needs_review', bbox: [0, 100, 60, 900] })] }]);
-    const { find } = open(cases);
+    const { find, latest } = open(cases);
     click('Yes, it is damage');
     expect(screen.queryByRole('radiogroup', { name: 'How bad is it?' })).toBeNull();
     expect(screen.getByText('How many ticks are in the box?')).toBeInTheDocument();
+    expect(find('spine').severityBand).toBeUndefined();
+    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
+    click('Confirm 1 tick');
     expect(find('spine').severityBand).toBe(1);                                // 1 tick: Trace
     expect(screen.getByLabelText('Band from the count')).toHaveTextContent('Trace · 1 or 2 ticks');
     for (let i = 0; i < 7; i++) click('One more');                             // 8 ticks
@@ -303,9 +376,23 @@ describe('the guided audit', () => {
     expect(screen.getByLabelText('Band from the count')).toHaveTextContent('Moderate · 6 to 10 ticks');
     pick('The colour is broken');
     expect(find('spine').colorBreak).toBe(true);
+    expect(latest()[0].auditLog[0].after).toMatchObject({ color_break: true, defect_count: 8 });
+    expect(latest()[0].auditLog[1].before).toMatchObject({ defect_count: 7 });
     click('Next');                                                             // settled with the band it got from the count
     lookOver();                                                                 // the whole photos, one at a time
-    expect(screen.getByRole('button', { name: 'Finish audit' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Finish & next' })).toBeInTheDocument();
+  });
+
+  it('shows one final paper answer, records it on each view and submits it', () => {
+    const { latest, onComplete } = open(fixture().map(c => ({ ...c, proposals: [] })));
+    lookOver();
+    fireEvent.change(screen.getByLabelText('Page condition for this book'), { target: { value: 'slightly_brittle' } });
+    expect(latest().map(c => c.pageColor)).toEqual(['slightly_brittle', 'slightly_brittle']);
+    for (const c of latest()) expect(c.auditLog[0]).toMatchObject({ event_type: 'page_color_changed',
+      proposal_id: null, before: { page_color: 'unknown' }, after: { page_color: 'slightly_brittle' } });
+    fireEvent.click(screen.getByLabelText('I have looked for these'));
+    click('Finish & next');
+    expect(onComplete).toHaveBeenCalledWith(latest(), false);
   });
 
   it('zooms into the focused photo so small ticks are not missed', () => {
@@ -356,7 +443,6 @@ describe('the guided audit', () => {
     ]);
     const { onComplete, find } = open(cases);
     click('No'); pick('It is the same damage as another box'); pick('Bottom left · Crease or bend'); click('Next');
-    click('Next');
     lookOver();                                                                 // the whole photos, one at a time
     expect(screen.getByRole('status')).toHaveTextContent('2 of 2 checked');
     const kept = screen.getByRole('list', { name: 'Everything that counts toward the grade' });
@@ -373,7 +459,7 @@ describe('the guided audit', () => {
     expect(find('dup')).toMatchObject({ status: 'rejected', rejectionReason: 'nothing_there' });
     expect(screen.queryByRole('list', { name: 'Still needs an answer' })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('checkbox', { name: 'I have looked for these' }));
-    click('Finish audit');
+    click('Finish & next');
     expect(onComplete).toHaveBeenCalledTimes(1);
   });
 });
@@ -507,4 +593,26 @@ it('moves small losses to chips, clears stale sizes and saves a distinct answer 
   pick('Off one staple');
   expect(find('eye').severityBand).toBeUndefined();
   expect(find('eye').attachmentState).toBe('one_staple');
+});
+
+it('lets a reviewer pair an angle with a kept flat of the same side and kind, or mark it separate', () => {
+  const base = { title: 'Synthetic', imageUrl: 'blob:front', proposals: [] };
+  const kept = { status: 'accepted', severityBand: 3 };
+  const cases = normalizeImportedAuditCases([
+    { ...base, id: 'flat', view: 'front_flat', proposals: [box('f', 'tear_chip', kept), box('corner', 'corner_wear', kept)] },
+    { ...base, id: 'other', view: 'back_flat', proposals: [box('unrelated', 'tear_chip', kept)] },
+    { ...base, id: 'angle', view: 'front_angled', proposals: [box('a', 'tear_chip', { severityBand: 2 })] },
+  ]);
+  const { find, latest } = open(cases);
+  click('Yes, it is damage');
+  const selector = screen.getByLabelText('Match to the flat photo') as HTMLSelectElement;
+  expect(Array.from(selector.options).map(o => o.value)).toEqual(['auto', 'distinct', 'same:f']);
+  fireEvent.change(selector, { target: { value: 'same:f' } });
+  expect(find('a').viewMatch).toEqual({ mode: 'same', flatId: 'f' });
+  expect(latest()[2].auditLog[0].event_type).toBe('view_match_changed');
+  expect(screen.getByRole('img', { name: 'Selected flat box' })).toBeInTheDocument();
+  fireEvent.change(selector, { target: { value: 'distinct' } });
+  expect(normalizeImportedAuditCases(latest())[2].proposals[0].viewMatch).toEqual({ mode: 'distinct' });
+  fireEvent.change(selector, { target: { value: 'auto' } });
+  expect(find('a').viewMatch).toBeNull();
 });

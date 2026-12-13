@@ -3,7 +3,7 @@ import { File as NodeFile, Blob as NodeBlob } from 'node:buffer';
 import { webcrypto } from 'node:crypto';
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import { authFetchJson } from '../api/apiClient';
-import { loadUploadDraft, newUploadDraft, readUploadPlan, requiredUploadSlots, saveUploadDraft, selectUploadPhoto, submitUploadDraft, type UploadPlan } from './captureUploadService';
+import { switchUploadDraft, loadUploadDraft, newUploadDraft, readUploadPlan, requiredUploadSlots, saveUploadDraft, selectUploadPhoto, submitUploadDraft, type UploadPlan } from './captureUploadService';
 vi.mock('../api/apiClient', () => ({ authFetchJson: vi.fn() }));
 class FormFields { values = new Map<string, unknown>(); append(name: string, value: unknown) { this.values.set(name, value); } get(name: string) { return this.values.get(name); } }
 const testPlan: UploadPlan = { name: 'five_view_acquisition_v1', version: 1, capture_api_enabled: true, slots: [{ id: 'front_flat', order: 1, required_for_capture: true, required_for_finalization: true }, { id: 'back_flat', order: 2, required_for_capture: false, required_for_finalization: false }] };
@@ -95,5 +95,50 @@ describe('collector original-photo intake', () => {
     vi.mocked(authFetchJson).mockResolvedValueOnce({ submission_id: 'sub', client_submission_id: draft.clientId, capture_plan: draft.planName, jobs: [{ job_id: 'already-queued' }] });
     const result = await submitUploadDraft({ ...saved, submissionId: 'sub' }, new AbortController().signal, vi.fn(), testPlan);
     expect(result.jobId).toBe('already-queued'); expect(authFetchJson).toHaveBeenCalledTimes(1);
+  });
+  it('lets a refused selection be corrected only after the server confirms absence', async () => {
+    const draft = await draftFor('refused');
+    for (let retry = 0; retry < 2; retry += 1) {
+      vi.mocked(authFetchJson).mockRejectedValueOnce(Object.assign(new Error('Refused'), { status: 422 }))
+        .mockResolvedValueOnce({ client_submission_id: draft.clientId, submission_id: null });
+      await expect(submitUploadDraft(draft, new AbortController().signal, vi.fn(), testPlan)).rejects.toThrow('Refused');
+      expect(vi.mocked(authFetchJson).mock.calls.at(-1)?.[0]).toBe(`/capture-submissions?client_submission_id=${draft.clientId}`);
+      const saved = (await loadUploadDraft(draft.owner))!;
+      expect(saved).toMatchObject({ locked: false, refused: true, clientId: draft.clientId });
+      expect(new Uint8Array(await saved.photos[0].blob.arrayBuffer())).toEqual(bytes);
+    }
+    const saved = (await loadUploadDraft(draft.owner))!;
+    const blank = await switchUploadDraft(saved);
+    expect(blank.photos).toHaveLength(0);
+    expect(blank.clientId).not.toBe(draft.clientId);
+    const restored = await switchUploadDraft((await loadUploadDraft(draft.owner))!);
+    expect(restored.clientId).toBe(draft.clientId);
+    expect(new Uint8Array(await restored.photos[0].blob.arrayBuffer())).toEqual(bytes);
+  });
+  it.each(['unreachable', 'wrong-id', 'exists', 'malformed'])('keeps drafts locked on %s reconciliation', async (kind) => {
+    const draft = await draftFor(kind);
+    const api = vi.mocked(authFetchJson);
+    api.mockRejectedValueOnce(Object.assign(new Error('refused'), { status: 422 }));
+    if (kind === 'unreachable') api.mockRejectedValueOnce(new Error('Offline'));
+    else api.mockResolvedValueOnce({ client_submission_id: kind === 'wrong-id' ? 'different' : draft.clientId,
+      submission_id: kind === 'exists' ? 'sub' : kind === 'malformed' ? undefined : null });
+    await expect(submitUploadDraft(draft, new AbortController().signal, vi.fn(), testPlan)).rejects.toThrow();
+    const saved = (await loadUploadDraft(kind))!;
+    expect(saved.locked).toBe(true);
+    expect(saved.submissionId).toBe(kind === 'exists' ? 'sub' : undefined);
+    await expect(switchUploadDraft(saved)).rejects.toThrow();
+  });
+  it('reconciles a lost create reply using the same ID without a second create', async () => {
+    const draft = await draftFor('lost-create');
+    const api = vi.mocked(authFetchJson);
+    api.mockRejectedValueOnce(new Error('connection reset'));
+    await expect(submitUploadDraft(draft, new AbortController().signal, vi.fn(), testPlan)).rejects.toThrow();
+    const saved = (await loadUploadDraft(draft.owner))!;
+    expect(saved).toMatchObject({ locked: true, clientId: draft.clientId });
+    api.mockResolvedValueOnce({ client_submission_id: saved.clientId, submission_id: 'sub' })
+      .mockResolvedValueOnce({ client_submission_id: saved.clientId, submission_id: 'sub', capture_plan: saved.planName, jobs: [{ job_id: 'one' }] });
+    const resumed = await submitUploadDraft(saved, new AbortController().signal, vi.fn(), testPlan);
+    expect(resumed.jobId).toBe('one');
+    expect(api.mock.calls.filter(([, config]) => config?.method === 'POST')).toHaveLength(1);
   });
 });

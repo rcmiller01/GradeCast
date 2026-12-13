@@ -47,6 +47,27 @@ private func guide() throws -> AuditGuide {
 }
 
 final class GuidedAuditQueueTests: XCTestCase {
+    func testResumeAndNextSkipSettledButRequireSpotChecks() throws {
+        let done = (0..<109).map { box("done\($0)", status: "accepted", extra: ["severityBand": 1]) }
+        let draft = AuditDraft(cases: [auditCase("front", view: "front_flat", done + [
+            box("last", status: "accepted", auto: true, spot: true, extra: ["severityBand": 3])])], guide: try guide())
+        let queue = draft.buildQueue()
+        XCTAssertEqual(draft.nextWaiting(queue: queue), 109)
+        draft.keep(caseID: "front", proposalID: "last")
+        XCTAssertNil(draft.nextWaiting(queue: queue, after: 109))
+        XCTAssertTrue(draft.box(caseID: "front", proposalID: "last")?.humanVerified == true)
+        draft.turnDown(caseID: "front", proposalID: "done13", reason: "other")
+        XCTAssertEqual(draft.nextWaiting(queue: queue, after: 109), 13)
+        XCTAssertEqual(queue.count, 110)
+    }
+
+    func testResumeDoesNotCancelReviewEverything() throws {
+        let cases = [auditCase("front", view: "front_flat", [box("auto", status: "accepted", auto: true, extra: ["severityBand": 2])])]
+        let draft = AuditDraft(cases: cases, guide: try guide(), reviewEverything: true)
+        XCTAssertEqual(draft.nextWaiting(queue: draft.buildQueue()), 0)
+        draft.keep(caseID: "front", proposalID: "auto")
+        XCTAssertNil(draft.nextWaiting(queue: draft.buildQueue()))
+    }
     /// Doubtful boxes first, then by photo (front, back, angled, centerfold), then top to bottom; a box the first pass
     /// settled is asked only when it is a spot check.
     func testTheQueueOrderMatchesTheWeb() throws {
@@ -145,12 +166,30 @@ final class GuidedAuditAnswerTests: XCTestCase {
     func testACountedKindTakesItsBandFromTheCount() throws {
         let draft = try draft()
         draft.keep(caseID: "front", proposalID: "c")
-        XCTAssertEqual(draft.box(caseID: "front", proposalID: "c")?.severityBand, 1)
+        XCTAssertNil(draft.box(caseID: "front", proposalID: "c")?.severityBand)
+        XCTAssertFalse(draft.isSettled(caseID: "front", proposalID: "c"))
         draft.setCount(caseID: "front", proposalID: "c", count: 7)
         XCTAssertEqual(draft.box(caseID: "front", proposalID: "c")?.severityBand, 3)
         XCTAssertTrue(draft.isSettled(caseID: "front", proposalID: "c"))
         draft.setCount(caseID: "front", proposalID: "c", count: 99)
         XCTAssertEqual(draft.box(caseID: "front", proposalID: "c")?.defectCount, 50, "never more than 50")
+        draft.setColorBreak(caseID: "front", proposalID: "c", value: .no)
+        let change = try XCTUnwrap(draft.auditLog(caseID: "front").first?["after"] as? [String: Any])
+        XCTAssertEqual(change["defect_count"] as? Int, 50)
+        XCTAssertEqual(change["color_break"] as? Bool, false)
+    }
+
+    func testBookLevelPageChoiceSurvivesResume() throws {
+        let draft = AuditDraft(cases: [auditCase("f", view: "front_flat", []), auditCase("b", view: "back_flat", [])], guide: try guide())
+        draft.setPageCondition("slightly_brittle")
+        let resumed = AuditDraft(cases: draft.cases, guide: try guide())
+        XCTAssertEqual(resumed.pageCondition, "slightly_brittle")
+        for id in ["f", "b"] {
+            let event = try XCTUnwrap(resumed.auditLog(caseID: id).first)
+            XCTAssertEqual(event["event_type"] as? String, "page_color_changed")
+            XCTAssertEqual(event["page_color"] as? String, "slightly_brittle")
+            XCTAssertTrue(event["proposal_id"] is NSNull)
+        }
     }
 
     func testRetypingAndChoosingAnExtentNeverReuseAnOldAnswer() throws {
@@ -302,7 +341,8 @@ final class AuditAPITests: XCTestCase {
         let api = CaptureAPI(base: apiBase, http: http, bearer: { "tok" })
         let mutation = UUID()
         let answer = try await api.saveReview("sub-1", ReviewSave(version: 3, jobID: "job-1", mutationID: mutation,
-            cases: [auditCase("front", view: "front_flat", [box("a")])], selectedCaseID: "front", completed: true, activeSeconds: 130))
+            cases: [auditCase("front", view: "front_flat", [box("a")])], selectedCaseID: "front", completed: true,
+            activeSeconds: 130, reviewEverything: true))
         XCTAssertEqual(answer.version, 4)
         let body = try XCTUnwrap(http.last("/capture-submissions/sub-1/review")?.body)
         XCTAssertEqual(body["version"] as? Int, 3)
@@ -311,7 +351,7 @@ final class AuditAPITests: XCTestCase {
         XCTAssertEqual(body["state"] as? String, "completed")
         XCTAssertEqual(body["editor"] as? String, "guided")
         XCTAssertEqual(body["active_seconds"] as? Int, 130)
-        XCTAssertEqual(body["review_everything"] as? Bool, false)
+        XCTAssertEqual(body["review_everything"] as? Bool, true)
         XCTAssertEqual((body["cases"] as? [[String: Any]])?.first?["id"] as? String, "front")
     }
 
@@ -336,5 +376,43 @@ final class AuditAPITests: XCTestCase {
         XCTAssertEqual(http.last("/capture-submissions/sub-1/assets/asset-9")?.headers["Authorization"], "Bearer tok")
         do { _ = try await CaptureAPI(base: apiBase, http: http, bearer: { "tok" }).photo("https://elsewhere.invalid/x.jpg"); XCTFail() }
         catch {}
+    }
+}
+
+final class SameSideMatchTests: XCTestCase {
+    func testOnlyKeptMatchingFamilyOnSameSideAndAChangedTargetNeedsAnAnswer() throws {
+        let kept = ["severityBand": 2]
+        let draft = AuditDraft(cases: [
+            auditCase("flat", view: "front_flat", [box("f", status: "accepted", extra: kept),
+                box("wrong", family: "tear_chip", status: "accepted", extra: kept)]),
+            auditCase("back", view: "back_flat", [box("other", status: "accepted", extra: kept)]),
+            auditCase("angle", view: "front_angled", [box("a", status: "accepted", extra: kept)])
+        ], guide: try guide())
+        XCTAssertEqual(draft.flatChoices(caseID: "angle", proposalID: "a").map { $0.id }, ["f"])
+        draft.setViewMatch(caseID: "angle", proposalID: "a", choice: "same:f")
+        XCTAssertEqual(draft.box(caseID: "angle", proposalID: "a")?.viewMatch, "same:f")
+        XCTAssertEqual(draft.auditLog(caseID: "angle").first?["event_type"] as? String, "view_match_changed")
+        draft.turnDown(caseID: "flat", proposalID: "f", reason: "artwork")
+        XCTAssertFalse(draft.isSettled(caseID: "angle", proposalID: "a"))
+        draft.setViewMatch(caseID: "angle", proposalID: "a", choice: "distinct")
+        XCTAssertTrue(draft.isSettled(caseID: "angle", proposalID: "a"))
+    }
+}
+
+final class GradeExplanationTests: XCTestCase {
+    func testResultExplainsALinkAndAnEditAndRemainsCompatibleWithOldBooks() throws {
+        var payload: [String: Any] = ["state": "ready", "submission_id": "s", "grade": "7.5"]
+        func read() throws -> CaptureResult {
+            try JSONDecoder().decode(CaptureResult.self, from: JSONSerialization.data(withJSONObject: payload))
+        }
+        XCTAssertNil(try read().reviewSummary)
+        payload["review_summary"] = ["compared_to": "prior_review", "page": "tan", "observed_boxes": 2,
+                                     "linked_pairs": 1, "counted_boxes": 1, "changes": ["Count 2 → 20"]]
+        payload["defects"] = [["id": "a", "view": "front_angled", "status": "added", "label": "Corner",
+                               "grade_note": "Counted once", "counted": false]]
+        let result = try read()
+        XCTAssertEqual(result.reviewSummary?.changes, ["Count 2 → 20"])
+        XCTAssertEqual(result.reviewSummary?.countedBoxes, 1)
+        XCTAssertEqual(result.defects.first?.gradeNote, "Counted once")
     }
 }

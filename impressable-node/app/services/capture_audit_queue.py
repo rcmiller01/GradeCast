@@ -12,10 +12,14 @@ from sqlalchemy import String, and_, case, cast, exists, func, literal, or_, sel
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
-from app.core.audit_guide import audit_guide, load_guide, structural_kind, valid_answer
+from app.core.audit_guide import (
+    AuditGuideError, audit_guide, book_paper, counted_kind, load_guide, reviewed_band, structural_kind, valid_answer,
+)
 from app.core.slot_plans import get_slot_plan
-from app.models.audit import AuditImportRequest, AuditRejectionReason
+from app.models.audit import AuditImportRequest, AuditRejectionReason, PageColor
 from app.models.capture_audit import CaptureAuditCase, CaptureAuditSave
+from app.services.audit_view_matches import review_matches
+from app.services.audit_revision import evidence as review_evidence
 from app.models.db_models import (
     AuditSession, CaptureAsset, CaptureAuditReview, CaptureEvent, CaptureJob, CaptureSubmission, PremiumGradeRecord,
 )
@@ -31,7 +35,7 @@ from app.services.capture_identity_projection import (
     overlay_identity_snapshot,
     title_from_identity_snapshot,
 )
-from app.services.capture_collection import sync_completed_capture_collection
+from app.services.capture_collection import sync_completed_capture_collection, withdraw_capture_grade
 from app.services.capture_intake import owned_submission
 from app.services.capture_quality import read_failure
 from app.core.type_guards import is_strict_int
@@ -190,6 +194,11 @@ def _editable_cases(cases):
         case["severityGuide"] = guide["version"]
         for p in case["proposals"]:
             family = p.get("family")
+            if counted_kind(family) and p.get("status") == "accepted":
+                p["severityBand"] = reviewed_band(family, p.get("severityBand"), p.get("defectCount"))
+                evidence = (p.get("vlm") or {}).get("evidence") or {}
+                if evidence.get("audit_auto_resolved") is True:
+                    evidence["qa_sample"] = True
             if not structural_kind(family):
                 p["attachmentState"] = None
                 continue
@@ -237,8 +246,10 @@ def reopen_review(db, user_id, submission_id):
     ).order_by(PremiumGradeRecord.version.desc()).first()
     now = datetime.now(timezone.utc)
     if confirmed is not None:
+        record.snapshot = {**record.snapshot, "_prior_evidence": review_evidence(record.snapshot["cases"])}
         confirmed.status = "draft"
         confirmed.telemetry_snapshot = {**(confirmed.telemetry_snapshot or {}), "reopened_at": now.isoformat()}
+    withdraw_capture_grade(db, user_id=user_id, submission_id=submission_id, job_id=job.id, confirmed=confirmed)
     record.state, record.completed_at, record.version, record.updated_at = "in_review", None, record.version + 1, now
     db.commit()
     return response(review_record(db, user_id, submission_id), submission.identity_snapshot, submission)
@@ -303,6 +314,7 @@ def set_aside_audit(db, user_id, submission_id, *, child_job_id):
         ))
     for session in sessions:
         session.status = "archived"
+    withdraw_capture_grade(db, user_id=user_id, submission_id=submission_id, job_id=record.job_id)
     if submission.retention_state == "audited":
         submission.retention_state = "unreviewed"
     submission.updated_at = datetime.now(timezone.utc)
@@ -410,6 +422,8 @@ def put_back_in_queue(db, user_id, submission_id):
 def response(record, identity_snapshot=None, submission=None):
     payload = {"submission_id": record.submission_id, "job_id": record.job_id, "version": record.version,
                "state": record.state, "updated_at": record.updated_at, **copy.deepcopy(record.snapshot)}
+    payload.pop("_worker_evidence", None)
+    payload.pop("_prior_evidence", None)
     if record.state != "completed":
         _editable_cases(payload.get("cases", []))
     if submission is not None:
@@ -478,7 +492,7 @@ def audit_time_summary(db: Session, user_id: str | None = None) -> dict:
 
 
 HUMAN_EVENTS = {"proposal_accepted", "proposal_rejected", "proposal_marked_pending", "proposal_marked_review",
-                "bbox_moved", "bbox_resized", "bbox_reset", "family_changed", "severity_changed", "vlm_notes_edited",
+                "bbox_moved", "bbox_resized", "bbox_reset", "family_changed", "severity_changed", "view_match_changed", "vlm_notes_edited",
                 "qa_note_edited", "box_added", "box_deleted", "defect_reset"}
 MODEL_REASONS = {"audit_first_pass_auto_resolve", "audit_first_pass_projection"}
 
@@ -543,7 +557,8 @@ def validate_cases(cases, baseline, user_id, submission_id, review_everything):
                 p.source, p.proposal_sources, p.proposal_source_count = "manual", ["manual"], 1
                 p.consensus_group_id, p.fused_group_size, p.dino = None, None, None
             auto = evidence.get("audit_auto_resolved") is True
-            if p.status.value == "accepted" and structural_kind(p.family):
+            if p.status.value == "accepted" and (structural_kind(p.family) or counted_kind(p.family)):
+                p.severity_band = reviewed_band(p.family, p.severity_band, p.defect_count)
                 if p.family == "detached_cover":
                     p.severity_band = None
                 if auto:
@@ -609,6 +624,8 @@ def save_review(db, store, user_id, submission_id, body: CaptureAuditSave):
         return response(record, submission.identity_snapshot, submission)
     if (record.version if record else 0) != body.version or (record and record.job_id == job.id and record.state == "completed"):
         raise HTTPException(409, "Review changed in another browser; reload the saved version before continuing")
+    # Canonicalizing fields must not change the digest on a retried request.
+    body = body.model_copy(deep=True)
     baseline = initial_cases(db, store, user_id, submission_id, job)
     if record and record.job_id == job.id:
         saved_proposals = {(c["id"], p["id"]): p for c in record.snapshot["cases"] for p in c["proposals"]}
@@ -617,6 +634,10 @@ def save_review(db, store, user_id, submission_id, body: CaptureAuditSave):
         for c in body.cases:
             for p in c.proposals:
                 saved = saved_proposals.get((c.audit_session_id, p.proposal_id), {})
+                if saved.get("viewMatch") and "view_match" not in p.model_fields_set and p.status.value == "accepted":
+                    raise HTTPException(409, "This review contains flat matches. Update the editor before saving.")
+                if p.status.value != "accepted" or p.family == "custom":
+                    p.view_match = None
                 if saved.get("polygon") and "polygon" not in p.model_fields_set:
                     raise HTTPException(409, "This review contains outlines; refresh the audit page before editing")
                 if saved.get("originalPolygon"):
@@ -624,18 +645,34 @@ def save_review(db, store, user_id, submission_id, body: CaptureAuditSave):
                     p.original_bbox = saved["originalBbox"]
                 if (c.audit_session_id, p.proposal_id) in excluded:
                     p.training_excluded = True
+    if body.state == "completed":
+        try:
+            paper = book_paper((c.page_color.value for c in body.cases), baseline[0].page_color.value if baseline else None)
+        except AuditGuideError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        for c in body.cases:
+            c.page_color = PageColor(paper or "unknown")
     _adopt_served_ranges(body.cases, record.snapshot if record and record.job_id == job.id else {})
     blockers, reviewed, total = validate_cases(body.cases, baseline, user_id, submission_id, body.review_everything)
     if body.state == "completed" and blockers:
-        raise HTTPException(422, "Required decisions, spot checks, severities, sizes, cover attachments, rejection reasons or custom notes remain unresolved")
+        raise HTTPException(422, "Required decisions, spot checks, severities, tick counts, sizes, cover attachments, rejection reasons or custom notes remain unresolved")
     if body.selected_case_id is not None and body.selected_case_id not in {c.audit_session_id for c in body.cases}:
         raise HTTPException(422, "Selected view does not belong to this comic")
     snapshot = {"cases": [c.model_dump(mode="json", by_alias=True) for c in body.cases],
                 "selected_case_id": body.selected_case_id, "review_everything": body.review_everything,
                 "reviewed": reviewed, "total": total}
+    if body.state == "completed":
+        try:
+            review_matches(snapshot["cases"])
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
     # The time spent only grows: a second browser starts its count from what it was given, and a client
     # that sends none leaves the stored figure alone.
     earlier = (record.snapshot or {}) if record and record.job_id == job.id else {}
+    snapshot["_worker_evidence"] = earlier.get("_worker_evidence") or review_evidence(
+        [case.model_dump(mode="json", by_alias=True) for case in baseline])
+    if earlier.get("_prior_evidence"):
+        snapshot["_prior_evidence"] = earlier["_prior_evidence"]
     spent = max([value for value in (earlier.get("active_seconds"), body.active_seconds) if value is not None], default=None)
     if spent is not None:
         snapshot["active_seconds"] = spent

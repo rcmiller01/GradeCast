@@ -219,6 +219,10 @@ def test_grade_lock_recalculates_from_human_severity_and_versions_record(
     assert payload["locked_defect_count"] == 1
     assert payload["grade_report"]["audit_locked"] is True
     assert payload["grade_report"]["current_grade"] is not None
+    assert payload["grade_report"]["current_grade"] == payload["current_grade"]
+    assert payload["grade_report"]["potential_grade"] == payload["potential_grade"]
+    assert payload["grade_report"]["grade_range"] is None
+    assert payload["grade_confidence"] is None
 
     with SessionLocal() as db:
         source = db.query(PremiumGradeRecord).filter_by(id=source_id).one()

@@ -24,7 +24,7 @@ async function fetchJson<T>(endpoint: string, options?: RequestInit): Promise<T>
 }
 
 export const nodeApi = {
-    getHealth: () => fetchJson<HealthResponse>('/health'),
+    getHealth: (signal?: AbortSignal) => fetchJson<HealthResponse>('/health', { signal, cache: 'no-store' }),
 
     getReadiness: () => fetchJson<ReadinessResponse>('/health/readiness'),
 

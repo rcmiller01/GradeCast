@@ -14,6 +14,7 @@ export type RejectionReason =
   | 'rejected_duplicate'
   | 'other';
 export type DuplicateResolution = 'needs_canonical' | 'linked';
+export type ViewMatch = { mode: 'same'; flatId: string } | { mode: 'distinct' };
 export type AttachmentState = 'one_staple' | 'detached' | 'detached_split' | 'sized_piece' | 'partial_split' | 'third_of_cover' | 'through';
 
 export type AuditStatus = 'pending' | 'accepted' | 'rejected' | 'needs_review';
@@ -37,6 +38,7 @@ export type PageColor =
   | 'light_tan'
   | 'tan'
   | 'brown'
+  | 'slightly_brittle'
   | 'brittle';
 
 export type AuditEventType =
@@ -50,6 +52,7 @@ export type AuditEventType =
   | 'bbox_reset'
   | 'family_changed'
   | 'severity_changed'
+  | 'view_match_changed'
   | 'vlm_notes_edited'
   | 'qa_note_edited'
   | 'box_added'
@@ -73,6 +76,7 @@ export interface AuditSourceModels {
 }
 
 export interface AuditEventState {
+  view_match?: ViewMatch | null;
   polygon?: AnnotationPolygon | null;
   bbox?: [number, number, number, number];
   family?: AuditFamily;
@@ -81,6 +85,8 @@ export interface AuditEventState {
   canonical_duplicate_audit_session_id?: string | null;
   canonical_duplicate_proposal_id?: string | null;
   severity_band?: SeverityBand | null;
+  defect_count?: number | null;
+  color_break?: boolean | null;
   attachment_state?: AttachmentState | null;
   status?: AuditStatus;
   vlm_notes?: string;
@@ -232,6 +238,7 @@ export interface AuditProposal {
   colorBreak: boolean | null;
   /** Guided audit: how many defects of this size the box holds. Absent means one. */
   defectCount?: number;
+  viewMatch?: ViewMatch | null;
   /** Family-specific attachment, measured size or complete damage state. */
   attachmentState?: AttachmentState;
   dino?: DinoEvidence;

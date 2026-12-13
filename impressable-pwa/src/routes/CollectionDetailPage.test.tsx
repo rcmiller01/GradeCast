@@ -61,6 +61,16 @@ describe('a comic\'s own page', () => {
         expect(screen.queryByText(/FMV|value/i)).toBeNull();                       // prices are off for the alpha
     });
 
+    it('shows the old grade only as previous and keeps its price off the open review', async () => {
+        storage.loadCollectionItem.mockResolvedValue(comic({ previousGrade: '6.5', currentGrade: '', potentialGrade: '' }));
+        open();
+        const grade = await screen.findByLabelText('Grade');
+        expect(grade).toHaveTextContent('Previous grade 6.5');
+        expect(grade).toHaveTextContent('Review in progress');
+        expect(screen.getByRole('link', { name: 'View review' })).toHaveAttribute('href', '/audit-queue/sub-9');
+        expect(covers.get).not.toHaveBeenCalled();
+    });
+
     it('says so when there is no grade yet, without a link that leads nowhere', async () => {
         storage.loadCollectionItem.mockResolvedValue(comic({ currentGrade: '', gradeSource: undefined, captureSubmissionId: undefined }));
         open();

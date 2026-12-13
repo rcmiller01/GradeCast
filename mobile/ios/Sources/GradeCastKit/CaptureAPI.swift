@@ -82,7 +82,27 @@ public struct ResultCounts: Decodable, Sendable, Equatable {
     public let added: Int?
 }
 
+public struct ReviewSummary: Decodable, Sendable, Equatable {
+    public let comparedTo: String
+    public let changes: [String]
+    public let page: String
+    public let observedBoxes: Int
+    public let linkedPairs: Int
+    public let countedBoxes: Int
+    enum CodingKeys: String, CodingKey {
+        case comparedTo = "compared_to", changes, page, observedBoxes = "observed_boxes",
+             linkedPairs = "linked_pairs", countedBoxes = "counted_boxes"
+    }
+}
+
 public struct ResultDefect: Decodable, Sendable, Equatable, Identifiable {
+    public let count: Int?
+    public let state: String?
+    public let gradeNote: String?
+    public let counted: Bool?
+    enum CodingKeys: String, CodingKey {
+        case count, state, gradeNote = "grade_note", counted, id, view, label, status, severity
+    }
     public let id: String
     public let view: String
     public let label: String
@@ -100,6 +120,7 @@ public struct CaptureResult: Decodable, Sendable, Equatable {
     public let grade: String?
     public let lockedAt: String?
     public let counts: ResultCounts?
+    public let reviewSummary: ReviewSummary?
     public let defects: [ResultDefect]
     public let disclaimer: String?
     public let reviewed: Int?
@@ -123,7 +144,7 @@ public struct CaptureResult: Decodable, Sendable, Equatable {
     enum CodingKeys: String, CodingKey {
         case submissionID = "submission_id", jobID = "job_id", state, title, grade, lockedAt = "locked_at", counts, defects,
              disclaimer, reviewed, total, failure, identity, cost, checkByEye = "check_by_eye", notChecked = "not_checked",
-             emailWhenReady = "email_when_ready"
+             reviewSummary = "review_summary", emailWhenReady = "email_when_ready"
     }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -134,6 +155,7 @@ public struct CaptureResult: Decodable, Sendable, Equatable {
         grade = try c.decodeIfPresent(String.self, forKey: .grade)
         lockedAt = try c.decodeIfPresent(String.self, forKey: .lockedAt)
         counts = try c.decodeIfPresent(ResultCounts.self, forKey: .counts)
+        reviewSummary = try c.decodeIfPresent(ReviewSummary.self, forKey: .reviewSummary)
         defects = (try? c.decodeIfPresent([ResultDefect].self, forKey: .defects)) ?? []
         disclaimer = try c.decodeIfPresent(String.self, forKey: .disclaimer)
         reviewed = try c.decodeIfPresent(Int.self, forKey: .reviewed)
@@ -157,6 +179,7 @@ public struct CollectionItem: Decodable, Sendable, Equatable, Identifiable {
     public let state: String
     public let grade: Double?
     public let gradeSource: String?
+    public let previousGrade: Double?
     public let captureSubmissionID: String?
     public let deletedAt: String?
 
@@ -167,7 +190,7 @@ public struct CollectionItem: Decodable, Sendable, Equatable, Identifiable {
 
     enum CodingKeys: String, CodingKey {
         case id, title, issueNumber = "issue_number", publisher, year, state, grade, gradeSource = "grade_source",
-             captureSubmissionID = "capture_submission_id", deletedAt = "deleted_at"
+             previousGrade = "previous_grade", captureSubmissionID = "capture_submission_id", deletedAt = "deleted_at"
     }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -179,6 +202,7 @@ public struct CollectionItem: Decodable, Sendable, Equatable, Identifiable {
         state = try c.decodeIfPresent(String.self, forKey: .state) ?? "owned"
         grade = try c.decodeIfPresent(Double.self, forKey: .grade)
         gradeSource = try c.decodeIfPresent(String.self, forKey: .gradeSource)
+        previousGrade = grade == nil ? try c.decodeIfPresent(Double.self, forKey: .previousGrade) : nil
         captureSubmissionID = try c.decodeIfPresent(String.self, forKey: .captureSubmissionID)
         deletedAt = try c.decodeIfPresent(String.self, forKey: .deletedAt)
     }
@@ -370,8 +394,10 @@ public struct ReviewSave: @unchecked Sendable {
     public let selectedCaseID: String?
     public let completed: Bool
     public let activeSeconds: Int?
+    public let reviewEverything: Bool
     public init(version: Int, jobID: String, mutationID: UUID, cases: [[String: Any]], selectedCaseID: String?, completed: Bool,
-                activeSeconds: Int?) {
+                activeSeconds: Int?, reviewEverything: Bool = false) {
+        self.reviewEverything = reviewEverything
         self.version = version; self.jobID = jobID; self.mutationID = mutationID; self.cases = cases
         self.selectedCaseID = selectedCaseID; self.completed = completed; self.activeSeconds = activeSeconds
     }
@@ -390,7 +416,7 @@ extension CaptureAPI {
         let fallback = "Your answers were not saved. They are kept on this phone; try again."
         var body: [String: Any] = [
             "version": save.version, "job_id": save.jobID, "mutation_id": save.mutationID.uuidString.lowercased(),
-            "cases": save.cases, "review_everything": false, "state": save.completed ? "completed" : "in_review", "editor": "guided",
+            "cases": save.cases, "review_everything": save.reviewEverything, "state": save.completed ? "completed" : "in_review", "editor": "guided",
         ]
         body["selected_case_id"] = save.selectedCaseID ?? NSNull()
         if let seconds = save.activeSeconds { body["active_seconds"] = seconds }

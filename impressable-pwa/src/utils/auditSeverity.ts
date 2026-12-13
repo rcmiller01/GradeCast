@@ -32,6 +32,9 @@ export function severityGuide(family: AuditFamily, guide?: AuditGuide) {
   const fallback = structural[family];
   const entry = guide?.kinds[family];
   if (fallback?.band_state && !entry?.band_state) return fallback;
+  if (family === 'spine_issue' && !entry?.count_bands) return {
+    label: 'Spine damage', measured_by: 'count', asks_colour_break: true, ...entry, count_bands: [2, 5, 10, 20],
+  } satisfies AuditGuideKind;
   return entry ?? fallback;
 }
 
@@ -45,12 +48,13 @@ export function validSeverity(p: AuditProposal): boolean {
   const named = kind?.states?.some(s => s.id === state);
   if (family === 'detached_cover') return Boolean(named);
   if (!band) return false;
+  if (family === 'spine_issue') return !state && !!p.defectCount && band === countedBand(p);
   return kind ? state === kind.band_state || (band === 5 && Boolean(named)) : !state;
 }
 
 export function retype(p: AuditProposal, family: AuditFamily): AuditProposal {
   if (p.family === family) return p;
-  return { ...p, family, attachmentState: undefined, severityBand: undefined, defectCount: undefined, colorBreak: null };
+  return { ...p, family, viewMatch: null, attachmentState: undefined, severityBand: undefined, defectCount: undefined, colorBreak: null };
 }
 
 export function sizeChoice(p: AuditProposal, band?: SeverityBand, state?: AttachmentState): AuditProposal {
@@ -74,4 +78,20 @@ export function structuralLabel(p: AuditProposal, guide?: AuditGuide): string | 
   if (!entry || !p.attachmentState || !validSeverity(p)) return undefined;
   return entry.states?.find(s => s.id === p.attachmentState)?.label
     ?? (p.severityBand ? entry.descriptions?.[p.severityBand - 1] : undefined);
+}
+
+/** The band a counted kind's count gives (Robert, 13 Nov 2026: spine ticks, 1-2 Trace ... over 20 Severe). */
+export function bandFromCount(count: number, bounds: number[]): SeverityBand {
+  const band = bounds.findIndex(highest => count <= highest);
+  return (band === -1 ? bounds.length + 1 : band + 1) as SeverityBand;
+}
+
+export function countedBand(p: AuditProposal, bounds = severityGuide(p.family)?.count_bands) {
+  return p.defectCount && bounds ? bandFromCount(p.defectCount, bounds) : undefined;
+}
+
+export function withCountedBand(p: AuditProposal, bounds = severityGuide(p.family)?.count_bands): AuditProposal {
+  if (!bounds) return p;
+  const band = countedBand(p, bounds);
+  return p.severityBand === band ? p : { ...p, severityBand: band };
 }

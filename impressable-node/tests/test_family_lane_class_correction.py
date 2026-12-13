@@ -1063,8 +1063,9 @@ async def test_qwen_codex_single_primary_pass_uses_both_packets_when_enabled(mon
     assert final["verdict"] == "confirm"
     assert final["judge_call_count"] == 1
     assert final["qwen_codex_single_primary_pass"] is True
-    assert final["context_verdict"] == "confirm"
-    assert final["zoom_verdict"] == "confirm"
+    assert final["single_primary_verdict"] == "confirm"
+    assert final["final_judge_source"] == "single_primary"
+    assert not final.get("zoom_verdict")
 
 
 @pytest.mark.asyncio

@@ -34,11 +34,11 @@ from app.services.audit_grade_lock import NOTE_FAMILY, AuditGradeLockError, lock
 from app.services.capture_audit_queue import is_locked_in, latest_job, review_record
 from app.services.capture_collection import sync_completed_capture_collection
 from app.services.capture_intake import owned_submission
-from app.services import capture_identity, result_email
+from app.services import audit_revision, capture_identity, result_email
 from app.services.capture_quality import read_failure
 from app.core.type_guards import is_strict_int
 
-# The families production has no detector for (stain, foxing, surface wear) or covers poorly.
+# Ask for an extra human check even when a proposal or a reclassification exists.
 CHECK_BY_EYE = ["stains", "foxing", "surface wear", "fading", "water damage"]
 NOT_CHECKED = ["the interior beyond the centerfold", "restoration", "missing pages or coupons"]
 DISCLAIMER = "Decision support, not a certified grade."
@@ -163,6 +163,7 @@ def _view(db: Session, user_id: str, submission, job: CaptureJob | None,
     if confirmed is None:
         return {**base, "state": "needs_lock", "title": title}
     rows, counts = _audited(review)
+    summary = audit_revision.explain(rows, confirmed.telemetry_snapshot or {})
     lock = (confirmed.grade_result or {}).get("audit_lock") or {}
     return {
         **base,
@@ -173,6 +174,7 @@ def _view(db: Session, user_id: str, submission, job: CaptureJob | None,
         "grade": str(confirmed.grade_result["current_grade"]),
         "locked_at": lock.get("locked_at"),
         "counts": counts,
+        **({"review_summary": summary} if summary else {}),
         "defects": rows,
         "check_by_eye": list(CHECK_BY_EYE),
         "not_checked": list(NOT_CHECKED),
@@ -216,15 +218,24 @@ async def lock_result(db: Session, store, user_id: str, submission_id: str) -> d
             audit_session_ids=[case["id"] for case in review.snapshot["cases"]],
             collection_item_id=item.id,
             enrich_pricing=False,
+            review_cases=review.snapshot["cases"],
         )
         record = locked.record
+        record.telemetry_snapshot = {
+            **(record.telemetry_snapshot or {}),
+            "audit_revision": audit_revision.revision(review.snapshot, source.telemetry_snapshot or {}),
+        }
         record.submission_id = submission_id
         record.status = "confirmed"
         record.confirmed_at = datetime.now(timezone.utc)
         item.grade = Decimal(locked.result.current_grade)
         item.grade_source = "ai_premium"
+        extra = dict(item.extra_data or {})
+        extra.pop("previous_grade", None)
         item.extra_data = {
-            **(item.extra_data or {}),
+            **extra,
+            "audit_review_version": review.version,
+            "audit_completed_at": review.completed_at.isoformat(),
             "source_grading_status": locked.result.grading_status,
             "locked_grade_record_id": record.id,
             "grade_locked_at": ((record.grade_result or {}).get("audit_lock") or {}).get("locked_at"),

@@ -1,3 +1,4 @@
+import { validMatch } from '../utils/viewMatch';
 import { structuralKind, validSeverity } from '../utils/auditSeverity';
 import type {
   AuditCase,
@@ -22,6 +23,7 @@ const HUMAN_PROPOSAL_EVENT_TYPES = new Set<AuditEvent['event_type']>([
   'bbox_reset',
   'family_changed',
   'severity_changed',
+  'view_match_changed',
   'vlm_notes_edited',
   'qa_note_edited',
   'box_added',
@@ -38,6 +40,7 @@ const DISAGREEMENT_EVENT_TYPES = new Set<AuditEvent['event_type']>([
   'bbox_reset',
   'family_changed',
   'severity_changed',
+  'view_match_changed',
   'box_deleted',
   'defect_reset',
 ]);
@@ -52,7 +55,7 @@ export interface AuditTriageBuckets {
 export interface AuditSaveBlocker {
   auditCase: AuditCase;
   proposal: AuditProposal;
-  reason: 'decision' | 'severity' | 'spot_check' | 'duplicate_canonical';
+  reason: 'decision' | 'severity' | 'spot_check' | 'duplicate_canonical' | 'view_match';
 }
 
 export interface AuditFamilyDriftRow {
@@ -84,7 +87,8 @@ export function isAuditAutoResolved(proposal: AuditProposal): boolean {
 export function isAuditSpotCheck(proposal: AuditProposal): boolean {
   const evidence = auditProposalEvidence(proposal);
   return evidence.audit_auto_resolved === true
-    && (evidence.qa_sample === true || (proposal.status === 'accepted' && structuralKind(proposal.family)));
+    && (evidence.qa_sample === true || (proposal.status === 'accepted'
+      && (structuralKind(proposal.family) || proposal.family === 'spine_issue')));
 }
 
 function humanProposalEvents(proposal: AuditProposal, auditLog: AuditEvent[]): AuditEvent[] {
@@ -95,7 +99,7 @@ function humanProposalEvents(proposal: AuditProposal, auditLog: AuditEvent[]): A
   );
 }
 
-function proposalWasFirstPassProjected(proposal: AuditProposal, auditLog: AuditEvent[]): boolean {
+export function proposalWasFirstPassProjected(proposal: AuditProposal, auditLog: AuditEvent[]): boolean {
   return auditLog.some((event) =>
     event.proposal_id === proposal.id
     && MODEL_ORIGIN_REASONS.has(event.reason ?? ''),
@@ -155,6 +159,7 @@ export function saveBlockersForAuditBook(
 ): AuditSaveBlocker[] {
   return bookCases.flatMap<AuditSaveBlocker>((auditCase) =>
     auditCase.proposals.flatMap<AuditSaveBlocker>((proposal) => {
+    if (!validMatch(bookCases, auditCase, proposal)) return [{ auditCase, proposal, reason: 'view_match' }];
     const autoResolved = isAuditAutoResolved(proposal);
     const spotCheck = isAuditSpotCheck(proposal);
     const humanVerified = proposalIsHumanVerified(proposal, auditCase.auditLog);
@@ -177,7 +182,7 @@ export function saveBlockersForAuditBook(
     }
     if (
       proposal.status === 'accepted'
-      && (severityRequired(proposal.family) || structuralKind(proposal.family))
+      && (severityRequired(proposal.family) || structuralKind(proposal.family) || proposal.family === 'spine_issue')
       && !validSeverity(proposal)
     ) {
       return [{ auditCase, proposal, reason: 'severity' }];

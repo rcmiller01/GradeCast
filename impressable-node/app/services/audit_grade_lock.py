@@ -18,7 +18,7 @@ from typing import Dict, Iterable, Sequence
 
 from sqlalchemy.orm import Session
 
-from app.core.audit_guide import scoring_state, valid_answer
+from app.core.audit_guide import AuditGuideError, book_paper, reviewed_band, scoring_state, valid_answer
 from app.core.bbox import VIRTUAL_CANVAS_SIZE, sanitize_virtual_bbox
 from app.core.audit_levels import grade_levels
 from app.core.level_grading import LevelItem
@@ -34,7 +34,8 @@ from app.models.premium import (
 from app.services.cross_side_link_shadow import POLICY as CROSS_SIDE_POLICY
 from app.services.cross_side_link_shadow import cover_frames, cross_side_link_shadow
 from app.services.harness_pipeline import harness_pipeline
-from app.services.premium_pipeline import deduplicate_cross_view, score_pressing_likelihood
+from app.services.audit_view_matches import Mark, SIDES, match_observations, review_matches
+from app.services.premium_pipeline import classify_proximity_zones, compute_geometry, score_pressing_likelihood
 
 logger = logging.getLogger(__name__)
 
@@ -100,6 +101,7 @@ async def lock_audited_grade(
     audit_session_ids: Sequence[str],
     collection_item_id: str | None = None,
     enrich_pricing: bool = True,
+    review_cases: list[dict] | None = None,
 ) -> AuditGradeLockResult:
     """Create an audited grade revision without replaying visual inference.
 
@@ -140,12 +142,25 @@ async def lock_audited_grade(
 
     proposals = _load_proposals(db, user_id=user_id, sessions=sessions)
     _validate_proposals(proposals)
-    locked_defects = _build_locked_defects(source_result, sessions, proposals)
-    locked_defects = deduplicate_cross_view(locked_defects)
+    try:
+        locked_defects, scored, matches = _resolve_observations(
+            source_result, sessions, proposals, review_matches(review_cases or []))
+    except ValueError as exc:
+        raise AuditGradeLockError(str(exc), status_code=422) from exc
     active_defects = [defect for defect in locked_defects if not defect.is_duplicate]
 
-    level, level_reading = _level_grade(proposals, sessions, active_defects, source_result.page_quality)
-    link_shadow = _cross_side_shadow(proposals, sessions, active_defects, source_result)
+    prior_paper = (source.telemetry_snapshot or {}).get("paper") or {}
+    original_paper = prior_paper.get("original", source_result.page_quality)
+    try:
+        # A reopened draft holds the last correction. Clearing it must also work
+        # when the original worker had no reading at all.
+        effective_paper = book_paper((s.page_color for s in sessions), original_paper)
+    except AuditGuideError as exc:
+        raise AuditGradeLockError(str(exc), status_code=422) from exc
+    # Only mutate the parsed copy. The worker result and earlier locks are immutable.
+    source_result.page_quality = effective_paper
+    level, level_reading = _level_grade(scored, sessions, active_defects, effective_paper)
+    link_shadow = _cross_side_shadow(scored, sessions, active_defects, source_result)
     locked_grade = level.grade
     locked_potential = level.after_pressing.grade if level.after_pressing else level.grade
 
@@ -175,13 +190,15 @@ async def lock_audited_grade(
     locked_at = datetime.now(timezone.utc)
     confirmed = source_result.model_copy(deep=True)
     confirmed.defects = locked_defects
-    confirmed.defect_count = len(locked_defects)
+    confirmed.defect_count = len(active_defects)
     _replace_view_defects(confirmed, locked_defects, audited_views)
     confirmed.current_grade = locked_grade
     confirmed.potential_grade = locked_potential
-    confirmed.grade_confidence = calculated.grade_confidence
-    confirmed.grade_range = list(calculated.grade_range) if calculated.grade_range else None
-    confirmed.dimension_scores = calculated.dimension_scores
+    # The level table does not estimate uncertainty or independent dimension scores.
+    confirmed.grade_confidence = None
+    confirmed.grade_confidence_status = "unavailable_after_audit"
+    confirmed.grade_range = None
+    confirmed.dimension_scores = {}
     confirmed.pressing = pressing
     confirmed.grading_status = "confirmed_after_audit"
     confirmed.audit_lock = AuditLockProvenance(
@@ -201,7 +218,7 @@ async def lock_audited_grade(
         grade_result=result_payload,
         current_grade=Decimal(confirmed.current_grade),
         potential_grade=Decimal(confirmed.potential_grade),
-        grade_confidence=Decimal(str(confirmed.grade_confidence)),
+        grade_confidence=None,
         model_versions=confirmed.model_versions or source.model_versions or {},
         policy_version=confirmed.policy_version or source.policy_version,
         # The level table's reading of the same audit rides here, beside the grade and outside the
@@ -209,9 +226,18 @@ async def lock_audited_grade(
         telemetry_snapshot={
             **{key: value for key, value in (confirmed.telemetry_snapshot or {}).items() if key != "shadow_level_grade"},
             "level_grade": level_reading,
+            "audit_view_matches": matches,
+            "paper": {"original": original_paper, "effective": effective_paper,
+                      "reviewed": {s.view: s.page_color for s in sessions}},
             # What counting a defect seen on the front and the back once would give (Robert, 14 Nov: shadow it).
             "cross_side_link_shadow": link_shadow,
             # Today's engine on the same boxes, kept for comparison until the fresh run decides; shown to nobody.
+            "comparison_metrics": {
+                "source": "previous_engine_grade",
+                "grade_confidence": calculated.grade_confidence,
+                "grade_range": list(calculated.grade_range) if calculated.grade_range else None,
+                "dimension_scores": calculated.dimension_scores,
+            },
             "previous_engine_grade": {"current_grade": calculated.current_grade or "10.0",
                                       "potential_grade": calculated.potential_grade or "10.0"},
         },
@@ -288,7 +314,7 @@ def _level_entries(
             LevelItem(
                 id=str(proposal.proposal_id),
                 kind=SPINE_ISSUE_READ_AS if str(proposal.family) == "spine_issue" else str(proposal.family),
-                band=int(proposal.severity_band or 0),
+                band=int(_band(proposal) or 0),
                 # A spine-damage box's band already comes from its tick count (Robert, 13 Nov), so the count is
                 # not added again: it is one run of ticks at that band.
                 count=1 if str(proposal.family) == "spine_issue" else int(proposal.defect_count or 1),
@@ -401,6 +427,10 @@ def _load_proposals(
     )
 
 
+def _band(proposal: AuditProposal) -> int | None:
+    return reviewed_band(proposal.family, proposal.severity_band, getattr(proposal, "defect_count", None))
+
+
 def _validate_proposals(proposals: Sequence[AuditProposal]) -> None:
     unresolved = [proposal.proposal_id for proposal in proposals if proposal.status in _UNRESOLVED_STATUSES]
     if unresolved:
@@ -414,13 +444,13 @@ def _validate_proposals(proposals: Sequence[AuditProposal]) -> None:
         and proposal.family != NOTE_FAMILY
         and (
             not proposal.family
-            or not valid_answer(proposal.family, proposal.severity_band, proposal.attachment_state)
+            or not valid_answer(proposal.family, _band(proposal), proposal.attachment_state)
             or not proposal.bbox
         )
     ]
     if invalid:
         raise AuditGradeLockError(
-            "Reopen the audit and check family, severity, size, attachment and box for: " + ", ".join(invalid),
+            "Reopen the audit and check family, severity, tick count, size, attachment and box for: " + ", ".join(invalid),
             status_code=422,
         )
 
@@ -430,7 +460,7 @@ def _build_locked_defects(
     sessions: Sequence[AuditSession],
     proposals: Sequence[AuditProposal],
 ) -> list[DefectEvidence]:
-    originals = {defect.id: defect for defect in source_result.defects}
+    originals = {(defect.view, defect.id): defect for defect in source_result.defects}
     dimensions = {
         view.view: (view.image_width, view.image_height)
         for view in source_result.views
@@ -457,10 +487,35 @@ def _build_locked_defects(
                     proposal,
                     view=view,
                     image_dimensions=image_dimensions,
-                    original=originals.get(proposal.proposal_id),
+                    original=originals.get((view, proposal.proposal_id)),
                 )
             )
-    return locked
+    return sorted(locked, key=lambda d: (d.view.value, d.id))
+
+
+def _resolve_observations(source_result, sessions, proposals, choices=None):
+    """Make one scoring copy for the level table, linked reading and visible result."""
+    locked = _build_locked_defects(source_result, sessions, proposals)
+    views = {s.audit_session_id: s.view for s in sessions}
+    marks = [Mark.from_proposal(views[p.audit_session_id], p) for p in proposals
+             if p.status == "accepted" and p.family != NOTE_FAMILY]
+    sizes = {v.view.value: (v.image_width, v.image_height) for v in source_result.views}
+    registrations = (source_result.telemetry_snapshot or {}).get("audit_registrations") or {}
+    resolved, trace = match_observations(marks, registrations, sizes, choices)
+    counted = {p.key: p for p in resolved}
+    for d in locked:
+        chosen = counted.get((d.view.value, d.id))
+        if chosen is None:
+            d.is_duplicate = True
+            d.grade_eligible = False
+            d.primary_view = ViewSlot(SIDES[d.view.value])
+        else:
+            band = _BAND_BY_ATTACHMENT_STATE.get(chosen.attachment_state, chosen.severity_band)
+            d.severity = _SEVERITY_BY_BAND[band]
+            d.color_break = bool(chosen.color_break)
+            if d.color_break:
+                d.pressing_difficulty = None
+    return locked, resolved, trace
 
 
 def _proposal_to_defect(
@@ -476,7 +531,7 @@ def _proposal_to_defect(
             f"Accepted proposal {proposal.proposal_id} has unsupported family '{family}'.",
             status_code=422,
         )
-    band = proposal.severity_band
+    band = _band(proposal)
     if family == "detached_cover":
         # The audit asks no severity for this family (a detached cover): its state says how bad it is.
         band = _BAND_BY_ATTACHMENT_STATE.get(proposal.attachment_state)
@@ -498,6 +553,16 @@ def _proposal_to_defect(
     defect.class_id = _CLASS_IDS[family]
     defect.view = view
     defect.bbox = _audit_bbox_to_image_bbox(proposal.bbox, image_dimensions)
+    x, y, width, height = defect.bbox
+    if width <= 0 or height <= 0:
+        raise AuditGradeLockError("A kept box has no area. Redraw it before finishing.", status_code=422)
+    iw, ih = image_dimensions
+    defect.normalized_center = [(x + width / 2) / iw, (y + height / 2) / ih]
+    defect.geometry = compute_geometry(defect.bbox, iw, ih)
+    defect.proximity_zones = classify_proximity_zones(defect.bbox, iw, ih, view)
+    # A worker mask is tied to its original box, which stays in the source record.
+    defect.mask_rle = None
+    defect.mask_quality_score = None
     defect.severity = _SEVERITY_BY_BAND[band]
     defect.color_break = bool(proposal.color_break)
     defect.grade_eligible = True

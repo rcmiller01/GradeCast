@@ -144,7 +144,7 @@ private fun ColumnScope.ResultBody(result: CaptureResult, onOpenWeb: (String) ->
             }
             Panel {
                 Text("Check by eye", style = MaterialTheme.typography.titleSmall)
-                Text("The app doesn't detect these yet.", style = MaterialTheme.typography.bodySmall)
+                Text("These can be easy to miss, even when the app suggests some.", style = MaterialTheme.typography.bodySmall)
                 result.checkByEye.forEach { Text("· $it") }
             }
             Panel {

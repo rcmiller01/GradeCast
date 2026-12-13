@@ -252,6 +252,7 @@ LISTS = {   # route -> (request, something of the viewer's own that the answer m
     ("GET", "/account-settings/openrouter"): lambda w, v: ({"path": "/account-settings/openrouter"}, None),
     ("GET", "/account-settings/result-email"): lambda w, v: ({"path": "/account-settings/result-email"}, None),
     ("GET", "/account-settings/training-choice"): lambda w, v: ({"path": "/account-settings/training-choice"}, None),
+    ("GET", CAPTURE): lambda w, v: ({"path": CAPTURE, "params": {"client_submission_id": v.graded.name}}, v.graded.id),
     ("GET", CAPTURE + "/audit-ready"): lambda w, v: ({"path": f"{CAPTURE}/audit-ready"}, v.graded.id),
     ("GET", CAPTURE + "/audit-queue"): lambda w, v: ({"path": f"{CAPTURE}/audit-queue", "params": {"state": "all"}}, v.graded.id),
     ("GET", CAPTURE + "/latest-job"): lambda w, v: ({"path": f"{CAPTURE}/latest-job"}, None),
@@ -401,9 +402,13 @@ def test_names_the_other_account_chose_do_not_reach_its_records(world):
     same answer as an unknown submission, says nothing about her record and changes nothing."""
     alice, bob = world.alice, world.bob
     before = snapshot(world, bob)
+    lookup = {"path": CAPTURE, "params": {"client_submission_id": alice.draft.name}}
+    assert send(world, bob, "GET", lookup).json() == {**lookup["params"], "submission_id": None}
     made = send(world, bob, "POST", {"path": CAPTURE, "json": {"client_submission_id": alice.draft.name}})
     assert made.status_code == 201 and made.json()["submission_id"] != alice.draft.id
     mine = made.json()["submission_id"]
+    assert send(world, bob, "GET", lookup).json() == {**lookup["params"], "submission_id": mine}
+    assert send(world, alice, "GET", lookup).json() == {**lookup["params"], "submission_id": alice.draft.id}
     spec = {"path": f"{CAPTURE}/{mine}/events:batch", "json": {"events": [
         {"event_id": "alice-event-1", "sequence": 0, "event_type": "capture_started", "payload": {}}]}}
     collision = send(world, bob, "POST", spec)
@@ -479,4 +484,4 @@ def test_every_route_an_ordinary_account_can_reach_has_a_case(world):
     covered = set(BY_ID) | set(LISTS) | set(OWN) | set(BULK) | set(TESTED_ELSEWHERE)
     assert reachable - covered == set(), "a route ordinary accounts can reach has no isolation case"
     assert covered - reachable == set(), "a case names a route that no longer exists"
-    assert len(reachable) == 73
+    assert len(reachable) == 74

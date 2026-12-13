@@ -2361,18 +2361,16 @@ class FamilyLaneRuntime:
         if self._vlm_provider == "openrouter" and not self._openrouter_api_key:
             return None, "packet_openrouter_api_key_missing", 0
 
-        visual_crops: List[CropArtifact] = []
-        for detection, crop in zip(detections, crops):
-            visual_crops.append(
-                self._judge_visual_crop(detection, "judge_context_crop_key", crop)
-            )
-            visual_crops.append(
-                self._judge_visual_crop(detection, "judge_zoom_crop_key", crop)
-            )
+        members = [
+            self._judge_images(detection, crop)
+            for detection, crop in zip(detections, crops)
+        ]
+        visual_crops = [image for images in members for image in images]
         prompt = packet_prompt(
             packet_id,
             detections,
             family_guidance=COMPACT_CLASS_HINTS,
+            image_counts=[len(images) for images in members],
         )
         leader = detections[0]
         packet_token_budget = packet_max_tokens(
@@ -2473,7 +2471,7 @@ class FamilyLaneRuntime:
             member = member_rows[detection_id]
             family_bucket = family_bucket_for_class(str(detection.get("class_name") or ""))
             family_card = self._knowledge_cards.get(family_bucket.value)
-            context_crop = visual_crops[index * 2]
+            context_crop = members[index][0]
             judge = self._normalize_judge_response(
                 member,
                 detection,
@@ -5740,6 +5738,8 @@ class FamilyLaneRuntime:
         detection: Dict[str, Any],
         active_memory: Optional[RetrievedJudgeExperience],
         exemplar_rows: Optional[List[Dict[str, Any]]] = None,
+        paired: bool = True,
+        has_angled: Optional[bool] = None,
     ) -> str:
         class_name = str(detection.get("class_name") or "")
         class_rule = COMPACT_CLASS_HINTS.get(class_name, "")
@@ -5751,16 +5751,24 @@ class FamilyLaneRuntime:
         exemplar_rows = exemplar_rows or []
         exemplar_image_lines = ""
         exemplar_rules = ""
-        has_angled = bool(
-            detection.get("judge_angled_crop_key")
-            and self._optional_judge_visual_crop(detection, "judge_angled_crop_key") is not None
-        )
-        first_exemplar = 4 if has_angled else 3
+        if has_angled is None:
+            has_angled = self._optional_judge_visual_crop(detection, "judge_angled_crop_key") is not None
+        primary_count = 2 if paired else 1
+        first_exemplar = primary_count + int(has_angled) + 1
         angled_image_line = (
-            "- Image 3 is the same area from an angled photo of the same cover; it shows surface "
+            f"- Image {primary_count + 1} is the same area from an angled photo of the same cover; it shows surface "
             "relief (creases, dents, spine roll). A defect visible in both photos is one defect.\n"
             if has_angled else ""
         )
+        if paired:
+            image_roles = (
+                "- Image 1 is the context-first sheet: full-cover context, surrounding crop, target crop, and enhancement.\n"
+                "- Image 2 is the zoom/enhanced sheet: local target detail for subtle physical cues.\n"
+            )
+            locate = "First locate the red/yellow target box in both images."
+        else:
+            image_roles = "- Image 1 is a local crop around the candidate. No full-cover or enhanced view is supplied.\n"
+            locate = "Use the candidate in the local crop. Do not infer details outside it."
         if exemplar_rows:
             lines = []
             for offset, row in enumerate(exemplar_rows, start=first_exemplar):
@@ -5787,10 +5795,9 @@ class FamilyLaneRuntime:
             else ""
         )
         return (
-            "You are a comic book condition-grading visual judge reviewing one defect candidate using two attached reviewer sheets.\n\n"
+            "You are a comic book condition-grading visual judge reviewing one defect candidate.\n\n"
             "Images:\n"
-            "- Image 1 is the context-first sheet: full-cover context, surrounding crop, target crop, and enhancement.\n"
-            "- Image 2 is the zoom/enhanced sheet: local target detail for subtle physical cues.\n"
+            f"{image_roles}"
             f"{angled_image_line}\n"
             f"{exemplar_image_lines}"
             "Candidate:\n"
@@ -5799,12 +5806,12 @@ class FamilyLaneRuntime:
             f"- bbox_xywh_image: {detection.get('bbox') or []}\n\n"
             f"{describer_block}"
             "Important rules:\n"
-            "- First locate the red/yellow target box in both images. Judge the boxed candidate, not another cover region.\n"
+            f"- {locate} Judge only that candidate.\n"
             "- Use Image 1 to reject printed art, logos, typography, scan borders, glare, clean page edges, and location mistakes.\n"
-            "- Use Image 2 for recall of subtle paper/cover cues: fray, exposed backing, abrasion, gloss break, crease deformation, edge nicks, staple stress, or material loss.\n"
+            f"- Use Image {primary_count} for recall of subtle paper/cover cues: fray, exposed backing, abrasion, gloss break, crease deformation, edge nicks, staple stress, or material loss.\n"
             "- This first pass should be recall-aware: do not require dramatic damage. Tiny fray, rounding, staple stress, rubbed ink, gloss break, or a faint crease can be real when grounded by context.\n"
             "- When confirming or sending to review_rebox_reclass, estimate severity from visible extent/depth/material impact, not just detector confidence.\n"
-            "- Confirm only when visible physical damage is grounded in the original/context view, not enhancement noise alone.\n"
+            "- Confirm only when visible physical damage is grounded in original pixels, excluding enhancement noise.\n"
             "- If the target box is partly clipped into blank scan/background or slightly mislocalized but a physical cue touches or sits immediately beside the box on the comic cover, use review_rebox_reclass and explain the needed box/class correction. Do not hard-reject a visible physical cue just because the bbox is imperfect.\n"
             "- If the box and the immediate adjacent cover area contain only clean blank background, printed design, smooth margin, or scan frame with no physical cue, reject.\n"
             "- Treat memory as advisory, not authoritative. Pixels win.\n"
@@ -6550,9 +6557,16 @@ class FamilyLaneRuntime:
         describe_result: Optional[Any],
         view_slot: Optional[str] = None,
     ) -> Optional[Dict[str, Any]]:
-        context_crop = self._judge_visual_crop(detection, "judge_context_crop_key", crop)
-        zoom_crop = self._judge_visual_crop(detection, "judge_zoom_crop_key", crop)
+        images = self._judge_images(detection, crop)
+        paired = len(images) == 2
+        context_crop, zoom_crop = images[0], images[-1]
+        use_single = self._qwen_codex_single_primary_pass or not paired
+        packet = dict(zip(("context", "zoom") if paired else ("local",), images))
         angled_crop = self._optional_judge_visual_crop(detection, "judge_angled_crop_key")
+        if use_single and angled_crop is not None and not any(
+            self._same_judge_image(angled_crop, image) for image in images
+        ):
+            packet["angled"] = angled_crop
         primary_memory = self._qwen_codex_primary_memory(detection)
         exemplar_rows: List[Dict[str, Any]] = []
         exemplar_crops: List[CropArtifact] = []
@@ -6580,14 +6594,16 @@ class FamilyLaneRuntime:
         )
         single_primary_judge: Optional[Dict[str, Any]] = None
         second_pass_skip_reason = ""
-        if self._qwen_codex_single_primary_pass:
+        if use_single:
             combined_prompt = (
                 self._qwen_codex_compact_combined_primary_prompt(
                     detection=detection,
                     active_memory=primary_memory,
                     exemplar_rows=exemplar_rows,
+                    paired=paired,
+                    has_angled="angled" in packet,
                 )
-                if self._qwen_codex_compact_prompt_enabled
+                if self._qwen_codex_compact_prompt_enabled or not paired
                 else ""
             )
             combined_note = (
@@ -6595,6 +6611,7 @@ class FamilyLaneRuntime:
                 "Use the context sheet to reject printed art and scan artifacts, "
                 "then use the zoom sheet to recover subtle physical damage. Return "
                 "one balanced decision with context and zoom crosschecks."
+                if paired else "Image 1 is a local crop around the candidate."
             )
             single_primary_judge = await self._judge_detection_single(
                 detection,
@@ -6605,10 +6622,7 @@ class FamilyLaneRuntime:
                 prompt_note=combined_note,
                 run_shadow_memory=False,
                 active_memory=primary_memory,
-                visual_crops=[
-                    context_crop, zoom_crop, *([angled_crop] if angled_crop is not None else []),
-                    *exemplar_crops,
-                ],
+                visual_crops=[*packet.values(), *exemplar_crops],
                 prompt_override=combined_prompt,
                 compact_critic_prompt=bool(combined_prompt),
             )
@@ -6627,7 +6641,7 @@ class FamilyLaneRuntime:
             context_judge = single_primary_judge
             zoom_judge = None
             should_run_second_pass = (
-                not self._judge_single_call
+                paired and not self._judge_single_call
                 and self._qwen_codex_should_run_kimi_second_pass(
                     detection,
                     single_primary_judge,
@@ -6791,7 +6805,7 @@ class FamilyLaneRuntime:
         )
         edit_lane_judge: Optional[Dict[str, Any]] = None
         single_call_review_triggers: List[str] = []
-        if self._judge_single_call:
+        if self._judge_single_call or not paired:
             if box_edit_requested:
                 single_call_review_triggers.append("box_edit_requested")
             if corner_frame_review_required or corner_image_corner_review_required:
@@ -6799,7 +6813,7 @@ class FamilyLaneRuntime:
             should_run_critic = False
         edit_lane_route_reasons = (
             []
-            if self._judge_single_call
+            if self._judge_single_call or not paired
             else self._qwen_codex_box_edit_route_reasons(
                 detection=detection,
                 context_judge=context_judge,
@@ -6915,8 +6929,7 @@ class FamilyLaneRuntime:
             image_width=context_crop.image_width,
             image_height=context_crop.image_height,
             visual_packet_ids={
-                "context": context_crop.key,
-                "zoom": zoom_crop.key,
+                **{role: image.key for role, image in packet.items()},
                 **({"reference": reference_crop.key} if reference_crop is not None else {}),
                 **({"critic": critic_crop.key} if critic_crop is not None else {}),
                 **(
@@ -6983,8 +6996,7 @@ class FamilyLaneRuntime:
         visual_packet_paths = self._persist_candidate_visual_packets(
             detection=detection,
             visual_packet_artifacts={
-                "context": context_crop,
-                "zoom": zoom_crop,
+                **packet,
                 **({"reference": reference_crop} if reference_crop is not None else {}),
                 **({"critic": critic_crop} if critic_crop is not None else {}),
                 **(
@@ -7014,15 +7026,25 @@ class FamilyLaneRuntime:
             if primary_memory is not None
             else {"success": 0, "caution": 0, "correction": 0}
         )
+        # The compatibility mirror only feeds the existing family guards. It
+        # issued no request and supplies no independent evidence or failures.
+        mirrored = bool((zoom_judge or {}).get("qwen_codex_single_primary_mirror"))
+        if mirrored:
+            for key in ("zoom_verdict", "zoom_visual_evidence", "zoom_reason"):
+                final.pop(key, None)
+            if final["final_judge_source"] == "context_zoom_agreement":
+                final["final_judge_source"] = "single_primary"
+                final["edge_consensus_met"] = False
+                final["arbitration_reason"] = "One judge reviewed the supplied images in a single call."
         final["parse_failures_by_model"] = self._merge_parse_failures(
             context_judge,
-            zoom_judge,
+            None if mirrored else zoom_judge,
             critic_judge,
             reference_judge,
         )
         timing_passes: List[tuple[str, Optional[Dict[str, Any]]]] = [
             ("context", context_judge),
-            ("zoom", zoom_judge),
+            ("zoom", None if mirrored else zoom_judge),
         ]
         if edit_lane_judge is not None and critic_judge is not edit_lane_judge:
             timing_passes.append(("edit_lane", edit_lane_judge))
@@ -7057,7 +7079,7 @@ class FamilyLaneRuntime:
         final.setdefault("judge_role", self._judge_timing_role(final, "final"))
         final.setdefault("judge_role_label", str(final["judge_role"]).replace("_", "-"))
         final.setdefault("judge_stage", "final")
-        if self._qwen_codex_single_primary_pass and isinstance(single_primary_judge, dict):
+        if use_single and isinstance(single_primary_judge, dict):
             final["qwen_codex_single_primary_pass"] = True
             final["single_primary_verdict"] = self._qwen_codex_verdict(single_primary_judge)
             final["single_primary_visual_evidence"] = self._judge_evidence(single_primary_judge)
@@ -7092,7 +7114,7 @@ class FamilyLaneRuntime:
 
         self._qwen_codex_apply_family_safety_guards(final, detection)
 
-        if self._judge_single_call:
+        if self._judge_single_call or not paired:
             final = self._single_call_review(
                 final,
                 detection=detection,
@@ -8291,6 +8313,28 @@ class FamilyLaneRuntime:
             self._qwen_codex_verdict_bucket(context_judge) == "physical"
             and self._qwen_codex_verdict_bucket(zoom_judge) == "physical"
         )
+
+    @staticmethod
+    def _same_judge_image(first: CropArtifact, second: CropArtifact) -> bool:
+        if first.key == second.key or first.content_sha256() == second.content_sha256():
+            return True
+        # Equal-size canvases can still differ by less than the JPEG quantizer.
+        return first.image.size == second.image.size and _pil_to_b64(first.image) == _pil_to_b64(second.image)
+
+    def _judge_images(
+        self, detection: Dict[str, Any], crop: CropArtifact,
+    ) -> List[CropArtifact]:
+        """A complete pair, or one accurately described local image."""
+        context = self._optional_judge_visual_crop(detection, "judge_context_crop_key")
+        zoom = self._optional_judge_visual_crop(detection, "judge_zoom_crop_key")
+        if context is None or zoom is None:
+            return [crop]
+        for image, role in ((context, "context"), (zoom, "zoom")):
+            expected = detection.get(f"vlm_packet_sha256_{role}")
+            if (image.view != crop.view or self._same_judge_image(image, crop)
+                    or (expected and image.content_sha256() != expected)):
+                return [crop]
+        return [crop] if self._same_judge_image(context, zoom) else [context, zoom]
 
     def _judge_visual_crop(
         self,

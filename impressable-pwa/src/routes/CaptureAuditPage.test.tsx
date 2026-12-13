@@ -22,6 +22,7 @@ const Fixture = ({ capture, name }: { capture: CaptureAuditAdapter; name: string
   {capture.comicNamedAbove && <p>Comic named above</p>}
   <button onClick={() => capture.onChange(capture.initialCases.map(c => ({ ...c, title: 'Edited' })), capture.selectedCaseId, false)}>Edit fixture</button>
   <button onClick={() => void capture.onComplete(capture.initialCases, false).catch(() => {})}>Finish fixture</button>
+  <button onClick={() => void capture.onComplete(capture.initialCases, false, 'grade').catch(() => {})}>See grade fixture</button>
 </div>;
 vi.mock('./AuditPage', () => ({
   AuditPage: ({ capture }: { capture: CaptureAuditAdapter }) => <Fixture capture={capture} name="Full editor" />,
@@ -47,6 +48,7 @@ function openEditor() {
   return render(<MemoryRouter initialEntries={['/audit-queue/one']}><Routes>
     <Route path="/audit-queue/:submissionId" element={<CaptureAuditPage />} />
     <Route path="/audit-queue" element={<h1>Remaining queue</h1>} />
+    <Route path="/results/one" element={<h1>Grade for one</h1>} />
     <Route path="/collection/list" element={<h1>My collection</h1>} />
   </Routes></MemoryRouter>);
 }
@@ -66,6 +68,25 @@ describe('capture review save lifecycle', () => {
     page.unmount();
     await waitFor(() => expect(send).toHaveBeenCalledTimes(1));
     expect(send.mock.calls[0][1].cases[0].title).toBe('Edited');
+  });
+
+  it('opens this grade directly after one confirmed save without waiting on the queue', async () => {
+    vi.mocked(listCaptureQueue).mockClear();
+    const { send } = installWriter();
+    openEditor();
+    const finish = await screen.findByRole('button', { name: 'See grade fixture' });
+    fireEvent.click(finish); fireEvent.click(finish);
+    expect(await screen.findByText('Grade for one')).toBeInTheDocument();
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(listCaptureQueue).not.toHaveBeenCalled();
+  });
+
+  it('keeps a confirmed save when the next book lookup fails', async () => {
+    vi.mocked(listCaptureQueue).mockRejectedValueOnce(new Error('Offline'));
+    installWriter(); openEditor();
+    fireEvent.click(await screen.findByRole('button', { name: 'Finish fixture' }));
+    expect(await screen.findByRole('link', { name: 'See your grade' })).toHaveAttribute('href', '/results/one');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Review saved');
   });
 
   it('stays on the comic after a lost completion response and safely retries', async () => {

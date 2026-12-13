@@ -1657,3 +1657,28 @@ def test_legacy_job_rejects_versioned_failure_payload(db):
     })
     db.refresh(job)
     assert job.state == "queued"
+
+
+@pytest.mark.asyncio
+async def test_client_lookup_is_owner_scoped_and_never_creates_a_submission(db, monkeypatch):
+    from fastapi import FastAPI
+    from httpx import ASGITransport, AsyncClient
+    from app.api import routes_capture
+
+    sent = create(db, "web_local_id")
+    app = FastAPI()
+    app.include_router(routes_capture.router)
+    monkeypatch.setattr(routes_capture.limiter, "enabled", False)
+    app.dependency_overrides[routes_capture.get_db] = lambda: db
+    owner = {"user_id": "user-1"}
+    app.dependency_overrides[routes_capture.get_current_user] = lambda: owner
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        for account, key, expected in (("user-1", "web_local_id", sent.submission_id),
+                                       ("other", "web_local_id", None), ("user-1", "missing", None)):
+            owner["user_id"] = account
+            reply = await client.get("/capture-submissions", params={"client_submission_id": key})
+            assert reply.status_code == 200
+            assert reply.json() == {"client_submission_id": key, "submission_id": expected}
+            assert "no-store" in reply.headers["cache-control"]
+        assert (await client.get("/capture-submissions")).status_code == 422
+    assert db.query(CaptureSubmission).count() == 1

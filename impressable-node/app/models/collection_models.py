@@ -93,6 +93,7 @@ class CollectionItem:
     # Grading state (for tier enforcement)
     grading_state: str = "fuzzy"
     grade: Optional[float] = None
+    previous_grade: Optional[float] = None
     grade_source: Optional[str] = None
     grade_confidence: Optional[float] = None
     job_id: Optional[str] = None

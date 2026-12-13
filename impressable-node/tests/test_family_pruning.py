@@ -731,6 +731,10 @@ async def test_valid_packet_judges_every_member_with_one_shared_call(monkeypatch
 
     assert runtime._invoke_judge_vlm.await_count == 1
     packet_call = runtime._invoke_judge_vlm.await_args.kwargs
+    assert len(packet_call["visual_crops"]) == 2
+    assert "Image 1 is its local crop" in packet_call["prompt"]
+    assert "Image 2 is its local crop" in packet_call["prompt"]
+    assert "context and zoom sheets" not in packet_call["prompt"]
     assert packet_call["json_schema"]["properties"]["members"]["type"] == "array"
     assert "Review every numbered" in packet_call["packet_repair_prompt"]
     assert packet_call["call_counter"] == {"count": 0}

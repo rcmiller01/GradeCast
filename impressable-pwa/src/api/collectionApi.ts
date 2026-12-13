@@ -22,6 +22,7 @@ export interface BackendCollectionItem {
     publisher: string | null;
     gcd_issue_id: number | null;
     grade?: number | string | null;
+    previous_grade?: number | null;
     current_grade?: number | string | null;
     potential_grade?: number | string | null;
     pressability_score?: number | null;
@@ -156,6 +157,7 @@ function toFrontendItem(backendItem: BackendCollectionItem): CollectionItem {
         premiumJob: backendItem.job_id && backendItem.user_id ? { owner: backendItem.user_id, jobId: backendItem.job_id } : undefined,
         issue,
         captureSubmissionId: backendItem.capture_submission_id ?? undefined,
+        previousGrade: currentGrade === '' ? backendItem.previous_grade?.toFixed(1) : undefined,
         collectionState: backendItem.state,
         filename: undefined,
         currentGrade: currentGrade?.toString() || '',

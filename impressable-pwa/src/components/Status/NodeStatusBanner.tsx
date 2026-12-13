@@ -10,12 +10,13 @@ export function NodeStatusBanner() {
     const { status, isOnline, checked } = useNodeStatus();
     const { dealerImport } = useAccountCapabilities();
 
+    if (!checked) return null;
     if (!dealerImport) {
-        if (isOnline || !checked) return null;      // nothing to say; and no alarm before the first answer
+        if (isOnline) return null;
         return (
             <aside className="node-status node-status--offline" role="status">
                 <Activity aria-hidden="true" />
-                GradeCast cannot be reached right now. Check your connection; this page keeps trying by itself.
+                GradeCast cannot be reached right now. Check your connection. We’ll keep trying.
             </aside>
         );
     }

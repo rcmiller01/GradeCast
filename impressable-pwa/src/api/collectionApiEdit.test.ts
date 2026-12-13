@@ -15,6 +15,11 @@ const answer = (body: unknown, status = 200) => new Response(JSON.stringify(body
 afterEach(() => vi.unstubAllGlobals());
 
 describe('collectionApi: what the owner entered', () => {
+    it('keeps a previous grade separate from current and potential grades', async () => {
+        vi.stubGlobal('fetch', vi.fn(async () => answer(row({ grade: null, previous_grade: 8.0, grade_source: null }))));
+        expect(await collectionApi.get('c1')).toMatchObject({ previousGrade: '8.0', currentGrade: '', potentialGrade: '' });
+    });
+
     it('reads the price paid, the location, the cert number and where the grade came from', async () => {
         vi.stubGlobal('fetch', vi.fn(async () => answer({ items: [row()], total: 1, offset: 0, limit: 100 })));
         const [item] = await collectionApi.list();

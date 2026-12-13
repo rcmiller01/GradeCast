@@ -1132,8 +1132,14 @@ def packet_prompt(
     detections: Sequence[Mapping[str, Any]],
     *,
     family_guidance: Mapping[str, str] | None = None,
+    image_counts: Sequence[int] | None = None,
 ) -> str:
     rows = []
+    if image_counts is None:
+        image_counts = [2] * len(detections)
+    if len(image_counts) != len(detections) or any(count not in (1, 2) for count in image_counts):
+        raise ValueError("one local crop or two sheets required for every packet member")
+    first_image = 1
     has_horizontal_single_hit_risk = False
     routing_only = any(
         bool(detection.get("family_packet_routing_only"))
@@ -1148,11 +1154,17 @@ def packet_prompt(
         if TEAR_CHIP_HORIZONTAL_SINGLE_HIT_RULE in rule_ids:
             has_horizontal_single_hit_risk = True
             risk_note = " risk=horizontal_single_hit_require_paper_integrity_evidence;"
+        count = image_counts[index - 1]
+        role = (
+            f"Images {first_image} and {first_image + 1} are its context and zoom sheets."
+            if count == 2 else f"Image {first_image} is its local crop."
+        )
+        first_image += count
         rows.append(
             f"M{index}: candidate_id={detection.get('detection_id')} "
             f"class={canonical_family(detection.get('class_name'))} "
             f"bbox_xywh={list(detection.get('bbox') or [])[:4]};{risk_note} "
-            f"Images {index * 2 - 1} and {index * 2} are its context and zoom sheets."
+            f"{role}"
         )
     risk_instruction = ""
     if has_horizontal_single_hit_risk:

@@ -52,6 +52,7 @@ export interface CollectionItem {
     // Account-scoped browser copy, never sent through legacy collection sync.
     premiumJob?: { owner: string; jobId: string };
     captureSubmissionId?: string;
+    previousGrade?: string; // A prior lock while its audit is open. Never used for prices.
     collectionState?: 'owned' | 'wishlist' | 'disposed';
     localCapture?: { owner: string; submissionId: string };
     pageQuality?: string;

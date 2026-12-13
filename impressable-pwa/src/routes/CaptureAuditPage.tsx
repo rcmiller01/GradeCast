@@ -113,25 +113,35 @@ function CaptureReviewEditor({ owner, submissionId }: { owner: string; submissio
     window.clearTimeout(timer.current); timer.current = window.setTimeout(() => void flush(), 750);
   }, [writer, flush, editor]);
 
-  const onComplete = useCallback(async (cases: AuditCase[], reviewEverything: boolean) => {
-    if (!writer) return;
+  const onComplete = useCallback(async (cases: AuditCase[], reviewEverything: boolean, destination?: 'grade') => {
+    if (!writer || writer !== live.current || suppressChanges.current || writer.completed) return;
     suppressChanges.current = true; setBusy(true); window.clearTimeout(timer.current);
     try {
       await writer.stage({ cases, selected_case_id: writer.draft.selected_case_id, review_everything: reviewEverything, state: 'completed',
         active_seconds: clock.current.seconds(), editor });
       await writer.flush();
       if (!writer.completed) throw new Error('Completion is still pending. Retry saving before moving on.');
+      if (!mounted.current || writer !== live.current) return;
       setCompleted(true);
-      // Next selection is navigation only; it never accepts or alters findings.
-      const listing = await listCaptureQueue('ready');
-      if (mounted.current) navigate(listing.items.length ? `/audit-queue/${listing.items[0].submission_id}` : '/audit-queue');
+      if (destination === 'grade') {
+        navigate(`/results/${submissionId}`);
+        return;
+      }
+      // A failed queue lookup cannot undo the confirmed save.
+      try {
+        const listing = await listCaptureQueue('ready');
+        const next = listing.items.find(book => book.submission_id !== submissionId);
+        if (mounted.current && writer === live.current) navigate(next ? `/audit-queue/${next.submission_id}` : '/audit-queue');
+      } catch {
+        if (mounted.current && writer === live.current) setError('Review saved. The next comic could not be loaded. You can still see this grade.');
+      }
     } catch (err) {
       if (mounted.current) setError(err instanceof Error ? err.message : 'Completion failed');
       throw err;
     } finally {
       if (mounted.current) { setBusy(false); suppressChanges.current = writer.hasPending && writer.draft.state === 'completed'; }
     }
-  }, [writer, navigate, editor]);
+  }, [writer, navigate, editor, submissionId]);
 
   const capture = useMemo<CaptureAuditAdapter | undefined>(() => initial ? {
     initialCases: initial.cases, selectedCaseId: initial.selected_case_id, reviewEverything: initial.review_everything,

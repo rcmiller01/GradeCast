@@ -50,7 +50,7 @@ describe('the account\'s history', () => {
         open();
         const list = within(await screen.findByRole('region', { name: 'Your uploads' }));
         expect(listCaptureQueue).toHaveBeenCalledWith('all', undefined, 'newest');
-        expect(list.getByRole('heading', { name: 'Your uploads (6)' })).toBeInTheDocument();
+        expect(await list.findByRole('heading', { name: 'Your uploads (6)' })).toBeInTheDocument();
         const rows = list.getAllByRole('listitem');
         expect(rows.map(row => within(row).getAllByRole('link')[0].textContent)).toEqual(
             ['Graded Comic #1', 'Audited Comic #2', 'Waiting Comic #3', 'Unidentified comic', 'Failed Comic #5', 'Half Uploaded #6']);

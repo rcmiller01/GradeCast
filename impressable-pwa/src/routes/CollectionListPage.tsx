@@ -487,11 +487,13 @@ function CollectionCopies() {
                                 </td>
                                 <td className="cg-routes-collectionpage-43" >
                                     {/* The grade comes from an audit or a slab. It is not typed here: a typed grade was never saved. */}
-                                    <div className="cg-routes-collectionpage-50" >
-                                        <span className="cg-routes-collectionpage-51" >{item.currentGrade || '—'}</span>
-                                        <span className="cg-routes-collectionpage-52" >→</span>
-                                        <span className="cg-routes-collectionpage-53" >{item.potentialGrade || '—'}</span>
-                                    </div>
+                                    {item.previousGrade
+                                        ? <div>Review in progress<br /><small>Previous grade {item.previousGrade}</small></div>
+                                        : <div className="cg-routes-collectionpage-50">
+                                            <span className="cg-routes-collectionpage-51">{item.currentGrade || '—'}</span>
+                                            <span className="cg-routes-collectionpage-52">→</span>
+                                            <span className="cg-routes-collectionpage-53">{item.potentialGrade || '—'}</span>
+                                        </div>}
                                 </td>
                                 {/* Purchase Price (Paid) - GoCollect style inline edit */}
                                 <td className="cg-routes-collectionpage-55" >
@@ -543,7 +545,7 @@ function CollectionCopies() {
                                     )}
                                 </td>
                                 {marketValues && <td className="collection-value-cell">
-                                    {marketValues.values[item.id]
+                                    {item.previousGrade ? '—' : marketValues.values[item.id]
                                         ? <span title={`PriceCharting, average of ${marketValues.values[item.id].low_grade} and ${marketValues.values[item.id].high_grade}`}>
                                             ${marketValues.values[item.id].average.toFixed(2)}</span>
                                         : marketValues.noPrice[item.id]

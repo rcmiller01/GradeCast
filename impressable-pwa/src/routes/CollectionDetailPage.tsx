@@ -170,8 +170,13 @@ export function CollectionDetailPage() {
                 <div className="collection-detail__grade" aria-label="Grade">
                     {item.currentGrade
                         ? <><strong>{item.currentGrade}</strong><span>{GRADE_SOURCES[item.gradeSource ?? ''] ?? 'Grade'}</span></>
-                        : <span>Not graded yet</span>}
+                        : item.previousGrade
+                            ? <><strong>Review in progress</strong><span>Previous grade {item.previousGrade}</span></>
+                            : <span>Not graded yet</span>}
                 </div>
+                {item.captureSubmissionId && item.previousGrade && (
+                    <p><Link to={`/audit-queue/${encodeURIComponent(item.captureSubmissionId)}`}>View review</Link></p>
+                )}
                 {item.captureSubmissionId && item.currentGrade && (
                     <p><Link to={`/results/${encodeURIComponent(item.captureSubmissionId)}`}>See the grade and the damage list</Link></p>
                 )}
@@ -179,7 +184,7 @@ export function CollectionDetailPage() {
                     <dt>Added</dt><dd>{addedOn(item.dateAdded)}</dd>
                     {item.certNumber && <><dt>Certification number</dt><dd className="collection-detail__mono">{item.certNumber}</dd></>}
                 </dl>
-                <MarketValueCard itemId={item.id} yourCover={cover} onRenamed={reloadName} />
+                {!item.previousGrade && <MarketValueCard itemId={item.id} yourCover={cover} onRenamed={reloadName} />}
             </div>
 
             <form className="collection-detail__yours" onSubmit={event => { event.preventDefault(); save(); }}>

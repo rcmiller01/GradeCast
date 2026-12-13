@@ -44,6 +44,10 @@ final class GuidedAuditStore: ObservableObject {
         let jobID: String
         let cases: Data
         let completed: Bool
+        // Keep the original request body on retries. Older on-device drafts have no saved metadata.
+        let reviewEverything: Bool?
+        let selectedCaseID: String?
+        let seconds: Int?
     }
     private struct Kept: Codable { let pending: Pending?; let latest: Data?; let version: Int; let jobID: String }
 
@@ -76,10 +80,11 @@ final class GuidedAuditStore: ObservableObject {
             } else {
                 clearKept()
             }
-            let draft = AuditDraft(cases: cases, guide: review.guide)
+            let draft = AuditDraft(cases: cases, guide: review.guide, reviewEverything: review.reviewEverything)
             self.draft = draft
             queue = draft.buildQueue()
-            phase = queue.isEmpty ? .photos : .review
+            if let next = draft.nextWaiting(queue: queue) { index = next; phase = .review }
+            else { photoAt = 0; phase = .photos }
             resumeClock()
             if pending != nil || latest != nil { scheduleSave(after: 0) }
             await loadPhotos(draft)
@@ -142,7 +147,7 @@ final class GuidedAuditStore: ObservableObject {
 
     func next() {
         if let back = returnTo { phase = back; returnTo = nil }
-        else if index + 1 < queue.count { index += 1 }
+        else if let next = draft?.nextWaiting(queue: queue, after: index) { index = next }
         else if !lookedOver { photoAt = 0; phase = .photos }
         else { phase = .checklist }
     }
@@ -196,7 +201,9 @@ final class GuidedAuditStore: ObservableObject {
         defer { sending = false }
         while true {
             if pending == nil, let newest = latest {
-                pending = Pending(mutationID: UUID(), version: version, jobID: jobID, cases: newest, completed: latestCompleted)
+                pending = Pending(mutationID: UUID(), version: version, jobID: jobID, cases: newest, completed: latestCompleted,
+                                  reviewEverything: draft?.reviewEverything, selectedCaseID: entry?.caseID ?? draft?.caseIDs.first,
+                                  seconds: secondsSoFar())
                 latest = nil
                 writeKept()
             }
@@ -208,7 +215,8 @@ final class GuidedAuditStore: ObservableObject {
             do {
                 let answer = try await app.captureAPI.saveReview(submissionID, ReviewSave(
                     version: out.version, jobID: out.jobID, mutationID: out.mutationID, cases: cases,
-                    selectedCaseID: entry?.caseID ?? draft?.caseIDs.first, completed: out.completed, activeSeconds: secondsSoFar()))
+                    selectedCaseID: out.selectedCaseID ?? draft?.caseIDs.first, completed: out.completed,
+                    activeSeconds: out.seconds ?? secondsSoFar(), reviewEverything: out.reviewEverything ?? false))
                 version = answer.version
                 pending = nil
                 if latest == nil { clearKept() } else { writeKept() }
@@ -229,7 +237,7 @@ final class GuidedAuditStore: ObservableObject {
 
     /// Saves the finished audit. The server checks every box was answered, as the web's Finish does.
     func finish() async {
-        guard draft != nil else { return }
+        guard draft != nil, !finishing, phase != .finished else { return }
         finishing = true
         finishError = nil
         defer { finishing = false }

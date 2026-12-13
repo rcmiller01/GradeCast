@@ -135,6 +135,14 @@ async def test_flat_view_pools_its_registered_angled_view_and_anchors_it(monkeyp
         assert region["cross_view_anchor"]["angled_view"] == "front_angled"
         assert ctx["anchored"] == {"front_angled"}
         assert ctx["registrations"]["front_flat"]["status"] == "anchored"
+        saved = ctx["registrations"]["front_flat"]
+        assert saved["angled_image_sha256"] == hp.source_image_sha256(
+            "", Image.fromarray(cv2.cvtColor(angled, cv2.COLOR_BGR2RGB))
+        )
+        assert saved["angled_size"] == saved["flat_size"] == [900, 700]
+        assert isinstance(saved["angled_to_flat"], list)
+        assert project_xywh([275, 285, 40, 40], np.asarray(saved["angled_to_flat"])) == pytest.approx(
+            [300, 300, 40, 40], abs=1)
         angled_selected, warnings = await service._detect_view(
             Image.fromarray(cv2.cvtColor(angled, cv2.COLOR_BGR2RGB)), ViewSlot.FRONT_ANGLED)
         assert angled_selected == [] and "cross-view anchor" in warnings[0]

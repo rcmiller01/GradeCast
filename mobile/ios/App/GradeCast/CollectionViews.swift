@@ -149,6 +149,11 @@ struct CollectionRow: View {
             Spacer()
             if let grade = item.grade {
                 GradeBadge(grade: String(format: "%.1f", grade), short: nil).scaleEffect(0.7).frame(width: 60, height: 46)
+            } else if let previous = item.previousGrade {
+                VStack(alignment: .trailing) {
+                    Text("In review")
+                    Text("Previous grade \(String(format: "%.1f", previous))").font(.footnote)
+                }
             }
         }
     }

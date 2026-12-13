@@ -775,6 +775,7 @@ def _page_color(page_quality: Optional[str]) -> PageColor:
         "light_tan": PageColor.LIGHT_TAN,
         "tan": PageColor.TAN,
         "brown": PageColor.BROWN,
+        "slightly_brittle": PageColor.SLIGHTLY_BRITTLE,
         "brittle": PageColor.BRITTLE,
     }
     return aliases.get(normalized, PageColor.UNKNOWN)

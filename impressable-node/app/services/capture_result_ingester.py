@@ -184,7 +184,7 @@ def ingest_capture_result(
             grade_result=result.model_dump(mode="json"),
             current_grade=Decimal(result.current_grade),
             potential_grade=Decimal(result.potential_grade),
-            grade_confidence=Decimal(str(result.grade_confidence)),
+            grade_confidence=Decimal(str(result.grade_confidence)) if result.grade_confidence is not None else None,
             model_versions=result.model_versions or {},
             policy_version=(result.policy_version or "premium_v1")[:20],
             telemetry_snapshot=result.telemetry_snapshot,

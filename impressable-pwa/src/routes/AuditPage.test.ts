@@ -328,6 +328,7 @@ describe('AuditPage helpers and exports', () => {
     expect(screen.getByRole('button', { name: 'Review everything: On' })).toBeInTheDocument();
     expect(onChange).toHaveBeenLastCalledWith(cases, cases[4].id, true);
     expect(screen.queryByRole('button', { name: 'Import phone captures' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Finish and see grade' })).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Finish & next' }));
     await waitFor(() => expect(onComplete).toHaveBeenCalledWith(cases, true));
     expect((await getAuditWorkspace())?.cases ?? []).toEqual([]);

@@ -52,6 +52,19 @@ class SyncedCollectionDbTest {
         CollectionChangesResponse(items = items, purged = purged, cursor = cursor, hasMore = more)
 
     @Test
+    fun aReopenedReviewShowsOnlyAPreviousGradeUntilRelocked() {
+        db.applyPage(page(listOf(item("a", 1, grade = 6.5, fmv = 80.0))))
+        db.applyPage(page(listOf(item("a", 2, grade = null).copy(previousGrade = 6.5))))
+        val item = db.items(SyncedSort.NEWEST).single()
+        assertNull(item.grade)
+        assertNull(item.fmvValue)
+        assertEquals("In review", item.toCollectionItem().gradeStr)
+        assertEquals("Previous grade 6.5", item.toCollectionItem().provenanceDisplay)
+        db.applyPage(page(listOf(item("a", 3, grade = 7.0))))
+        assertNull(db.items(SyncedSort.NEWEST).single().previousGrade)
+    }
+
+    @Test
     fun startsEmptyAtCursorZero() {
         assertEquals(0L, db.cursor())
         assertEquals(0, db.count())

@@ -49,6 +49,21 @@ struct ResultView: View {
                     if let counts = result.counts { Text(changes(counts)).font(.callout).foregroundStyle(Slab.textSecondary) }
                 }
             }
+            if let summary = result.reviewSummary {
+                Panel {
+                    Text("Observations \(summary.observedBoxes) · Pairs \(summary.linkedPairs) · Counted boxes \(summary.countedBoxes)")
+                        .font(.callout.weight(.medium))
+                    Text("Page condition · \(AuditDraft.pageLabel(summary.page))").font(.callout)
+                    if !summary.changes.isEmpty {
+                        let reference = summary.comparedTo == "prior_review" ? "previous review" : "initial findings"
+                        DisclosureGroup("Changes from the \(reference) (\(summary.changes.count))") {
+                            ForEach(Array(summary.changes.enumerated()), id: \.offset) { _, change in
+                                Text(change).font(.caption)
+                            }
+                        }
+                    }
+                }
+            }
             Text("What your audit found").font(.headline).foregroundStyle(Slab.text)
             if result.defects.isEmpty { Text("Your audit kept no findings and rejected none.").foregroundStyle(Slab.textSecondary) }
             ForEach(Self.views, id: \.0) { view, label in
@@ -59,7 +74,9 @@ struct ResultView: View {
                         ForEach(rows) { row in
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(row.label)
-                                Text([row.status, row.severity].compactMap { $0 }.joined(separator: " · "))
+                                if let note = row.gradeNote { Text(note).font(.caption.weight(.medium)) }
+                                Text([row.status, row.state ?? row.severity, row.count.map { "\($0) in this box" }]
+                                    .compactMap { $0 }.joined(separator: " · "))
                                     .font(.caption).foregroundStyle(Slab.muted)
                             }
                         }
@@ -69,7 +86,7 @@ struct ResultView: View {
             if !result.checkByEye.isEmpty {
                 Panel {
                     Text("Check by eye").font(.subheadline.weight(.semibold))
-                    Text("The app doesn't detect these yet.").font(.caption).foregroundStyle(Slab.muted)
+                    Text("These can be easy to miss, even when the app suggests some.").font(.caption).foregroundStyle(Slab.muted)
                     ForEach(result.checkByEye, id: \.self) { Text("· \($0)") }
                 }
             }

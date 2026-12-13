@@ -13,8 +13,9 @@ import json
 
 import pytest
 from fastapi import HTTPException
+from sqlalchemy import JSON
 
-from app.models.db_models import CaptureAuditReview, CaptureEvent, CaptureJob, CaptureSubmission, PremiumGradeRecord
+from app.models.db_models import CaptureAuditReview, CaptureEvent, CaptureJob, CaptureSubmission, Collection, PremiumGradeRecord
 from app.models.premium import PremiumGradeResult
 from app.services import capture_intake, job_store
 from app.services.capture_result_ingester import ingest_capture_result
@@ -146,6 +147,10 @@ async def test_a_book_whose_grading_failed_uses_retry_not_grade_again(db, store,
 @pytest.mark.asyncio
 async def test_a_finished_audit_is_graded_again_only_when_its_owner_asks_to_replace_it(db, store, monkeypatch):
     sid, parent = await graded_book(db, store, monkeypatch)
+    monkeypatch.setattr(Collection.__table__.c.cover_embedding, "type", JSON())
+    Collection.__table__.create(db.get_bind(), checkfirst=True)
+    db.add(Collection(job_id=parent.id, user_id="user-1", title="Replaced", grade=4, grade_source="ai_premium",
+                      extra_data={"capture_submission_id": sid}))
     db.add(CaptureAuditReview(submission_id=sid, user_id="user-1", job_id=parent.id, version=3, state="completed",
                               snapshot={"cases": [], "reviewed": 1, "total": 1}, last_mutation_id="m", last_mutation_hash="h"))
     db.query(CaptureSubmission).filter_by(id=sid).one().retention_state = "audited"
@@ -155,6 +160,7 @@ async def test_a_finished_audit_is_graded_again_only_when_its_owner_asks_to_repl
     assert refused.value.status_code == 409 and db.query(CaptureJob).count() == 1
     child = regrade_capture_job(db, store, "user-1", sid, replace_audit=True)
     assert child.state == "queued" and db.query(CaptureJob).count() == 2
+    assert db.query(Collection).one().grade is None
     event = db.query(CaptureEvent).filter_by(submission_id=sid, event_type="audit_replaced").one()
     assert event.payload["child_job_id"] == child.job_id and event.payload["review"]["version"] == 3
     assert db.query(CaptureSubmission).filter_by(id=sid).one().retention_state == "unreviewed"

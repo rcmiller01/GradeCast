@@ -15,11 +15,22 @@ export interface ResultDefect {
   count?: number | null;
   /** How far off a detached cover is, in words. */
   state?: string | null;
+  counted?: boolean;
+  grade_note?: string;
 }
 export interface ResultCounts {
   kept: number; rejected: number; added: number; severity_changed: number; type_changed: number; noted: number;
 }
+export interface ReviewSummary {
+  compared_to: 'worker' | 'prior_review' | 'unavailable';
+  changes: string[];
+  page: string;
+  observed_boxes: number;
+  linked_pairs: number;
+  counted_boxes: number;
+}
 export interface CaptureResult {
+  review_summary?: ReviewSummary;
   submission_id: string; job_id: string | null; state: ResultState;
   title?: string | null;
   grade?: string; locked_at?: string | null;

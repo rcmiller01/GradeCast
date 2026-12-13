@@ -99,6 +99,7 @@ public struct AuditBox: Equatable, Sendable, Identifiable {
     public let canonicalCaseID: String?
     public let canonicalProposalID: String?
     public let attachmentState: String?
+    public let viewMatch: String
     public let defectCount: Int?
     public let colorBreak: ColorBreak
     public let vlmNotes: String
@@ -121,6 +122,10 @@ public struct AuditBox: Equatable, Sendable, Identifiable {
         canonicalCaseID = json["canonicalDuplicateAuditSessionId"] as? String
         canonicalProposalID = json["canonicalDuplicateProposalId"] as? String
         attachmentState = json["attachmentState"] as? String
+        let choice = json["viewMatch"] as? [String: Any]
+        if choice?["mode"] as? String == "same", let target = choice?["flatId"] as? String {
+            viewMatch = "same:" + target
+        } else { viewMatch = choice?["mode"] as? String == "distinct" ? "distinct" : "auto" }
         defectCount = (json["defectCount"] as? NSNumber)?.intValue
         switch json["colorBreak"] {
         case nil: colorBreak = .unanswered
@@ -139,7 +144,7 @@ public struct AuditBox: Equatable, Sendable, Identifiable {
 
     /// A box the tester has to look at: everything the first pass did not settle, and its spot checks.
     public var needsTester: Bool {
-        !autoResolved || qaSample || (status == "accepted" && ["detached_cover", "missing_piece", "spine_split"].contains(family))
+        !autoResolved || qaSample || (status == "accepted" && ["detached_cover", "missing_piece", "spine_split", "spine_issue"].contains(family))
     }
 }
 
@@ -168,13 +173,49 @@ public final class AuditDraft {
     public let guide: AuditGuide?
     private let now: () -> Date
 
-    public init(cases: [[String: Any]], guide: AuditGuide?, now: @escaping () -> Date = Date.init) {
+    public let reviewEverything: Bool
+
+    public init(cases: [[String: Any]], guide: AuditGuide?, reviewEverything: Bool = false,
+                now: @escaping () -> Date = Date.init) {
+        self.reviewEverything = reviewEverything
         self.cases = cases
         self.guide = guide
         self.now = now
     }
 
     // MARK: reading
+
+    public static let pageOptions = ["unknown", "white", "off_white_to_white", "off_white", "cream_to_off_white",
+                                     "cream", "light_tan_to_off_white", "light_tan", "tan", "brown", "slightly_brittle", "brittle"]
+
+    public static func pageLabel(_ value: String) -> String {
+        value.replacingOccurrences(of: "off_white", with: "off-white").replacingOccurrences(of: "_", with: " ").capitalized
+    }
+
+    public var pageCondition: String {
+        let known = Set(cases.compactMap { $0["pageColor"] as? String }).subtracting(["unknown"])
+        return known.count > 1 ? "" : known.first ?? "unknown"
+    }
+
+    public func setPageCondition(_ choice: String) {
+        guard Self.pageOptions.contains(choice) else { return }
+        for i in cases.indices {
+            var json = cases[i]
+            let previous = json["pageColor"] as? String ?? "unknown"
+            guard previous != choice else { continue }
+            json["pageColor"] = choice
+            json["updatedAt"] = Self.timestamp(now())
+            let event = makeEvent(caseJSON: json, proposal: [:], type: "page_color_changed",
+                                  before: ["page_color": previous], after: ["page_color": choice],
+                                  details: Self.pageLabel(choice), reason: nil)
+            json["auditLog"] = [event] + ((json["auditLog"] as? [[String: Any]]) ?? [])
+            cases[i] = json
+        }
+    }
+
+    public func countBands(_ family: String) -> [Int]? {
+        guide?.kinds[family]?.countBands ?? (family == "spine_issue" ? [2, 5, 10, 20] : nil)
+    }
 
     public var caseIDs: [String] { cases.compactMap { $0["id"] as? String } }
     public func view(caseID: String) -> String { caseJSON(caseID)?["view"] as? String ?? "" }
@@ -193,7 +234,7 @@ public final class AuditDraft {
         for json in cases {
             guard let caseID = json["id"] as? String else { continue }
             let view = json["view"] as? String ?? ""
-            for box in proposals(caseID).map(AuditBox.init) where box.needsTester {
+            for box in proposals(caseID).map(AuditBox.init) where reviewEverything || box.needsTester {
                 items.append((view, box, caseID, items.count))
             }
         }
@@ -213,7 +254,7 @@ public final class AuditDraft {
     }
 
     /// Boxes the first pass settled that nobody had to look at.
-    public var automaticCount: Int { cases.reduce(0) { $0 + (($1["proposals"] as? [[String: Any]]) ?? []).map(AuditBox.init).filter { !$0.needsTester }.count } }
+    public var automaticCount: Int { reviewEverything ? 0 : cases.reduce(0) { $0 + (($1["proposals"] as? [[String: Any]]) ?? []).map(AuditBox.init).filter { !$0.needsTester }.count } }
 
     /// The boxes this one can be called a duplicate of: the ones kept in the same photo.
     public func duplicateTargets(caseID: String, proposalID: String) -> [AuditBox] {
@@ -223,6 +264,13 @@ public final class AuditDraft {
     /// Nothing more to ask about this box. The server asks the same of a completed audit.
     public func isSettled(caseID: String, proposalID: String) -> Bool {
         guard let box = box(caseID: caseID, proposalID: proposalID) else { return false }
+        if !box.humanVerified {
+            if box.autoResolved && (reviewEverything || box.needsTester) { return false }
+            if !box.autoResolved && auditLog(caseID: caseID).contains(where: {
+                $0["proposal_id"] as? String == proposalID &&
+                    ["audit_first_pass_projection", "audit_first_pass_auto_resolve"].contains($0["reason"] as? String ?? "")
+            }) { return false }
+        }
         if box.status == "rejected" {
             if box.rejectionReason == "rejected_duplicate" {
                 return box.duplicateResolution == "linked" && box.canonicalCaseID == caseID
@@ -232,10 +280,16 @@ public final class AuditDraft {
             return reason != "other" || !box.reviewerNote.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         }
         guard box.status == "accepted" else { return false }
+        if box.viewMatch.hasPrefix("same:") && !flatChoices(caseID: caseID, proposalID: proposalID)
+            .contains(where: { "same:" + $0.id == box.viewMatch }) { return false }
         let kind = guide?.kinds[box.family]
         let fixed = kind?.states?.contains(where: { $0.id == box.attachmentState }) == true
         if box.family == "detached_cover" { return fixed }
         guard let band = box.severityBand, (1...5).contains(band) else { return false }
+        if let bounds = countBands(box.family) {
+            guard let count = box.defectCount, (1...50).contains(count) else { return false }
+            return box.attachmentState == nil && band == AuditWords.bandFromCount(count, bounds: bounds)
+        }
         if let marker = kind?.bandState {
             return box.attachmentState == marker || (fixed && band == 5)
         }
@@ -246,6 +300,12 @@ public final class AuditDraft {
     public func waiting(queue: [AuditQueueEntry]) -> [(at: Int, entry: AuditQueueEntry)] {
         queue.enumerated().filter { !isSettled(caseID: $0.element.caseID, proposalID: $0.element.proposalID) }
             .map { ($0.offset, $0.element) }
+    }
+
+    /// Keep the queue intact for Back. An earlier duplicate may have lost its target.
+    public func nextWaiting(queue: [AuditQueueEntry], after index: Int = -1) -> Int? {
+        let open = waiting(queue: queue)
+        return open.first(where: { $0.at > index })?.at ?? open.first?.at
     }
 
     /// Every kept box, the way the grade will read it. "Automatic": kept by the first pass, never opened.
@@ -263,7 +323,7 @@ public final class AuditDraft {
     // MARK: answers (each as the web's GuidedAudit.tsx)
 
     public func keep(caseID: String, proposalID: String) {
-        guard let box = box(caseID: caseID, proposalID: proposalID), box.status != "accepted" else { return }
+        guard let box = box(caseID: caseID, proposalID: proposalID), box.status != "accepted" || !box.humanVerified else { return }
         change(caseID, proposalID, event: "proposal_accepted", details: "Kept in the guided audit") { p in
             p["status"] = "accepted"; p.removeValue(forKey: "rejectionReason"); Self.forgetDuplicate(&p)
         }
@@ -271,6 +331,7 @@ public final class AuditDraft {
 
     public func turnDown(caseID: String, proposalID: String, reason: String) {
         change(caseID, proposalID, event: "proposal_rejected", details: reason) { p in
+            p["viewMatch"] = NSNull()
             p["status"] = "rejected"; p["rejectionReason"] = reason; Self.forgetDuplicate(&p)
             // The server takes a duplicate link with that reason only, and wants one of its two states with it.
             if reason == "rejected_duplicate" { p["duplicateResolution"] = "needs_canonical" }
@@ -283,10 +344,35 @@ public final class AuditDraft {
         }
     }
 
+    public func flatCaseID(for caseID: String) -> String? {
+        let side = view(caseID: caseID)
+        guard side == "front_angled" || side == "back_angled" else { return nil }
+        let flat = side == "front_angled" ? "front_flat" : "back_flat"
+        return caseIDs.first { view(caseID: $0) == flat }
+    }
+
+    public func flatChoices(caseID: String, proposalID: String) -> [AuditBox] {
+        guard let flat = flatCaseID(for: caseID), let angle = box(caseID: caseID, proposalID: proposalID) else { return [] }
+        let taken = Set(boxes(caseID: caseID).filter { $0.id != proposalID && $0.status == "accepted" }.map(\.viewMatch))
+        return boxes(caseID: flat).filter { $0.status == "accepted" && $0.family == angle.family && !taken.contains("same:" + $0.id) }
+    }
+
+    public func setViewMatch(caseID: String, proposalID: String, choice: String) {
+        guard flatCaseID(for: caseID) != nil,
+              choice == "auto" || choice == "distinct" || flatChoices(caseID: caseID, proposalID: proposalID)
+                .contains(where: { "same:" + $0.id == choice }) else { return }
+        change(caseID, proposalID, event: "view_match_changed", details: choice) { p in
+            if choice == "auto" { p["viewMatch"] = NSNull() }
+            else if choice == "distinct" { p["viewMatch"] = ["mode": "distinct"] }
+            else { p["viewMatch"] = ["mode": "same", "flatId": String(choice.dropFirst(5))] }
+        }
+    }
+
     public func setFamily(caseID: String, proposalID: String, family: String) {
         guard box(caseID: caseID, proposalID: proposalID)?.family != family else { return }
         change(caseID, proposalID, event: "family_changed", details: family) { p in
             p["family"] = family
+            p["viewMatch"] = NSNull()
             for key in ["severityBand", "attachmentState", "defectCount", "colorBreak"] { p.removeValue(forKey: key) }
         }
     }
@@ -315,7 +401,7 @@ public final class AuditDraft {
     }
 
     public func setColorBreak(caseID: String, proposalID: String, value: ColorBreak) {
-        change(caseID, proposalID) { p in
+        change(caseID, proposalID, event: "severity_changed", details: "Colour break · \(value)") { p in
             switch value {
             case .yes: p["colorBreak"] = true
             case .no: p["colorBreak"] = false
@@ -326,7 +412,8 @@ public final class AuditDraft {
     }
 
     public func setCount(caseID: String, proposalID: String, count: Int) {
-        change(caseID, proposalID) { $0["defectCount"] = min(50, max(1, count)) }
+        let value = min(50, max(1, count))
+        change(caseID, proposalID, event: "severity_changed", details: "Count · \(value)") { $0["defectCount"] = value }
     }
 
     public func setNote(caseID: String, proposalID: String, note: String) {
@@ -398,8 +485,12 @@ public final class AuditDraft {
         var after = before
         update(&after)
         // A kept box of a counted kind carries the band its count gives.
-        if let family = after["family"] as? String, let bounds = guide?.kinds[family]?.countBands, after["status"] as? String == "accepted" {
-            after["severityBand"] = AuditWords.bandFromCount((after["defectCount"] as? NSNumber)?.intValue ?? 1, bounds: bounds)
+        if let family = after["family"] as? String, let bounds = countBands(family), after["status"] as? String == "accepted" {
+            if let count = (after["defectCount"] as? NSNumber)?.intValue, (1...50).contains(count) {
+                after["severityBand"] = AuditWords.bandFromCount(count, bounds: bounds)
+            } else {
+                after.removeValue(forKey: "severityBand")
+            }
         }
         let updated = Self.timestamp(now())
         after["updatedAt"] = updated
@@ -448,7 +539,8 @@ public final class AuditDraft {
     static func snapshot(_ p: [String: Any]) -> [String: Any] {
         [
             "bbox": p["bbox"] ?? [Double](), "polygon": p["polygon"] ?? NSNull(), "family": p["family"] ?? "",
-            "attachment_state": p["attachmentState"] ?? NSNull(),
+            "attachment_state": p["attachmentState"] ?? NSNull(), "view_match": p["viewMatch"] ?? NSNull(),
+            "color_break": p["colorBreak"] ?? NSNull(), "defect_count": p["defectCount"] ?? NSNull(),
             "severity_band": p["severityBand"] ?? NSNull(), "status": p["status"] ?? "", "vlm_notes": p["vlmNotes"] ?? "",
             "vlm_review_reasons": p["vlmReviewReasons"] ?? [String](), "reviewer_note": p["reviewerNote"] ?? "",
             "rejection_reason": p["rejectionReason"] ?? NSNull(), "duplicate_resolution": p["duplicateResolution"] ?? NSNull(),

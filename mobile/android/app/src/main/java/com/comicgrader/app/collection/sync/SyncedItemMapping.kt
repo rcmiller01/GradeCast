@@ -10,8 +10,10 @@ import java.time.OffsetDateTime
 fun SyncedItem.toCollectionItem(): CollectionItem = CollectionItem(
     id = id,
     comicId = jobId?.takeIf { it.isNotBlank() } ?: captureSubmissionId?.takeIf { it.isNotBlank() } ?: id,
-    gradeStr = grade?.let { "%.1f".format(java.util.Locale.US, it) } ?: "Not graded",
-    provenanceDisplay = provenanceWording(grade, gradeSource),
+    gradeStr = grade?.let { "%.1f".format(java.util.Locale.US, it) } ?: if (previousGrade != null) "In review" else "Not graded",
+    provenanceDisplay = if (grade == null && previousGrade != null) {
+        "Previous grade %.1f".format(java.util.Locale.US, previousGrade)
+    } else provenanceWording(grade, gradeSource),
     totalDeduction = 0.0,
     owned = state == "owned",
     acceptedAtEpochMs = epochMillis(createdAt) ?: 0L,

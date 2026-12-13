@@ -18,8 +18,9 @@ import type {
   SeverityBand,
 } from '../types/audit';
 import type { Defect } from '../types/nodeTypes';
+import { viewMatchValue } from '../utils/viewMatch';
 import { auditKind, structuralStates } from '../utils/auditSeverity';
-import { isSlabAuditMetadata, pageColorFromQuality } from '../utils/pageColor';
+import { isSlabAuditMetadata, pageColorFromQuality, pageColorOptions } from '../utils/pageColor';
 
 export interface GradingResultAuditImportRequest {
   grade_result: unknown;
@@ -66,6 +67,7 @@ const auditEventTypes: AuditEventType[] = [
   'bbox_reset',
   'family_changed',
   'severity_changed',
+  'view_match_changed',
   'vlm_notes_edited',
   'qa_note_edited',
   'box_added',
@@ -80,19 +82,6 @@ const auditViews: AuditView[] = [
   'front_angled',
   'back_angled',
   'centerfold',
-];
-const pageColors: PageColor[] = [
-  'unknown',
-  'white',
-  'off_white_to_white',
-  'off_white',
-  'cream_to_off_white',
-  'cream',
-  'light_tan_to_off_white',
-  'light_tan',
-  'tan',
-  'brown',
-  'brittle',
 ];
 const pressabilities: Defect['pressability'][] = ['high', 'medium', 'low', 'none', 'unknown'];
 const severityBands: SeverityBand[] = [1, 2, 3, 4, 5];
@@ -224,7 +213,7 @@ function viewValue(value: unknown): AuditView {
 }
 
 function pageColorValue(value: unknown): PageColor {
-  return pageColors.includes(value as PageColor) ? (value as PageColor) : 'unknown';
+  return pageColorOptions.includes(value as PageColor) ? (value as PageColor) : 'unknown';
 }
 
 /** A colour break is only what was read: anything but true or false stays unread. */
@@ -423,6 +412,7 @@ function normalizeProposal(value: unknown, index: number, updatedAt: string): Au
     fusedGroupSize: optionalNumberValue(raw.fusedGroupSize ?? raw.fused_group_size),
     pressability: pressabilityValue(raw.pressability),
     colorBreak: colorBreakValue(raw.colorBreak ?? raw.color_break),
+    viewMatch: viewMatchValue(raw.viewMatch ?? raw.view_match),
     ...(defectCountValue(raw.defectCount ?? raw.defect_count) ? { defectCount: defectCountValue(raw.defectCount ?? raw.defect_count) } : {}),
     ...(attachmentStateValue(raw.attachmentState ?? raw.attachment_state) ? { attachmentState: attachmentStateValue(raw.attachmentState ?? raw.attachment_state) } : {}),
     dino: dinoEvidenceValue(raw.dino, index),

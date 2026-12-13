@@ -38,7 +38,7 @@ class SyncedCollectionDb(context: Context, name: String? = "collection_cache.db"
         db.execSQL(
             """CREATE TABLE collection_item (
                 id TEXT PRIMARY KEY NOT NULL, title TEXT NOT NULL, issue_number TEXT, publisher TEXT, year INTEGER,
-                gcd_issue_id INTEGER, state TEXT NOT NULL, grade REAL, grade_source TEXT, fmv_value REAL,
+                gcd_issue_id INTEGER, state TEXT NOT NULL, grade REAL, grade_source TEXT, previous_grade REAL, fmv_value REAL,
                 fmv_last_updated TEXT, purchase_price REAL, notes TEXT, location TEXT, tags TEXT, job_id TEXT,
                 capture_submission_id TEXT, primary_character TEXT, created_at TEXT, updated_at TEXT, deleted_at TEXT,
                 change_seq INTEGER NOT NULL)""",
@@ -64,6 +64,7 @@ class SyncedCollectionDb(context: Context, name: String? = "collection_cache.db"
             db.execSQL("ALTER TABLE collection_item ADD COLUMN tags TEXT")
             createOutbox(db)
         }
+        if (oldVersion < 3) db.execSQL("ALTER TABLE collection_item ADD COLUMN previous_grade REAL")
     }
 
     // ----------------------------------------------------------------------------------------- ownership
@@ -378,7 +379,8 @@ class SyncedCollectionDb(context: Context, name: String? = "collection_cache.db"
     private fun ServerCollectionItem.toValues() = ContentValues().apply {
         put("id", id); put("title", title); put("issue_number", issueNumber); put("publisher", publisher)
         put("year", year); put("gcd_issue_id", gcdIssueId); put("state", state); put("grade", grade)
-        put("grade_source", gradeSource); put("fmv_value", fmvValue); put("fmv_last_updated", fmvLastUpdated)
+        put("grade_source", gradeSource); put("previous_grade", previousGrade)
+        put("fmv_value", fmvValue); put("fmv_last_updated", fmvLastUpdated)
         put("purchase_price", purchasePrice); put("notes", notes); put("location", location)
         put("tags", tags?.let { comicGraderJson.encodeToString(ListSerializer(String.serializer()), it) })
         put("job_id", jobId); put("capture_submission_id", captureSubmissionId); put("primary_character", primaryCharacter)
@@ -389,7 +391,8 @@ class SyncedCollectionDb(context: Context, name: String? = "collection_cache.db"
     private fun SyncedItem.toValues() = ContentValues().apply {
         put("id", id); put("title", title); put("issue_number", issueNumber); put("publisher", publisher)
         put("year", year); put("gcd_issue_id", gcdIssueId); put("state", state); put("grade", grade)
-        put("grade_source", gradeSource); put("fmv_value", fmvValue); put("fmv_last_updated", fmvLastUpdated)
+        put("grade_source", gradeSource); put("previous_grade", previousGrade)
+        put("fmv_value", fmvValue); put("fmv_last_updated", fmvLastUpdated)
         put("purchase_price", purchasePrice); put("notes", notes); put("location", location)
         put("tags", comicGraderJson.encodeToString(ListSerializer(String.serializer()), tags))
         put("job_id", jobId); put("capture_submission_id", captureSubmissionId); put("primary_character", primaryCharacter)
@@ -404,7 +407,8 @@ class SyncedCollectionDb(context: Context, name: String? = "collection_cache.db"
     private fun Cursor.toItem() = SyncedItem(
         id = str("id")!!, title = str("title")!!, issueNumber = str("issue_number"), publisher = str("publisher"),
         year = int("year"), gcdIssueId = int("gcd_issue_id"), state = str("state") ?: "owned", grade = dbl("grade"),
-        gradeSource = str("grade_source"), fmvValue = dbl("fmv_value"), fmvLastUpdated = str("fmv_last_updated"),
+        gradeSource = str("grade_source"), previousGrade = dbl("previous_grade"),
+        fmvValue = dbl("fmv_value"), fmvLastUpdated = str("fmv_last_updated"),
         purchasePrice = dbl("purchase_price"), notes = str("notes"), location = str("location"),
         tags = str("tags")?.let { runCatching { comicGraderJson.decodeFromString(ListSerializer(String.serializer()), it) }.getOrNull() }.orEmpty(),
         jobId = str("job_id"), captureSubmissionId = str("capture_submission_id"), primaryCharacter = str("primary_character"),
@@ -423,6 +427,6 @@ class SyncedCollectionDb(context: Context, name: String? = "collection_cache.db"
     )
 
     companion object {
-        private const val VERSION = 2
+        private const val VERSION = 3
     }
 }

@@ -24,6 +24,7 @@ from app.harness.agents import (
     YOLO_CLASS_NAMES,
     canonical_yolo_class_name,
     detector_health,
+    judge_wire_image,
 )
 from app.harness.crop_service import CropArtifact, CropService
 from app.harness.family_pruning import COLOR_FADING_REVIEW_REASON
@@ -1761,6 +1762,9 @@ class HarnessPipelineService(PremiumPipelineService):
         self._staged_triage_mode = os.getenv("PREMIUM_STAGED_TRIAGE_MODE", "off").strip().lower()
         if self._staged_triage_mode not in {"off", "shadow", "active"}:
             raise ValueError("PREMIUM_STAGED_TRIAGE_MODE must be off, shadow, or active")
+        self._staged_judge_images = os.getenv("PREMIUM_STAGED_JUDGE_IMAGES", "paired").strip().lower()
+        if self._staged_judge_images not in {"local", "paired"}:
+            raise ValueError("PREMIUM_STAGED_JUDGE_IMAGES must be paired or local")
         self._staged_triage_ledger_dir = os.getenv("PREMIUM_STAGED_TRIAGE_LEDGER_DIR", "").strip()
         self._staged_triage_head_path = os.getenv("PREMIUM_STAGED_TRIAGE_HEAD_PATH", "").strip()
         # "seed" = tight same-family regions locked on owner labels (2026-09-24).
@@ -2593,10 +2597,8 @@ class HarnessPipelineService(PremiumPipelineService):
             source = raw_by_id[representative["source_detection_id"]]
             x1, y1, x2, y2 = group.get("region_bbox_xyxy") or group["union_bbox_xyxy"]
             bbox = [x1, y1, x2 - x1, y2 - y1]
-            crop = self._crop_service.extract(image, bbox, slot)
             selected.append({
                 **source, "detection_id": group["group_id"], "bbox": bbox,
-                "crop_key": crop.key,
                 "staged_member_ids": group["member_ids"],
                 "staged_representative_id": group["representative_id"],
                 "staged_routing_action": decision["action"],
@@ -2609,11 +2611,10 @@ class HarnessPipelineService(PremiumPipelineService):
             for fused in cover_stage["fused_corners"]:
                 representative = fused["members"][0]
                 bbox = [float(value) for value in fused["bbox"]]
-                crop = self._crop_service.extract(image, bbox, slot)
                 selected.append({
                     **representative,
                     "detection_id": f"corner:{slot.value}:{fused['comic_corner']}",
-                    "class_name": "corner_wear", "bbox": bbox, "crop_key": crop.key,
+                    "class_name": "corner_wear", "bbox": bbox,
                     "confidence": fused["peak_score"], "comic_corner": fused["comic_corner"],
                     "staged_member_ids": [m.get("detection_id") for m in fused["members"]],
                     "staged_representative_id": representative.get("detection_id"),
@@ -2643,6 +2644,9 @@ class HarnessPipelineService(PremiumPipelineService):
             receipt["cross_view_anchor"] = ctx["registrations"][slot.value]
         if seeded_detections:
             selected.extend(dict(row) for row in seeded_detections)
+        # Build from final group boxes (including fused corners and seeded rows).
+        # The active path returns before the legacy detector's refresh.
+        self._refresh_detection_crops(selected, image, slot)
         receipt["visual_triage_decisions"] = decisions
         receipt["forwarded_group_count"] = len(selected) - len(seeded_detections or [])
         if spine_gate_read is not None:
@@ -2669,6 +2673,7 @@ class HarnessPipelineService(PremiumPipelineService):
         if floor_set is not None:
             receipt["region_score_floors"] = floor_set.receipt(decisions)
         receipt["geometry_variant"] = _cover_geometry_variant()
+        receipt["judge_images"] = self._staged_judge_images
         write_staged_triage_receipt(self._staged_triage_ledger_dir, receipt)
         return selected, warnings
 
@@ -2731,7 +2736,12 @@ class HarnessPipelineService(PremiumPipelineService):
         ctx["anchored"].add(angled_slot.value)
         ctx["registrations"][slot.value] = {
             "status": "anchored", "angled_view": angled_slot.value,
+            "angled_image_sha256": source_image_sha256("", angled_image),
             "matches": registration["matches"], "inliers": registration["inliers"],
+            # An angled photo may be sideways. Keep the exact transformation used
+            # for the pooled proposals so later human drawings share that frame.
+            "angled_to_flat": registration["angled_to_flat"].tolist(),
+            "angled_size": list(angled_image.size), "flat_size": list(image.size),
             "angled_raw_rows": len(angled_rows), "policy": LOCKED_REGIONS_POLICY,
         }
         return {**registration, "angled_image": angled_image, "angled_slot": angled_slot}
@@ -2985,6 +2995,11 @@ class HarnessPipelineService(PremiumPipelineService):
         slot: ViewSlot,
         crop: CropArtifact,
     ) -> None:
+        if self._staged_triage_mode == "active" and self._staged_judge_images == "local":
+            for role in ("context", "zoom"):
+                detection.pop(f"judge_{role}_crop_key", None)
+                detection.pop(f"vlm_packet_sha256_{role}", None)
+            return
         if not _qwen_codex_reviewer_sheets_enabled():
             return
         bbox = [float(value) for value in detection.get("bbox", [])[:4]]
@@ -2995,6 +3010,10 @@ class HarnessPipelineService(PremiumPipelineService):
         zoom_sheet = _zoom_reviewer_sheet(crop, bbox, class_name, slot)
         context_sheet = _compact_qwen_codex_packet_image(context_sheet, packet_kind="context")
         zoom_sheet = _compact_qwen_codex_packet_image(zoom_sheet, packet_kind="zoom")
+        if detection.get("staged_routing_action"):
+            # Do not retain two full canvases per proposal for the life of the job.
+            context_sheet = judge_wire_image(context_sheet)
+            zoom_sheet = judge_wire_image(zoom_sheet)
         context_artifact = self._crop_service.register_image(
             context_sheet,
             slot,
@@ -5445,6 +5464,8 @@ class HarnessPipelineService(PremiumPipelineService):
             ),
         }
         telemetry_snapshot = {
+            "audit_registrations": dict((cross_view_ctx or {}).get("registrations", {})),
+            "staged_judge_images": self._staged_judge_images if self._staged_triage_mode == "active" else None,
             "vlm_calls": vlm_calls,
             "vlm_successes": vlm_successes,
             "vlm_failures": vlm_failures,

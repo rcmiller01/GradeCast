@@ -1,16 +1,19 @@
+import { FlatMatchChoice } from '../components/FlatMatchChoice';
+import { validMatch } from '../utils/viewMatch';
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { VIRTUAL_CANVAS_SIZE } from '../constants/bbox';
 import { markProposalHumanVerified } from '../services/auditTriageService';
 import { PaperLossChoices } from '../components/PaperLossChoices';
-import { retype, severityGuide, severityValue, sizeChoice, structuralLabel } from '../utils/auditSeverity';
+import { retype, severityGuide, severityValue, sizeChoice, structuralLabel, withCountedBand } from '../utils/auditSeverity';
 import type { AuditCase, AuditEventType, AuditFamily, AuditProposal, RejectionReason, SeverityBand } from '../types/audit';
 import type { AuditGuide } from '../types/auditGuide';
 import {
   BAND_NAMES, BY_EYE, NEW_BOX_FAMILY, REASONS, SMALLEST_DRAWN_BOX, VIEW_LABELS, buildQueue, duplicateTargets, isSettled, needsTester,
   whereOnCover,
-  withCountedBand, type Bbox, type QueueEntry,
+  type Bbox, type QueueEntry,
 } from '../utils/guidedAudit';
-import { makeAuditEvent, proposalSnapshot, type CaptureAuditAdapter } from './AuditPage';
+import { pageChoice } from '../utils/pageColor';
+import { GuidedPaperChoice, makeAuditEvent, proposalSnapshot, type CaptureAuditAdapter } from './AuditPage';
 import './GuidedAudit.css';
 import { RulerOverlay, RulerToggle } from '../components/Ruler';
 import { fitPolygon } from '../utils/annotationPolygon';
@@ -153,9 +156,15 @@ function Choice({ name, checked, onPick, children }: { name?: string; checked: b
 
 export function GuidedAudit({ capture, guide }: { capture: CaptureAuditAdapter; guide?: AuditGuide }) {
   const [cases, setCases] = useState<AuditCase[]>(capture.initialCases);
-  const [queue, setQueue] = useState<QueueEntry[]>(() => buildQueue(capture.initialCases));
-  const [index, setIndex] = useState(0);
-  const [phase, setPhase] = useState<'review' | 'photos' | 'checklist'>(() => (buildQueue(capture.initialCases).length ? 'review' : 'photos'));
+  const { reviewEverything } = capture;
+  const [queue, setQueue] = useState<QueueEntry[]>(() => buildQueue(capture.initialCases, reviewEverything));
+  const [start] = useState(() => queue.findIndex(item => {
+    const view = cases.find(c => c.id === item.caseId);
+    const box = view?.proposals.find(p => p.id === item.proposalId);
+    return view && box && (!isSettled(box, view, reviewEverything) || !validMatch(cases, view, box));
+  }));
+  const [index, setIndex] = useState(Math.max(start, 0));
+  const [phase, setPhase] = useState<'review' | 'photos' | 'checklist'>(start < 0 ? 'photos' : 'review');
   // The whole photos, one at a time, before the last screen (Robert, 14 Nov 2026); shown once on the way through.
   const [photoAt, setPhotoAt] = useState(0);
   const [lookedOver, setLookedOver] = useState(false);
@@ -180,7 +189,7 @@ export function GuidedAudit({ capture, guide }: { capture: CaptureAuditAdapter; 
   // Every change goes to the durable draft at once; the page that owns it decides when to send it.
   useEffect(() => {
     if (pristine.current) { pristine.current = false; return; }
-    onChange.current(cases, entry?.caseId ?? null, false);
+    onChange.current(cases, entry?.caseId ?? null, reviewEverything);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- a change of box alone is not a change to save
   }, [cases]);
 
@@ -189,10 +198,10 @@ export function GuidedAudit({ capture, guide }: { capture: CaptureAuditAdapter; 
   const waiting = useMemo(() => queue.flatMap((item, at) => {
     const inCase = cases.find(c => c.id === item.caseId);
     const found = inCase?.proposals.find(p => p.id === item.proposalId);
-    return inCase && found && isSettled(found, inCase) ? [] : [{ at, auditCase: inCase, proposal: found }];
-  }), [queue, cases]);
+    return inCase && found && isSettled(found, inCase, reviewEverything) && validMatch(cases, inCase, found) ? [] : [{ at, auditCase: inCase, proposal: found }];
+  }), [queue, cases, reviewEverything]);
   const settled = queue.length - waiting.length;
-  const automatic = useMemo(() => cases.reduce((count, c) => count + c.proposals.filter(p => !needsTester(p)).length, 0), [cases]);
+  const automatic = useMemo(() => reviewEverything ? 0 : cases.reduce((count, c) => count + c.proposals.filter(p => !needsTester(p)).length, 0), [cases, reviewEverything]);
   // Every kept box, the way the grade will read it. "Automatic" is one the first pass kept that nobody has opened.
   const kept = useMemo(() => cases.flatMap(c => c.proposals
     .filter(p => p.status === 'accepted' && p.family !== 'custom')
@@ -231,15 +240,15 @@ export function GuidedAudit({ capture, guide }: { capture: CaptureAuditAdapter; 
   }
 
   function keep() {
-    if (!proposal) return;
+    if (!proposal || !auditCase) return;
     setSaidNo(previous => ({ ...previous, [key]: false }));
-    if (proposal.status !== 'accepted') {
+    if (proposal.status !== 'accepted' || !isSettled(proposal, auditCase, reviewEverything)) {
       change(current => ({ ...current, status: 'accepted', rejectionReason: undefined, ...NO_DUPLICATE }), 'proposal_accepted', 'Kept in the guided audit');
     }
   }
   function turnDown(reason: RejectionReason) {
     // The server takes a duplicate link with that reason only, and wants one of its two states with it.
-    change(current => ({ ...current, status: 'rejected', rejectionReason: reason, ...NO_DUPLICATE,
+    change(current => ({ ...current, status: 'rejected', viewMatch: null, rejectionReason: reason, ...NO_DUPLICATE,
       ...(reason === 'rejected_duplicate' ? { duplicateResolution: 'needs_canonical' as const } : {}) }), 'proposal_rejected', reason);
   }
   function sameAs(other: AuditProposal) {
@@ -276,13 +285,16 @@ export function GuidedAudit({ capture, guide }: { capture: CaptureAuditAdapter; 
   }
   function next() {
     if (returnTo) { setPhase(returnTo); setReturnTo(undefined); }
-    else if (index + 1 < queue.length) setIndex(index + 1);
+    else if (waiting.length) setIndex((waiting.find(item => item.at > index) ?? waiting[0]).at);
     else if (!lookedOver) { setPhotoAt(0); setPhase('photos'); }
     else setPhase('checklist');
   }
-  async function finish() {
+  async function finish(destination?: 'grade') {
     setFinishing(true); setError(undefined);
-    try { await capture.onComplete(cases, false); }
+    try {
+      if (destination) await capture.onComplete(cases, reviewEverything, destination);
+      else await capture.onComplete(cases, reviewEverything);
+    }
     catch (reason) { setError(reason instanceof Error ? reason.message : 'The audit could not be finished. Try again.'); }
     finally { setFinishing(false); }
   }
@@ -326,9 +338,11 @@ export function GuidedAudit({ capture, guide }: { capture: CaptureAuditAdapter; 
 
   if (phase === 'checklist' || !proposal || !auditCase) {
     const open = waiting.length;
+    const rejected = cases.flatMap(c => c.proposals.filter(p => p.status === 'rejected').map(p => ({ c, p })));
     return <section className="guided-audit" aria-label="Guided audit">
       {progress}
       <h2>Before you finish</h2>
+      <GuidedPaperChoice cases={cases} setCases={setCases} />
       {queue.length === 0 && <p>The app found nothing to check on this comic.</p>}
       {/* Robert, 13 Nov 2026: everything that lowers the grade is seen before finishing, kept automatically or not. */}
       <h3 id="guided-kept-heading">Everything that counts toward the grade ({kept.length})</h3>
@@ -346,8 +360,15 @@ export function GuidedAudit({ capture, guide }: { capture: CaptureAuditAdapter; 
             </li>;
           })}
         </ul>}
+      {rejected.length > 0 && <details className="guided-previous">
+        <summary>Rejected boxes ({rejected.length})</summary>
+        <ul className="guided-kept">{rejected.map(({ c, p }) => <li key={c.id + ':' + p.id}>
+          <span>{VIEW_LABELS[c.view]} · {whereOnCover(p.bbox)} · {kindLabel(p.family, guide)}</span>
+          <button type="button" className="guided-secondary" onClick={() => lookAt(c.id, p.id)}>Review rejected box</button>
+        </li>)}</ul>
+      </details>}
       <div className="guided-by-eye">
-        <p><strong>Check by eye: {(guide?.check_by_eye ?? BY_EYE).join(', ')}.</strong> The app doesn’t detect these yet. If you see any, add them.</p>
+        <p><strong>Check by eye: {(guide?.check_by_eye ?? BY_EYE).join(', ')}.</strong> These can be easy to miss. Add any the app missed.</p>
         {addButton}
         <label className="guided-check"><input type="checkbox" checked={looked} onChange={event => setLooked(event.target.checked)} />I have looked for these</label>
       </div>
@@ -364,7 +385,10 @@ export function GuidedAudit({ capture, guide }: { capture: CaptureAuditAdapter; 
       <div className="guided-nav">
         {cases.length > 0 && <button type="button" className="guided-secondary"
           onClick={() => { if (waiting.length) { setIndex(waiting[0].at); setPhase('review'); } else { setPhotoAt(cases.length - 1); setPhase('photos'); } }}>Back</button>}
-        <button type="button" className="guided-primary" disabled={!looked || open > 0 || finishing || capture.blocked} onClick={() => void finish()}>Finish audit</button>
+        <button type="button" className="guided-secondary" disabled={!looked || !pageChoice(cases) || open > 0 || finishing || capture.blocked}
+          onClick={() => void finish()}>Finish &amp; next</button>
+        <button type="button" className="guided-primary" disabled={!looked || !pageChoice(cases) || open > 0 || finishing || capture.blocked}
+          onClick={() => void finish('grade')}>Finish and see grade</button>
       </div>
     </section>;
   }
@@ -381,7 +405,10 @@ export function GuidedAudit({ capture, guide }: { capture: CaptureAuditAdapter; 
     && proposal.duplicateResolution === 'linked' && !isSettled(proposal, auditCase)
     ? auditCase.proposals.find(other => other.id === proposal.canonicalDuplicateProposalId) : undefined;
   const count = proposal.defectCount ?? 1;
-  const colour = (value: boolean | null) => change(current => ({ ...current, colorBreak: value }));
+  const colour = (value: boolean | null) => change(current => ({ ...current, colorBreak: value }),
+    'severity_changed', 'Colour break · ' + (value == null ? 'Not sure' : value ? 'Yes' : 'No'));
+  const setCount = (value: number) => change(current => ({ ...current, defectCount: value }),
+    'severity_changed', `${entryGuide?.count_bands ? 'Ticks' : 'Marks'} · ${value}`);
 
   return <section className="guided-audit" aria-label="Guided audit">
     {progress}
@@ -436,6 +463,8 @@ export function GuidedAudit({ capture, guide }: { capture: CaptureAuditAdapter; 
           {families.map(family => <option key={family} value={family}>{kindLabel(family, guide)}</option>)}
         </select></label>
 
+      <FlatMatchChoice cases={cases} angle={auditCase} box={proposal} onChange={viewMatch =>
+        change(current => ({ ...current, viewMatch }), 'view_match_changed', viewMatch?.mode ?? 'auto')} />
       {entryGuide?.guidance && <p className="guided-hint">{entryGuide.guidance}</p>}
       <PaperLossChoices family={proposal.family} choose={(family, band) =>
         change(current => sizeChoice(retype(current, family), band), 'family_changed', kindLabel(family, guide))} />
@@ -446,7 +475,9 @@ export function GuidedAudit({ capture, guide }: { capture: CaptureAuditAdapter; 
             onPick={() => change(current => sizeChoice(current, undefined, state.id), 'severity_changed', state.label)}>{state.label}</Choice>)}
         </div>
         : entryGuide?.count_bands ? <p className="guided-question guided-counted-band" aria-label="Band from the count">
-          <strong>{(guide?.bands ?? BAND_NAMES)[(proposal.severityBand ?? 1) - 1]}</strong> · {entryGuide.descriptions?.[(proposal.severityBand ?? 1) - 1]}
+          {proposal.defectCount && proposal.severityBand
+            ? <><strong>{(guide?.bands ?? BAND_NAMES)[proposal.severityBand - 1]}</strong> · {entryGuide.descriptions?.[proposal.severityBand - 1]}</>
+            : <strong>Count the ticks before continuing.</strong>}
           <span className="guided-hint"> The band comes from how many ticks you count.</span></p>
         : <div className="guided-question" role="radiogroup" aria-label="How bad is it?">
           <p>How bad is it?</p>
@@ -471,18 +502,21 @@ export function GuidedAudit({ capture, guide }: { capture: CaptureAuditAdapter; 
         && <div className="guided-question guided-count">
         <p id="guided-count-label">{entryGuide?.count_bands ? 'How many ticks are in the box?' : 'How many like this are in the box?'}</p>
         <div className="guided-row">
+          {entryGuide?.count_bands && !proposal.defectCount &&
+            <button type="button" className="guided-secondary" onClick={() => setCount(1)}>Confirm 1 tick</button>}
           <button type="button" className="guided-step" aria-label="One fewer" disabled={count <= 1}
-            onClick={() => change(current => ({ ...current, defectCount: Math.max(1, count - 1) }))}>−</button>
+            onClick={() => setCount(Math.max(1, count - 1))}>−</button>
           <strong className="guided-count-value" aria-labelledby="guided-count-label">{count}</strong>
           <button type="button" className="guided-step" aria-label="One more" disabled={count >= 50}
-            onClick={() => change(current => ({ ...current, defectCount: Math.min(50, count + 1) }))}>+</button>
+            onClick={() => setCount(Math.min(50, count + 1))}>+</button>
         </div>
       </div>}
     </>}
 
     <div className="guided-nav">
       <button type="button" className="guided-secondary" disabled={index === 0} onClick={() => setIndex(index - 1)}>Back</button>
-      <button type="button" className="guided-primary" disabled={!isSettled(proposal, auditCase)} onClick={next}>Next</button>
+      <button type="button" className="guided-primary" disabled={!isSettled(proposal, auditCase, reviewEverything)
+        || !validMatch(cases, auditCase, proposal) || (rejecting && proposal.status !== 'rejected')} onClick={next}>Next</button>
     </div>
     <footer className="guided-foot">
       {addButton}

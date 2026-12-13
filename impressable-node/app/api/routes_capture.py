@@ -6,7 +6,7 @@ import tempfile
 from pathlib import Path
 from datetime import datetime
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, Response, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, Response, UploadFile
 from sqlalchemy.orm import Session
 
 from app.core.auth import get_current_user
@@ -97,6 +97,22 @@ async def pending_capture_retake_plans(
     return CaptureRetakePendingView(
         plans=capture_retake.pending_plans(db, store, current_user["user_id"])
     )
+
+
+@router.get("")
+@limiter.limit("60/minute")
+async def lookup_capture_submission(
+    request: Request, response: Response,
+    client_submission_id: str = Query(min_length=1, max_length=100),
+    current_user: dict = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> dict[str, str | None]:
+    """Reconcile a create reply without creating a submission or revealing another owner's book."""
+    no_store(response)
+    found = db.query(CaptureSubmission.id).filter_by(
+        user_id=current_user["user_id"], client_submission_id=client_submission_id,
+    ).scalar()
+    return {"client_submission_id": client_submission_id, "submission_id": found}
 
 
 @router.post("", response_model=CaptureSubmissionView, status_code=201)

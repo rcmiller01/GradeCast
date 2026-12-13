@@ -44,6 +44,7 @@ def feed_item(row: Collection) -> Dict[str, Any]:
         "state": row.state,
         "state_details": row.state_details,
         "grade": _num(row.grade),
+        "previous_grade": extra.get("previous_grade") if row.grade is None else None,
         "grade_source": row.grade_source,
         "grade_confidence": _num(row.grade_confidence),
         "grading_state": row.grading_state,

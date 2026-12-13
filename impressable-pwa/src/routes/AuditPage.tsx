@@ -1,6 +1,7 @@
+import { FlatMatchChoice } from '../components/FlatMatchChoice';
 import { PaperLossChoices } from '../components/PaperLossChoices';
 import type { AuditGuide } from '../types/auditGuide';
-import { retype, severityGuide, severityValue, sizeChoice, structuralKind, structuralLabel } from '../utils/auditSeverity';
+import { retype, severityGuide, severityValue, sizeChoice, structuralKind, structuralLabel, withCountedBand } from '../utils/auditSeverity';
 import { fitPolygon, polygonBounds, validPolygon, type AnnotationPolygon } from '../utils/annotationPolygon';
 import { type ChangeEvent, useEffect, useMemo, useRef, useState } from 'react';
 
@@ -67,7 +68,7 @@ import { nextAuditClientSequence } from '../utils/auditEventOrdering';
 import type { CollectionItem } from '../types/collection';
 import type { Defect } from '../types/nodeTypes';
 import { CANONICAL_DEFECT_TYPES } from '../utils/defectNormalization';
-import { isSlabAuditMetadata, pageColorFromQuality } from '../utils/pageColor';
+import { isSlabAuditMetadata, pageColorFromQuality, pageChoice, pageColorLabels, pageColorOptions } from '../utils/pageColor';
 import './AuditPage.css';
 
 const LEGACY_STORAGE_KEY = 'impressable.audit.workspace.v1';
@@ -144,33 +145,34 @@ const statusEventTypes: Record<AuditStatus, AuditEventType> = {
   needs_review: 'proposal_marked_review',
 };
 
-const pageColorLabels: Record<PageColor, string> = {
-  unknown: 'Unknown',
-  white: 'White (10)',
-  off_white_to_white: 'Off-white to white (9.5)',
-  off_white: 'Off-white (9)',
-  cream_to_off_white: 'Off-white / cream (8)',
-  cream: 'Cream (7.5)',
-  light_tan_to_off_white: 'Light tan to off-white (7)',
-  light_tan: 'Light tan (7)',
-  tan: 'Tan (6-5)',
-  brown: 'Brown (4-1)',
-  brittle: 'Brittle (0)',
-};
+function changeBookPaper(cases: AuditCase[], pageColor: PageColor) {
+  return cases.map(auditCase => {
+    const previous = auditCase.pageColor ?? 'unknown';
+    if (previous === pageColor) return auditCase;
+    const event = makeAuditEvent({ auditCase, eventType: 'page_color_changed', pageColor,
+      before: { page_color: previous }, after: { page_color: pageColor }, details: pageColorLabels[pageColor] });
+    return { ...auditCase, pageColor, updatedAt: nowIso(), auditLog: [event, ...auditCase.auditLog] };
+  });
+}
 
-const pageColorOptions: PageColor[] = [
-  'unknown',
-  'white',
-  'off_white_to_white',
-  'off_white',
-  'cream_to_off_white',
-  'cream',
-  'light_tan_to_off_white',
-  'light_tan',
-  'tan',
-  'brown',
-  'brittle',
-];
+export function GuidedPaperChoice({ cases, setCases }: { cases: AuditCase[]; setCases: (next: AuditCase[]) => void }) {
+  return <PaperChoice guided cases={cases} change={value => setCases(changeBookPaper(cases, value))} />;
+}
+
+function PaperChoice({ cases, change, guided = false }: {
+  cases: AuditCase[]; change: (value: PageColor) => void; guided?: boolean;
+}) {
+  const value = pageChoice(cases);
+  return <div className={guided ? 'guided-field' : 'audit-field'}>
+    <label htmlFor="audit-page-color">{guided ? 'Page condition for this book' : 'Page color'}</label>
+    <select id="audit-page-color" className="audit-select" value={value}
+      onChange={event => change(event.target.value as PageColor)}>
+      {!value && <option disabled value="">Photos disagree. Choose one condition</option>}
+      {pageColorOptions.map(color => <option key={color} value={color}>{pageColorLabels[color]}</option>)}
+    </select>
+    <p className={guided ? 'guided-hint' : 'audit-field-hint'}>One answer applies to the whole book. Unknown keeps the original reading.</p>
+  </div>;
+}
 
 const severityBandLabels: Record<SeverityBand, string> = {
   1: 'trace (1)',
@@ -539,6 +541,9 @@ export function proposalSnapshot(proposal: AuditProposal): AuditEventState {
     family: proposal.family,
     severity_band: proposal.severityBand ?? null,
     attachment_state: proposal.attachmentState ?? null,
+    defect_count: proposal.defectCount ?? null,
+    view_match: proposal.viewMatch ?? null,
+    color_break: proposal.colorBreak ?? null,
     status: proposal.status,
     vlm_notes: proposal.vlmNotes,
     vlm_review_reasons: proposal.vlmReviewReasons ?? [],
@@ -924,7 +929,7 @@ export interface CaptureAuditAdapter {
   selectedCaseId: string | null;
   reviewEverything: boolean;
   onChange: (cases: AuditCase[], selectedCaseId: string | null, reviewEverything: boolean) => void;
-  onComplete: (cases: AuditCase[], reviewEverything: boolean) => Promise<void>;
+  onComplete: (cases: AuditCase[], reviewEverything: boolean, destination?: 'grade') => Promise<void>;
 }
 
 export function AuditPage({ capture }: { capture?: CaptureAuditAdapter } = {}) {
@@ -1308,6 +1313,11 @@ export function AuditPage({ capture }: { capture?: CaptureAuditAdapter } = {}) {
 
   function handlePageColorChange(pageColor: PageColor) {
     if (!activeCase) return;
+    if (capture) {
+      pushUndoStep(`Change book page condition to ${pageColorLabels[pageColor]}`);
+      setCases(changeBookPaper(cases, pageColor));
+      return;
+    }
     const event = makeAuditEvent({
       auditCase: activeCase,
       proposal: activeProposal,
@@ -1428,6 +1438,7 @@ export function AuditPage({ capture }: { capture?: CaptureAuditAdapter } = {}) {
     const nextProposal = {
       ...activeProposal,
       status,
+      ...(status === 'rejected' ? { viewMatch: null } : {}),
       ...(status !== 'rejected' ? {
         rejectionReason: undefined,
         duplicateResolution: undefined,
@@ -1509,6 +1520,14 @@ export function AuditPage({ capture }: { capture?: CaptureAuditAdapter } = {}) {
     );
   }
 
+  function handleMeasurement(change: Pick<AuditProposal, 'defectCount'> | Pick<AuditProposal, 'colorBreak'>, details: string) {
+    if (!activeCase || !activeProposal) return;
+    const next = withCountedBand({ ...activeProposal, ...change, updatedAt: nowIso() }, activeKind?.count_bands);
+    const event = makeAuditEvent({ auditCase: activeCase, proposal: activeProposal, eventType: 'severity_changed',
+      before: proposalSnapshot(activeProposal), after: proposalSnapshot(next), details });
+    updateProposal(activeProposal.id, () => next, event, details);
+  }
+
   function handleReviewerNoteChange(value: string) {
     if (!activeProposal) return;
     updateProposal(activeProposal.id, (proposal) => ({ ...proposal, reviewerNote: value, updatedAt: nowIso() }));
@@ -1569,7 +1588,7 @@ export function AuditPage({ capture }: { capture?: CaptureAuditAdapter } = {}) {
         return false;
       }).map(p => {
         const restored = { ...p, family: p.originalFamily, bbox: p.originalBbox, polygon: p.originalPolygon, severityBand: structuralKind(p.originalFamily) ? undefined : p.originalSeverityBand,
-          attachmentState: undefined, defectCount: undefined,
+          attachmentState: undefined, defectCount: undefined, viewMatch: null,
           status: 'pending' as AuditStatus, reviewerNote: '', rejectionReason: undefined,
           duplicateResolution: undefined, canonicalDuplicateAuditSessionId: undefined,
           canonicalDuplicateProposalId: undefined, updatedAt: nowIso() };
@@ -1855,7 +1874,7 @@ export function AuditPage({ capture }: { capture?: CaptureAuditAdapter } = {}) {
     }
   }
 
-  async function handleSaveBookToCollection() {
+  async function handleSaveBookToCollection(destination?: 'grade') {
     if (!activeCase || activeBookCases.length === 0) return;
     setCollectionSaveState('saving');
     setCollectionSaveError(null);
@@ -1876,10 +1895,11 @@ export function AuditPage({ capture }: { capture?: CaptureAuditAdapter } = {}) {
         reviewEverything,
       );
       if (unresolvedDefects.length > 0) {
+        const invalidLinks = unresolvedDefects.filter(({ reason }) => reason === 'view_match');
         const missingSeverity = unresolvedDefects.filter(({ reason }) => reason === 'severity');
         const unresolvedSpotChecks = unresolvedDefects.filter(({ reason }) => reason === 'spot_check');
         const unresolvedDuplicates = unresolvedDefects.filter(({ reason }) => reason === 'duplicate_canonical');
-        const first = unresolvedSpotChecks[0] ?? unresolvedDuplicates[0] ?? missingSeverity[0] ?? unresolvedDefects[0];
+        const first = invalidLinks[0] ?? unresolvedSpotChecks[0] ?? unresolvedDuplicates[0] ?? missingSeverity[0] ?? unresolvedDefects[0];
         const firstCaseIndex = cases.findIndex((auditCase) => auditCase.id === first.auditCase.id);
         if (firstCaseIndex >= 0) setSelectedCaseIndex(firstCaseIndex);
         setSelectedProposalId(first.proposal.id);
@@ -1887,6 +1907,7 @@ export function AuditPage({ capture }: { capture?: CaptureAuditAdapter } = {}) {
         const [x1, y1, x2, y2] = first.proposal.bbox.map((value) => Math.round(value));
         const blocker = `${formatFamily(first.proposal.family)} (${first.proposal.id}, box ${x1},${y1}-${x2},${y2})`;
         const finishAction = capture ? 'finishing this review' : 'Save Book';
+        if (invalidLinks.length) throw new Error('A flat box changed or is already paired. Review the match on the angled photo.');
         throw new Error(
           unresolvedSpotChecks.length > 0
             ? `Confirm or override every spot-check item before ${finishAction}. ${unresolvedSpotChecks.length} spot checks remain; first is ${blocker} on ${displayNameForAuditBook(first.auditCase)}.`
@@ -1898,7 +1919,8 @@ export function AuditPage({ capture }: { capture?: CaptureAuditAdapter } = {}) {
         );
       }
       if (capture) {
-        await capture.onComplete(cases, reviewEverything);
+        if (destination) await capture.onComplete(cases, reviewEverything, destination);
+        else await capture.onComplete(cases, reviewEverything);
         setCollectionSaveState('saved');
         return;
       }
@@ -2526,12 +2548,15 @@ export function AuditPage({ capture }: { capture?: CaptureAuditAdapter } = {}) {
               </button>
               <button
                 className={`audit-button ${activeBookCollectionItemId || collectionSaveState === 'saved' ? 'success' : ''}`}
-                disabled={collectionSaveState === 'saving' || Boolean(activeBookCollectionItemId)}
-                onClick={handleSaveBookToCollection}
+                disabled={capture?.blocked || collectionSaveState === 'saving' || Boolean(activeBookCollectionItemId)}
+                onClick={() => void handleSaveBookToCollection()}
                 type="button"
               >
                 {capture ? collectionSaveState === 'saving' ? 'Saving review…' : 'Finish & next' : collectionSaveLabel}
               </button>
+              {capture && <button type="button" className="audit-button success"
+                disabled={capture.blocked || collectionSaveState === 'saving' || Boolean(activeBookCollectionItemId)}
+                onClick={() => void handleSaveBookToCollection('grade')}>Finish and see grade</button>}
               <button
                 className="audit-button"
                 disabled={!canUndo}
@@ -2683,6 +2708,7 @@ export function AuditPage({ capture }: { capture?: CaptureAuditAdapter } = {}) {
             </div>
           </div>
 
+          {activeCase && <PaperChoice cases={capture ? cases : [activeCase]} change={handlePageColorChange} />}
           {!activeProposal ? (
             <div className="audit-inspector-empty">No proposal selected.</div>
           ) : (
@@ -2776,22 +2802,6 @@ export function AuditPage({ capture }: { capture?: CaptureAuditAdapter } = {}) {
                 </button>}
               </div>
 
-              <div className="audit-field">
-                <label htmlFor="audit-page-color">Page color</label>
-                <select
-                  className="audit-select"
-                  id="audit-page-color"
-                  onChange={(event) => handlePageColorChange(event.target.value as PageColor)}
-                  value={activeCase.pageColor ?? 'unknown'}
-                >
-                  {pageColorOptions.map((color) => (
-                    <option key={color} value={color}>
-                      {pageColorLabels[color]}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
               <div className="audit-field-grid two">
                 <div className="audit-field">
                   <label htmlFor="audit-family">Family</label>
@@ -2814,6 +2824,18 @@ export function AuditPage({ capture }: { capture?: CaptureAuditAdapter } = {}) {
                 </div>
 
                 <div className="audit-field">
+                  {activeKind?.count_bands ? <>
+                    <label htmlFor="audit-ticks">Spine ticks</label>
+                    <input type="number" id="audit-ticks" className="audit-select" min={1} max={50} step={1}
+                      value={activeProposal.defectCount ?? ''} placeholder="Count 1 to 50"
+                      onChange={event => {
+                        const n = event.target.valueAsNumber;
+                        const defectCount = Number.isInteger(n) && n > 0 && n <= 50 ? n : undefined;
+                        handleMeasurement({ defectCount }, defectCount ? `Spine ticks · ${n}` : 'Tick count cleared');
+                      }} />
+                    <p className="audit-field-hint">{activeProposal.defectCount && activeProposal.severityBand
+                      ? severityBandLabels[activeProposal.severityBand] : 'Count the ticks before finishing.'}</p>
+                  </> : <>
                   <label htmlFor="audit-severity">
                     {activeProposal.family === 'detached_cover' ? 'Cover attachment' : 'Severity'}
                   </label>
@@ -2828,11 +2850,41 @@ export function AuditPage({ capture }: { capture?: CaptureAuditAdapter } = {}) {
                     ))}
                     {activeKind?.states?.map(state => <option key={state.id} value={state.id}>{state.label}</option>)}
                   </select>
+                  </>}
                   {activeKind?.guidance && <p className="audit-field-hint">{activeKind.guidance}</p>}
                   <PaperLossChoices family={activeProposal.family} choose={handleFamilyChange} />
                 </div>
               </div>
 
+              {capture && activeProposal.family !== 'custom' && activeProposal.family !== 'detached_cover'
+                && !activeKind?.states?.some(s => s.id === activeProposal.attachmentState) &&
+                <div className="audit-field-grid two">
+                  {!activeKind?.count_bands && <div className="audit-field">
+                    <label htmlFor="audit-count">Marks in this box</label>
+                    <input id="audit-count" type="number" className="audit-select" min={1} max={50} step={1}
+                      placeholder="1" value={activeProposal.defectCount ?? ''}
+                      onChange={event => {
+                        const n = event.target.valueAsNumber;
+                        const defectCount = Number.isInteger(n) && n > 0 && n <= 50 ? n : undefined;
+                        handleMeasurement({ defectCount }, `Marks in this box · ${defectCount ?? 1}`);
+                      }} />
+                  </div>}
+                  {activeKind?.asks_colour_break && <div className="audit-field">
+                    <label htmlFor="audit-break">Color break</label>
+                    <select id="audit-break" className="audit-select" value={String(activeProposal.colorBreak ?? '')}
+                      onChange={event => handleMeasurement({ colorBreak: event.target.value === '' ? null : event.target.value === 'true' },
+                        'Color break · ' + event.target.selectedOptions[0].text)}>
+                      <option value="">Not sure</option><option value="true">Yes</option><option value="false">No</option>
+                    </select>
+                  </div>}
+                </div>}
+              {capture && <FlatMatchChoice cases={cases} angle={activeCase} box={activeProposal} onChange={viewMatch => {
+                const after = { ...activeProposal, viewMatch, updatedAt: nowIso() };
+                const event = makeAuditEvent({ auditCase: activeCase, proposal: activeProposal,
+                  eventType: 'view_match_changed', before: proposalSnapshot(activeProposal),
+                  after: proposalSnapshot(after), details: viewMatch?.mode ?? 'auto' });
+                updateProposal(activeProposal.id, () => after, event, 'Change match to the flat photo');
+              }} />}
               {activeProposal.status === 'accepted' && (
                 <PhysicalDefectSelector
                   actorId={activeCase.reviewerId ?? DEFAULT_REVIEWER_ID}

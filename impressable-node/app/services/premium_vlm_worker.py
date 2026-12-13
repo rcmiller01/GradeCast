@@ -349,7 +349,7 @@ def _persist_provisional_grade_record(
                 grade_result={**premium_result.model_dump(mode="json"), "job_id": job_id},
                 current_grade=Decimal(premium_result.current_grade),
                 potential_grade=Decimal(premium_result.potential_grade),
-                grade_confidence=Decimal(str(premium_result.grade_confidence)),
+                grade_confidence=Decimal(str(premium_result.grade_confidence)) if premium_result.grade_confidence is not None else None,
                 model_versions=premium_result.model_versions or {},
                 policy_version=premium_result.policy_version or "premium_v1",
                 telemetry_snapshot=premium_result.telemetry_snapshot,

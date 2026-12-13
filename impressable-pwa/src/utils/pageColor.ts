@@ -23,6 +23,7 @@ const PAGE_QUALITY_ALIASES: Record<string, PageColor> = {
   yellow: 'tan',
   tan: 'tan',
   brown: 'brown',
+  slightly_brittle: 'slightly_brittle',
   brittle: 'brittle',
 };
 
@@ -47,4 +48,17 @@ export function isSlabAuditMetadata(metadata: AuditCaseMetadata | null | undefin
   if (!metadata) return false;
   return Boolean(metadata.labelGrade?.trim() || metadata.certNo?.trim())
     || metadata.identitySource === 'label_ocr';
+}
+
+export const pageColorLabels: Record<PageColor, string> = {
+  unknown: 'Unknown', white: 'White', off_white_to_white: 'Off-white to white', off_white: 'Off-white',
+  cream_to_off_white: 'Cream to off-white', cream: 'Cream', light_tan_to_off_white: 'Light tan to off-white',
+  light_tan: 'Light tan', tan: 'Tan', brown: 'Brown', slightly_brittle: 'Slightly brittle', brittle: 'Brittle',
+};
+export const pageColorOptions = Object.keys(pageColorLabels) as PageColor[];
+
+/** A mixed legacy draft needs a single answer, even when the first photo shows a plausible one. */
+export function pageChoice(cases: { pageColor: PageColor }[]): PageColor | '' {
+  const known = new Set(cases.map(c => c.pageColor).filter(value => value && value !== 'unknown'));
+  return known.size > 1 ? '' : [...known][0] ?? 'unknown';
 }

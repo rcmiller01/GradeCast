@@ -17,6 +17,37 @@ def _number(value, maximum=None):
     return number if math.isfinite(number) and number >= 0 and (maximum is None or number <= maximum) else None
 
 
+def _item_id(user_id, submission_id):
+    return str(uuid5(NAMESPACE_URL, f'comic-grader:owned-capture:{user_id}:{submission_id}'))
+
+
+def withdraw_capture_grade(db, *, user_id, submission_id, job_id, confirmed=None):
+    """Retire just this capture's grade inside the transaction that reopens its audit.
+
+    Pricing and exports use Collection.grade. A separate display-only number keeps
+    the prior reading visible without treating it as current, even on old clients.
+    Include soft-deleted copies so restoring one cannot revive a stale price.
+    """
+    key = getattr(confirmed, 'collection_item_id', None) or _item_id(user_id, submission_id)
+    owned = db.query(Collection).execution_options(include_deleted=True).filter_by(user_id=user_id).with_for_update()
+    item = owned.filter_by(id=key).one_or_none()
+    if item is None:
+        item = owned.filter_by(job_id=job_id).one_or_none()
+    if item is None or item.grade is None or item.grade_source != 'ai_premium':
+        return
+    extra = dict(item.extra_data or {})
+    if extra.get('capture_submission_id') != submission_id:
+        return
+    if confirmed is not None and extra.get('locked_grade_record_id') not in (None, confirmed.id):
+        return
+    extra['previous_grade'] = float(item.grade)
+    extra.pop('locked_grade_record_id', None)
+    extra.pop('grade_locked_at', None)
+    item.extra_data = extra
+    item.grade = item.grade_source = item.grade_confidence = None
+    item.fmv_value = item.fmv_last_updated = None
+
+
 def sync_completed_capture_collection(db, store, *, submission_id, user_id):
     """Create one owned copy within the caller's transaction; never commits.
 
@@ -31,7 +62,7 @@ def sync_completed_capture_collection(db, store, *, submission_id, user_id):
     job = db.query(CaptureJob).filter_by(submission_id=submission_id, user_id=user_id).order_by(CaptureJob.created_at.desc(), CaptureJob.id.desc()).first()
     if not job or job.id != review.job_id or job.state != 'complete' or not job.result_object_key:
         raise ValueError('Completed review does not match the latest complete job')
-    item_id = str(uuid5(NAMESPACE_URL, f'comic-grader:owned-capture:{user_id}:{submission_id}'))
+    item_id = _item_id(user_id, submission_id)
     item = db.query(Collection).filter(Collection.id == item_id).one_or_none()
     if item is None:
         item = db.query(Collection).filter_by(job_id=job.id).one_or_none()

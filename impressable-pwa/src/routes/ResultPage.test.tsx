@@ -82,7 +82,7 @@ describe('the result a tester ends on', () => {
   it('says what to check by eye and what was not checked', async () => {
     vi.mocked(readResult).mockResolvedValue(ready); open();
     const eye = within(await screen.findByRole('region', { name: 'Check by eye' }));
-    expect(eye.getByText("The app doesn't detect these yet.")).toBeInTheDocument();
+    expect(eye.getByText("These can be easy to miss, even when the app suggests some.")).toBeInTheDocument();
     for (const item of ready.check_by_eye!) expect(eye.getByText(item)).toBeInTheDocument();
     const notice = screen.getByRole('note', { name: 'Not checked' });
     expect(notice).toHaveTextContent('Not checked: the interior beyond the centerfold, restoration, missing pages or coupons.');
@@ -276,7 +276,7 @@ describe('the result a tester ends on', () => {
   // Robert, 14 Nov: no upload button here; "Lock it in" in place of "View in your collection".
   it('offers Lock it in, See your audit and Reopen, and no upload or collection link, before it is locked in', async () => {
     vi.mocked(readResult).mockResolvedValue({ ...ready, locked_in: false }); open();
-    expect(await screen.findByRole('button', { name: 'Lock it in' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Lock it in and remove from queue' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'See your audit' })).toHaveAttribute('href', '/audit-queue/one');
     expect(screen.getByRole('button', { name: 'Reopen the audit' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Upload another comic' })).toBeNull();
@@ -287,10 +287,10 @@ describe('the result a tester ends on', () => {
     vi.mocked(readResult).mockResolvedValue({ ...ready, locked_in: false });
     vi.mocked(lockIn).mockResolvedValue(undefined);
     open();
-    fireEvent.click(await screen.findByRole('button', { name: 'Lock it in' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Lock it in and remove from queue' }));
     expect(lockIn).toHaveBeenCalledWith('one');
     expect(await screen.findByText(/Locked in/)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Lock it in' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Lock it in and remove from queue' })).toBeNull();
     expect(screen.getByRole('link', { name: 'View in your collection' })).toHaveAttribute('href', '/collection/list');
     expect(screen.getByRole('link', { name: 'History' })).toHaveAttribute('href', '/history');
     expect(screen.getByRole('button', { name: 'Reopen the audit' })).toBeInTheDocument();
@@ -300,15 +300,15 @@ describe('the result a tester ends on', () => {
     vi.mocked(readResult).mockResolvedValue({ ...ready, locked_in: false });
     vi.mocked(lockIn).mockRejectedValue(new Error('Only a graded comic can be locked in; finish its audit first'));
     open();
-    fireEvent.click(await screen.findByRole('button', { name: 'Lock it in' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Lock it in and remove from queue' }));
     expect(await screen.findByText(/Only a graded comic can be locked in/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Lock it in' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Lock it in and remove from queue' })).toBeEnabled();
   });
 
   it('shows a book already locked in as locked in', async () => {
     vi.mocked(readResult).mockResolvedValue({ ...ready, locked_in: true }); open();
     expect(await screen.findByText(/Locked in/)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Lock it in' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Lock it in and remove from queue' })).toBeNull();
   });
 
   it('offers no reopen before there is a grade', async () => {
@@ -316,4 +316,19 @@ describe('the result a tester ends on', () => {
     await screen.findByRole('heading', { name: 'Your audit comes first' });
     expect(screen.queryByRole('button', { name: 'Reopen the audit' })).toBeNull();
   });
+});
+
+it('distinguishes a count edit from unchanged boxes and explains a once-only pair', async () => {
+  vi.mocked(readResult).mockResolvedValue({
+    ...ready, counts: { kept: 2, added: 0, rejected: 0, noted: 0, severity_changed: 0, type_changed: 0 },
+    review_summary: { compared_to: 'prior_review', observed_boxes: 2, linked_pairs: 1, counted_boxes: 1,
+      page: 'light_tan', changes: ['Front cover · corner wear · Count 2 → 20'] },
+    defects: [{ ...ready.defects![0], counted: true, grade_note: 'Matched pair counted once at Major' }],
+  });
+  open();
+  expect(await screen.findByText(/Count 2 → 20/)).toBeInTheDocument();
+  expect(screen.getByText(/Matched pair counted once at Major/)).toBeInTheDocument();
+  expect(screen.getByText(/2 observations · 1 pair · 1 counted box/)).toBeInTheDocument();
+  expect(screen.getByText(/Light tan/)).toBeInTheDocument();
+  expect(screen.queryByText(/kept every finding/)).toBeNull();
 });

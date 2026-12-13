@@ -1463,7 +1463,7 @@ class PremiumGradeResult(BaseModel):
     # Grades
     current_grade: str
     potential_grade: str
-    grade_confidence: float = Field(0.0, ge=0.0, le=1.0)
+    grade_confidence: Optional[float] = Field(0.0, ge=0.0, le=1.0)
     grade_confidence_status: Optional[str] = Field(
         None,
         description="Structured grade confidence state, e.g. normal or degraded_no_vlm",
@@ -1586,7 +1586,12 @@ class PremiumGradeResult(BaseModel):
 
     @model_validator(mode="after")
     def sync_count(self) -> "PremiumGradeResult":
-        self.defect_count = len(self.defects)
+        if self.grading_status == "confirmed_after_audit" and self.audit_lock:
+            self.defect_count = len(self.audit_lock.locked_defect_ids)
+        else:
+            if self.grade_confidence is None:
+                raise ValueError("A worker result requires grade confidence")
+            self.defect_count = len(self.defects)
         return self
 
 

@@ -19,6 +19,34 @@ function open(more: Partial<CaptureAuditAdapter> = {}) {
 const choices = () => Array.from((screen.getByLabelText('Family') as HTMLSelectElement).options).map(option => option.value);
 
 describe('the kinds the full editor offers for a captured comic', () => {
+  it('counts ticks even without a guide, allows clearing and records the count', () => {
+    const onChange = vi.fn();
+    open({ onChange });
+    const input = screen.getByLabelText('Spine ticks');
+    const saved = () => onChange.mock.calls.at(-1)![0][0];
+    expect(screen.queryByLabelText('Severity')).toBeNull();
+    for (const [count, band] of [[1, 1], [3, 2], [6, 3], [11, 4], [21, 5], [50, 5]]) {
+      fireEvent.change(input, { target: { value: String(count) } });
+      expect(saved().proposals[0]).toMatchObject({ defectCount: count, severityBand: band });
+      expect(saved().auditLog[0].after).toMatchObject({ defect_count: count, severity_band: band });
+    }
+    fireEvent.change(input, { target: { value: '' } });
+    expect(saved().proposals[0].severityBand).toBeUndefined();
+    expect(saved().proposals[0].defectCount).toBeUndefined();
+  });
+
+  it('keeps page condition consistent across all views and through a resumed draft', () => {
+    const onChange = vi.fn();
+    const initialCases = normalizeImportedAuditCases(['front_flat', 'back_flat'].map(view => ({
+      id: 'cap:' + view, title: 'Test', view, imageUrl: 'blob:' + view, proposals: [], pageColor: 'white',
+    })));
+    open({ onChange, initialCases, selectedCaseId: initialCases[0].id });
+    fireEvent.change(screen.getByLabelText('Page color'), { target: { value: 'slightly_brittle' } });
+    const reloaded = normalizeImportedAuditCases(onChange.mock.calls.at(-1)![0]);
+    expect(reloaded.map(c => c.pageColor)).toEqual(['slightly_brittle', 'slightly_brittle']);
+    expect(reloaded[1].auditLog[0].before).toMatchObject({ page_color: 'white' });
+  });
+
   it('are the audit guide\'s, so spine roll and split are offered and ticks are not a choice', () => {
     open({ offeredKinds: OFFERED });
     expect(choices()).toEqual([...OFFERED, 'custom']);

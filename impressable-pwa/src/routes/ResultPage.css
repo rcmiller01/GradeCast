@@ -22,3 +22,7 @@
 .result-page button.capture-queue-primary { background: var(--accent); color: var(--text-on-accent); border-color: var(--accent); font-weight: 650; }
 .result-page button.capture-queue-primary:disabled { opacity: .6; cursor: default; }
 .result-locked-in { margin: 24px 0 8px; }
+.result-edits { padding: 14px 16px; border: 1px solid var(--border-input); border-radius: 8px; margin-bottom: 22px; }
+.result-edits summary { font-weight: 600; cursor: pointer; }
+.result-edits ul { padding-left: 20px; margin-bottom: 0; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.result-row .result-pair { flex-basis: 100%; font-weight: 600; color: var(--text-primary); }

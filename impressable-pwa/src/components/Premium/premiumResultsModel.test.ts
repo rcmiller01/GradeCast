@@ -18,6 +18,12 @@ const minimal = minimalFixture as unknown as FinalPremiumResult;
 const pressing = pressingFixture as unknown as FinalPremiumResult;
 
 describe('premium results model', () => {
+    it('uses the confirmed grade without inventing a confidence reading', () => {
+        const audited = { ...full, grade_report: { ...full.grade_report, grade_confidence: null, audit_locked: true } };
+        const calculate = buildGradingJourney(audited).find(step => step.key === 'calculate');
+        expect(calculate?.summary).toContain('Confirmed grade');
+        expect(calculate?.summary).not.toContain('confidence');
+    });
     it('marks every full-evidence journey step complete only from backing fields', () => {
         const steps = buildGradingJourney(full);
 

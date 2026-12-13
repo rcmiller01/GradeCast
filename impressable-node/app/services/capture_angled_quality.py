@@ -101,6 +101,10 @@ def complete_cover_boundary(image: np.ndarray) -> dict[str, Any] | None:
             else cv2.cvtColor(segmented, cv2.COLOR_GRAY2RGB)
         )
         seg_gray = cv2.cvtColor(seg_rgb, cv2.COLOR_RGB2GRAY)
+        # Match the flat gate on the actual segmentation input. With no
+        # contrast there is no usable boundary and GrabCut can stall.
+        if int(seg_gray.max()) - int(seg_gray.min()) < 4:
+            return None
         seg_edges = cv2.Canny(seg_gray, 30, 120)
         seg_edges = cv2.morphologyEx(
             seg_edges, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8)

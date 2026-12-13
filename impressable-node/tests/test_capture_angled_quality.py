@@ -168,3 +168,30 @@ def test_real_angled_originals_refine_only_reliably_softened_frames():
     assert blur["2139a11a-front_angled.jpg"].severity == "moderate"
     for name in ("ab69beba-front_angled.jpg", "2139a11a-front_angled.jpg"):
         assert blur[name].details["refinement_decision"] == "severe_to_moderate_warning"
+
+
+@pytest.mark.parametrize("slot", ["front_angled", "back_angled"])
+@pytest.mark.parametrize("level,span", [(0, 0), (127, 0), (252, 3)])
+def test_blank_angle_is_blocked_before_graph_cut(monkeypatch, slot, level, span):
+    import io
+    from app.services.upload_quality_gate import UploadQualityGate
+
+    def unexpected(*args):
+        pytest.fail("no foreground to segment")
+
+    monkeypatch.setattr(cv2, "grabCut", unexpected)
+    image = np.full((1200, 900, 3), level, np.uint8)
+    image[600:] += span
+    payload = io.BytesIO()
+    Image.fromarray(image).save(payload, format="PNG")
+    check = UploadQualityGate().evaluate_bytes(payload.getvalue(), view=slot, filename="blank.png")
+    assert check.verdict == "block"
+
+
+def test_low_contrast_angular_frame_at_boundary_still_runs_segmentation(monkeypatch):
+    calls = []
+    frame = np.full((500, 400, 3), 60, np.uint8)
+    frame[100:400, 100:300] += 4
+    monkeypatch.setattr(cv2, "grabCut", lambda *args: calls.append(1))
+    angled.complete_cover_boundary(frame)
+    assert calls
