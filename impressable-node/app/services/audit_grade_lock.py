@@ -102,6 +102,7 @@ async def lock_audited_grade(
     collection_item_id: str | None = None,
     enrich_pricing: bool = True,
     review_cases: list[dict] | None = None,
+    capture_store=None,
 ) -> AuditGradeLockResult:
     """Create an audited grade revision without replaying visual inference.
 
@@ -143,8 +144,12 @@ async def lock_audited_grade(
     proposals = _load_proposals(db, user_id=user_id, sessions=sessions)
     _validate_proposals(proposals)
     try:
+        choices = review_matches(review_cases or [])
+        if source.submission_id:
+            from app.services.capture_alignment import recover_at_lock
+            await recover_at_lock(db, capture_store, source, source_result, sessions, proposals, choices)
         locked_defects, scored, matches = _resolve_observations(
-            source_result, sessions, proposals, review_matches(review_cases or []))
+            source_result, sessions, proposals, choices)
     except ValueError as exc:
         raise AuditGradeLockError(str(exc), status_code=422) from exc
     active_defects = [defect for defect in locked_defects if not defect.is_duplicate]

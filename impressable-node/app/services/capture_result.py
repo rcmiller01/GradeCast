@@ -219,6 +219,7 @@ async def lock_result(db: Session, store, user_id: str, submission_id: str) -> d
             collection_item_id=item.id,
             enrich_pricing=False,
             review_cases=review.snapshot["cases"],
+            capture_store=store,
         )
         record = locked.record
         record.telemetry_snapshot = {
