@@ -1,3 +1,4 @@
+import { structuralKind, validSeverity } from '../utils/auditSeverity';
 import type {
   AuditCase,
   AuditFamily,
@@ -82,7 +83,8 @@ export function isAuditAutoResolved(proposal: AuditProposal): boolean {
 
 export function isAuditSpotCheck(proposal: AuditProposal): boolean {
   const evidence = auditProposalEvidence(proposal);
-  return evidence.audit_auto_resolved === true && evidence.qa_sample === true;
+  return evidence.audit_auto_resolved === true
+    && (evidence.qa_sample === true || (proposal.status === 'accepted' && structuralKind(proposal.family)));
 }
 
 function humanProposalEvents(proposal: AuditProposal, auditLog: AuditEvent[]): AuditEvent[] {
@@ -175,8 +177,8 @@ export function saveBlockersForAuditBook(
     }
     if (
       proposal.status === 'accepted'
-      && severityRequired(proposal.family)
-      && !proposal.severityBand
+      && (severityRequired(proposal.family) || structuralKind(proposal.family))
+      && !validSeverity(proposal)
     ) {
       return [{ auditCase, proposal, reason: 'severity' }];
     }

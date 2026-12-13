@@ -18,11 +18,7 @@ import type {
   SeverityBand,
 } from '../types/audit';
 import type { Defect } from '../types/nodeTypes';
-import {
-  CANONICAL_DEFECT_TYPES,
-  normalizeDefectType,
-  type CanonicalDefectType,
-} from '../utils/defectNormalization';
+import { auditKind, structuralStates } from '../utils/auditSeverity';
 import { isSlabAuditMetadata, pageColorFromQuality } from '../utils/pageColor';
 
 export interface GradingResultAuditImportRequest {
@@ -99,7 +95,6 @@ const pageColors: PageColor[] = [
   'brittle',
 ];
 const pressabilities: Defect['pressability'][] = ['high', 'medium', 'low', 'none', 'unknown'];
-const canonicalDefects = new Set<string>(CANONICAL_DEFECT_TYPES);
 const severityBands: SeverityBand[] = [1, 2, 3, 4, 5];
 const severityLabelBands: Record<string, SeverityBand> = {
   trace: 1,
@@ -241,9 +236,8 @@ function defectCountValue(value: unknown): number | undefined {
   return typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 50 ? value : undefined;
 }
 
-const attachmentStates: AttachmentState[] = ['one_staple', 'detached', 'detached_split'];
 function attachmentStateValue(value: unknown): AttachmentState | undefined {
-  return attachmentStates.includes(value as AttachmentState) ? (value as AttachmentState) : undefined;
+  return structuralStates.includes(value as AttachmentState) ? (value as AttachmentState) : undefined;
 }
 
 function pressabilityValue(value: unknown): Defect['pressability'] {
@@ -252,8 +246,7 @@ function pressabilityValue(value: unknown): Defect['pressability'] {
 
 function familyValue(value: unknown): AuditFamily {
   if (value === 'custom') return 'custom';
-  const normalized = normalizeDefectType(stringValue(value, 'surface_wear'));
-  return canonicalDefects.has(normalized) ? (normalized as CanonicalDefectType) : 'surface_wear';
+  return auditKind(stringValue(value, 'surface_wear'));
 }
 
 function sourceModelsValue(value: unknown, pipelineVersion: string): AuditSourceModels {

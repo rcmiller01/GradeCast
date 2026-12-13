@@ -1,6 +1,6 @@
 import Foundation
 
-/// What the audit shows beside each choice (served with the review as `guide`; `app/config/audit_guide_v1.json`).
+/// What the audit shows beside each choice (served with the review as `guide`; `app/config/audit_guide_v2.json`).
 public struct AuditGuide: Decodable, Sendable, Equatable {
     public struct State: Decodable, Sendable, Equatable { public let id: String; public let label: String }
     public struct Kind: Decodable, Sendable, Equatable {
@@ -10,12 +10,19 @@ public struct AuditGuide: Decodable, Sendable, Equatable {
         public let asksColourBreak: Bool
         /// A counted kind: the highest count of each band but the last. The band comes from the count.
         public let countBands: [Int]?
-        enum CodingKeys: String, CodingKey { case label, descriptions, states, asksColourBreak = "asks_colour_break", countBands = "count_bands" }
+        public let guidance: String?
+        public let bandState: String?
+        enum CodingKeys: String, CodingKey {
+            case label, descriptions, states, guidance, bandState = "band_state"
+            case asksColourBreak = "asks_colour_break", countBands = "count_bands"
+        }
         public init(from decoder: Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
             label = try c.decode(String.self, forKey: .label)
             descriptions = try c.decodeIfPresent([String].self, forKey: .descriptions)
             states = try c.decodeIfPresent([State].self, forKey: .states)
+            guidance = try c.decodeIfPresent(String.self, forKey: .guidance)
+            bandState = try c.decodeIfPresent(String.self, forKey: .bandState)
             asksColourBreak = try c.decodeIfPresent(Bool.self, forKey: .asksColourBreak) ?? false
             countBands = try c.decodeIfPresent([Int].self, forKey: .countBands)
         }
@@ -131,7 +138,9 @@ public struct AuditBox: Equatable, Sendable, Identifiable {
     static func numbers(_ value: Any?) -> [Double] { (value as? [Any] ?? []).compactMap { ($0 as? NSNumber)?.doubleValue } }
 
     /// A box the tester has to look at: everything the first pass did not settle, and its spot checks.
-    public var needsTester: Bool { !autoResolved || qaSample }
+    public var needsTester: Bool {
+        !autoResolved || qaSample || (status == "accepted" && ["detached_cover", "missing_piece", "spine_split"].contains(family))
+    }
 }
 
 public struct AuditQueueEntry: Equatable, Sendable, Hashable {
@@ -223,7 +232,14 @@ public final class AuditDraft {
             return reason != "other" || !box.reviewerNote.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         }
         guard box.status == "accepted" else { return false }
-        return box.family == "detached_cover" ? box.attachmentState != nil : box.severityBand != nil
+        let kind = guide?.kinds[box.family]
+        let fixed = kind?.states?.contains(where: { $0.id == box.attachmentState }) == true
+        if box.family == "detached_cover" { return fixed }
+        guard let band = box.severityBand, (1...5).contains(band) else { return false }
+        if let marker = kind?.bandState {
+            return box.attachmentState == marker || (fixed && band == 5)
+        }
+        return box.attachmentState == nil
     }
 
     /// Queue entries still waiting for an answer, with their place in the queue.
@@ -268,17 +284,34 @@ public final class AuditDraft {
     }
 
     public func setFamily(caseID: String, proposalID: String, family: String) {
-        change(caseID, proposalID, event: "family_changed", details: family) { $0["family"] = family }
+        guard box(caseID: caseID, proposalID: proposalID)?.family != family else { return }
+        change(caseID, proposalID, event: "family_changed", details: family) { p in
+            p["family"] = family
+            for key in ["severityBand", "attachmentState", "defectCount", "colorBreak"] { p.removeValue(forKey: key) }
+        }
     }
 
     public func setSeverity(caseID: String, proposalID: String, band: Int) {
-        guard box(caseID: caseID, proposalID: proposalID)?.severityBand != band else { return }
+        guard let box = box(caseID: caseID, proposalID: proposalID), box.family != "detached_cover",
+              (1...5).contains(band) else { return }
+        let marker = guide?.kinds[box.family]?.bandState
+        guard box.severityBand != band || box.attachmentState != marker else { return }
         let name = (guide?.bands ?? AuditWords.bandNames).indices.contains(band - 1) ? (guide?.bands ?? AuditWords.bandNames)[band - 1] : "\(band)"
-        change(caseID, proposalID, event: "severity_changed", details: name) { $0["severityBand"] = band }
+        change(caseID, proposalID, event: "severity_changed", details: name) { p in
+            p["severityBand"] = band
+            p["attachmentState"] = marker
+        }
     }
 
     public func setAttachment(caseID: String, proposalID: String, state: String) {
-        change(caseID, proposalID) { $0["attachmentState"] = state }
+        guard let box = box(caseID: caseID, proposalID: proposalID),
+              let choice = guide?.kinds[box.family]?.states?.first(where: { $0.id == state }) else { return }
+        change(caseID, proposalID, event: "severity_changed", details: choice.label) { p in
+            p["attachmentState"] = choice.id
+            p.removeValue(forKey: "defectCount")
+            if box.family == "detached_cover" { p.removeValue(forKey: "severityBand") }
+            else { p["severityBand"] = 5 }
+        }
     }
 
     public func setColorBreak(caseID: String, proposalID: String, value: ColorBreak) {
@@ -415,6 +448,7 @@ public final class AuditDraft {
     static func snapshot(_ p: [String: Any]) -> [String: Any] {
         [
             "bbox": p["bbox"] ?? [Double](), "polygon": p["polygon"] ?? NSNull(), "family": p["family"] ?? "",
+            "attachment_state": p["attachmentState"] ?? NSNull(),
             "severity_band": p["severityBand"] ?? NSNull(), "status": p["status"] ?? "", "vlm_notes": p["vlmNotes"] ?? "",
             "vlm_review_reasons": p["vlmReviewReasons"] ?? [String](), "reviewer_note": p["reviewerNote"] ?? "",
             "rejection_reason": p["rejectionReason"] ?? NSNull(), "duplicate_resolution": p["duplicateResolution"] ?? NSNull(),

@@ -193,8 +193,11 @@ struct GuidedAuditView: View {
         let box = item.box
         let kind = guide?.kinds[box.family]
         let amount: String
-        if box.family == "detached_cover" {
-            amount = kind?.states?.first { $0.id == box.attachmentState }?.label ?? "how far off not said"
+        if let answer = kind?.states?.first(where: { $0.id == box.attachmentState }) {
+            amount = answer.label
+        } else if let marker = kind?.bandState, box.attachmentState == marker, let band = box.severityBand,
+                  let size = kind?.descriptions?[safe: band - 1] {
+            amount = size
         } else if let band = box.severityBand, (guide?.bands ?? AuditWords.bandNames).indices.contains(band - 1) {
             amount = (guide?.bands ?? AuditWords.bandNames)[band - 1]
         } else { amount = "no band yet" }
@@ -293,6 +296,23 @@ private struct BoxScreen: View {
                         }, id: \.self) { Text(AuditWords.kindLabel($0, guide: guide)).tag($0) }
                     }.pickerStyle(.menu)
                 }
+                if let guidance = kindGuide?.guidance {
+                    Text(guidance).font(.callout).foregroundStyle(Slab.muted)
+                }
+                if box.family == "missing_piece" {
+                    ForEach([1, 2], id: \.self) { band in
+                        Button(band == 1 ? "Chip up to 1/8 in" : "Chip over 1/8 in to 1/4 in") {
+                            store.edit {
+                                $0.setFamily(caseID: entry.caseID, proposalID: entry.proposalID, family: "tear_chip")
+                                $0.setSeverity(caseID: entry.caseID, proposalID: entry.proposalID, band: band)
+                            }
+                        }.buttonStyle(.bordered)
+                    }
+                } else if box.family == "tear_chip" {
+                    Button("Paper missing over 1/4 in") {
+                        store.edit { $0.setFamily(caseID: entry.caseID, proposalID: entry.proposalID, family: "missing_piece") }
+                    }.buttonStyle(.bordered)
+                }
                 if box.family == "detached_cover" {
                     question("How far off is the cover?") {
                         ForEach(kindGuide?.states ?? [], id: \.id) { state in
@@ -311,8 +331,13 @@ private struct BoxScreen: View {
                 } else {
                     question("How bad is it?") {
                         ForEach(Array((guide?.bands ?? AuditWords.bandNames).enumerated()), id: \.offset) { position, name in
-                            choice(name, detail: kindGuide?.descriptions?[safe: position], on: box.severityBand == position + 1) {
+                            choice(name, detail: kindGuide?.descriptions?[safe: position], on: box.severityBand == position + 1 && box.attachmentState == kindGuide?.bandState) {
                                 store.edit { $0.setSeverity(caseID: entry.caseID, proposalID: entry.proposalID, band: position + 1) }
+                            }
+                        }
+                        ForEach(kindGuide?.states ?? [], id: \.id) { state in
+                            choice(state.label, on: box.attachmentState == state.id) {
+                                store.edit { $0.setAttachment(caseID: entry.caseID, proposalID: entry.proposalID, state: state.id) }
                             }
                         }
                     }
@@ -326,7 +351,7 @@ private struct BoxScreen: View {
                         }
                     }
                 }
-                if box.family != "detached_cover" {
+                if box.family != "detached_cover" && kindGuide?.states?.contains(where: { $0.id == box.attachmentState }) != true {
                     let count = box.defectCount ?? 1
                     question(kindGuide?.countBands != nil ? "How many ticks are in the box?" : "How many like this are in the box?") {
                         HStack(spacing: 20) {

@@ -13,7 +13,7 @@ const bands = (words: string[]) => words;
 const guide: AuditGuide = {
   version: 'test', bands: ['Trace', 'Minor', 'Moderate', 'Major', 'Severe'],
   check_by_eye: ['stains', 'foxing', 'surface wear', 'fading', 'water damage'],
-  offered: ['spine_stress', 'corner_wear', 'tear_chip', 'crease_bend', 'detached_cover', 'stain'],
+  offered: ['spine_stress', 'corner_wear', 'tear_chip', 'crease_bend', 'detached_cover', 'stain', 'missing_piece', 'spine_split'],
   kinds: {
     spine_stress: { label: 'Spine ticks', measured_by: 'run', asks_colour_break: true, descriptions: bands(['one or two ticks', 'a few, up to 1 in', 'a light run, up to 2 1/2 in', 'up to half the spine', 'most of the spine']) },
     corner_wear: { label: 'Corner wear', measured_by: 'each', asks_colour_break: false, descriptions: bands(['barely blunted', 'lightly blunted', 'blunted or rubbed, colour not broken', 'creased with the colour broken, or crushed', 'rounded, or paper gone at the tip']) },
@@ -22,6 +22,11 @@ const guide: AuditGuide = {
     stain: { label: 'Stain', measured_by: 'area', asks_colour_break: false, descriptions: bands(['a faint spot under a dime', 'up to 1 sq in', 'up to 5%', 'up to 15%', 'up to 40%']) },
     spine_issue: { label: 'Spine damage', measured_by: 'count', asks_colour_break: true, count_bands: [2, 5, 10, 20],
       descriptions: bands(['1 or 2 ticks', '3 to 5 ticks', '6 to 10 ticks', '11 to 20 ticks', 'more than 20 ticks']) },
+    missing_piece: { label: 'Missing piece', measured_by: 'length', asks_colour_break: false, band_state: 'sized_piece',
+      descriptions: ['over 1/4 in to 1/2 in', 'over 1/2 in to 1 in', 'over 1 in to 2 in', 'over 2 in to 4 in', 'over 4 in'],
+      states: [{ id: 'third_of_cover', label: 'At least a third of this cover is missing' }] },
+    spine_split: { label: 'Spine split', measured_by: 'length', asks_colour_break: false, band_state: 'partial_split',
+      states: [{ id: 'through', label: 'Split end to end' }] },
     detached_cover: { label: 'Detached cover', measured_by: 'state', asks_colour_break: false, states: [
       { id: 'one_staple', label: 'Off one staple' }, { id: 'detached', label: 'Fully off' },
       { id: 'detached_split', label: 'Fully off, and the spine is split through' }] },
@@ -178,6 +183,8 @@ describe('the guided audit', () => {
     fireEvent.change(screen.getByLabelText('What kind of damage?'), { target: { value: 'stain' } });
     expect(find('eye')).toMatchObject({ family: 'stain', originalFamily: 'crease_bend' });
     expect(screen.getByRole('radio', { name: /Minor/ })).toHaveTextContent('up to 1 sq in');
+    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
+    pick(/Minor/);
     click('Next'); click('Yes, it is damage'); click('Next');
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Detached cover');
     click('Yes, it is damage');
@@ -470,4 +477,34 @@ Consensus: rfdetr, vlm`;
     expect(screen.getByRole('group', { name: 'What the AI noted' })).toHaveTextContent('Possible crease near the bottom edge.');
     expect(screen.queryByText('Show the full AI notes')).toBeNull();
   });
+});
+
+it('moves small losses to chips, clears stale sizes and saves a distinct answer for a large area', () => {
+  const { find, latest } = open();
+  click('Yes, it is damage');
+  const family = () => screen.getByLabelText('What kind of damage?');
+  fireEvent.change(family(), { target: { value: 'missing_piece' } });
+  expect(find('eye').severityBand).toBeUndefined();
+  expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
+  click(/Chip over 1\/8 in to 1\/4 in/);
+  expect(find('eye')).toMatchObject({ family: 'tear_chip', severityBand: 2 });
+  pick(/Major/);
+  expect(find('eye')).toMatchObject({ family: 'tear_chip', severityBand: 4 });
+  click(/Paper missing over 1\/4 in/);
+  pick(/over 1\/4 in to 1\/2 in/);
+  expect(find('eye')).toMatchObject({ family: 'missing_piece', severityBand: 1, attachmentState: 'sized_piece' });
+  pick(/At least a third/);
+  expect(find('eye')).toMatchObject({ severityBand: 5, attachmentState: 'third_of_cover' });
+  expect(latest()[0].auditLog[0].after).toMatchObject({ attachment_state: 'third_of_cover' });
+  pick(/Severe/);
+  expect(find('eye')).toMatchObject({ severityBand: 5, attachmentState: 'sized_piece' });
+  fireEvent.change(family(), { target: { value: 'spine_split' } });
+  expect(find('eye').attachmentState).toBeUndefined();
+  pick(/Split end to end/);
+  expect(find('eye')).toMatchObject({ severityBand: 5, attachmentState: 'through' });
+  fireEvent.change(family(), { target: { value: 'detached_cover' } });
+  expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
+  pick('Off one staple');
+  expect(find('eye').severityBand).toBeUndefined();
+  expect(find('eye').attachmentState).toBe('one_staple');
 });

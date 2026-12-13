@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { VIRTUAL_CANVAS_SIZE } from '../constants/bbox';
 import { markProposalHumanVerified } from '../services/auditTriageService';
-import type { AttachmentState, AuditCase, AuditEventType, AuditFamily, AuditProposal, RejectionReason, SeverityBand } from '../types/audit';
+import { PaperLossChoices } from '../components/PaperLossChoices';
+import { retype, severityGuide, severityValue, sizeChoice, structuralLabel } from '../utils/auditSeverity';
+import type { AuditCase, AuditEventType, AuditFamily, AuditProposal, RejectionReason, SeverityBand } from '../types/audit';
 import type { AuditGuide } from '../types/auditGuide';
 import {
   BAND_NAMES, BY_EYE, NEW_BOX_FAMILY, REASONS, SMALLEST_DRAWN_BOX, VIEW_LABELS, buildQueue, duplicateTargets, isSettled, needsTester,
@@ -334,9 +336,8 @@ export function GuidedAudit({ capture, guide }: { capture: CaptureAuditAdapter; 
         : <ul className="guided-kept" aria-label="Everything that counts toward the grade">
           {kept.map(({ auditCase: inCase, proposal: box, automatic: auto }) => {
             const kind = guide?.kinds[box.family];
-            const amount = box.family === 'detached_cover'
-              ? kind?.states?.find(state => state.id === box.attachmentState)?.label ?? 'how far off not said'
-              : box.severityBand ? (guide?.bands ?? BAND_NAMES)[box.severityBand - 1] : 'no band yet';
+            const amount = structuralLabel(box, guide) ?? (box.severityBand
+              ? (guide?.bands ?? BAND_NAMES)[box.severityBand - 1] : 'answer needed');
             const many = (box.defectCount ?? 1) > 1 ? ` · ${box.defectCount}${kind?.count_bands ? ' ticks' : ' in the box'}` : '';
             return <li key={`${inCase.id}:${box.id}`}>
               <span>{VIEW_LABELS[inCase.view]} · {whereOnCover(box.bbox)} · {kindLabel(box.family, guide)} · {amount}{many}</span>
@@ -368,7 +369,8 @@ export function GuidedAudit({ capture, guide }: { capture: CaptureAuditAdapter; 
     </section>;
   }
 
-  const entryGuide = guide?.kinds[proposal.family];
+  const entryGuide = severityGuide(proposal.family, guide);
+  const selectedSize = severityValue(proposal);
   const rejecting = proposal.status === 'rejected' || saidNo[key];
   const keeping = proposal.status === 'accepted' && !saidNo[key];
   const families = [...new Set([...(guide?.offered ?? []), proposal.family])];
@@ -429,25 +431,31 @@ export function GuidedAudit({ capture, guide }: { capture: CaptureAuditAdapter; 
 
     {keeping && <>
       <label className="guided-field">What kind of damage?
-        <select value={proposal.family} onChange={event => change(current => ({ ...current, family: event.target.value as AuditFamily }),
+        <select value={proposal.family} onChange={event => change(current => retype(current, event.target.value as AuditFamily),
           'family_changed', event.target.value)}>
           {families.map(family => <option key={family} value={family}>{kindLabel(family, guide)}</option>)}
         </select></label>
 
+      {entryGuide?.guidance && <p className="guided-hint">{entryGuide.guidance}</p>}
+      <PaperLossChoices family={proposal.family} choose={(family, band) =>
+        change(current => sizeChoice(retype(current, family), band), 'family_changed', kindLabel(family, guide))} />
       {proposal.family === 'detached_cover'
         ? <div className="guided-question" role="radiogroup" aria-label="How far off is the cover?">
           <p>How far off is the cover?</p>
           {(entryGuide?.states ?? []).map(state => <Choice key={state.id} checked={proposal.attachmentState === state.id}
-            onPick={() => change(current => ({ ...current, attachmentState: state.id as AttachmentState }))}>{state.label}</Choice>)}
+            onPick={() => change(current => sizeChoice(current, undefined, state.id), 'severity_changed', state.label)}>{state.label}</Choice>)}
         </div>
         : entryGuide?.count_bands ? <p className="guided-question guided-counted-band" aria-label="Band from the count">
           <strong>{(guide?.bands ?? BAND_NAMES)[(proposal.severityBand ?? 1) - 1]}</strong> · {entryGuide.descriptions?.[(proposal.severityBand ?? 1) - 1]}
           <span className="guided-hint"> The band comes from how many ticks you count.</span></p>
         : <div className="guided-question" role="radiogroup" aria-label="How bad is it?">
           <p>How bad is it?</p>
-          {(guide?.bands ?? BAND_NAMES).map((name, position) => <Choice key={name} checked={proposal.severityBand === position + 1}
-            onPick={() => { if (proposal.severityBand !== position + 1) change(current => ({ ...current, severityBand: (position + 1) as SeverityBand }), 'severity_changed', name); }}>
+          {(guide?.bands ?? BAND_NAMES).map((name, position) => <Choice key={name} checked={selectedSize === String(position + 1)}
+            onPick={() => { if (selectedSize !== String(position + 1)) change(current => sizeChoice(current, (position + 1) as SeverityBand), 'severity_changed', name); }}>
             <strong>{name}</strong>{entryGuide?.descriptions?.[position] && <span>{entryGuide.descriptions[position]}</span>}</Choice>)}
+          {entryGuide?.states?.map(state => <Choice key={state.id} checked={selectedSize === state.id}
+            onPick={() => change(current => sizeChoice(current, undefined, state.id), 'severity_changed', state.label)}>
+            {state.label}</Choice>)}
         </div>}
 
       {entryGuide?.asks_colour_break && <div className="guided-question" role="radiogroup" aria-label="Is the colour broken along it?">
@@ -459,7 +467,8 @@ export function GuidedAudit({ capture, guide }: { capture: CaptureAuditAdapter; 
         </div>
       </div>}
 
-      {proposal.family !== 'detached_cover' && <div className="guided-question guided-count">
+      {proposal.family !== 'detached_cover' && !entryGuide?.states?.some(s => s.id === selectedSize)
+        && <div className="guided-question guided-count">
         <p id="guided-count-label">{entryGuide?.count_bands ? 'How many ticks are in the box?' : 'How many like this are in the box?'}</p>
         <div className="guided-row">
           <button type="button" className="guided-step" aria-label="One fewer" disabled={count <= 1}

@@ -18,9 +18,10 @@ from typing import Dict, Iterable, Sequence
 
 from sqlalchemy.orm import Session
 
-from app.core.audit_family_policy import severity_required_for_audit_family
+from app.core.audit_guide import scoring_state, valid_answer
 from app.core.bbox import VIRTUAL_CANVAS_SIZE, sanitize_virtual_bbox
-from app.core.level_grading import LevelItem, grade_levels
+from app.core.audit_levels import grade_levels
+from app.core.level_grading import LevelItem
 from app.core.workspace_read_model import GradeCalculator, WorkspaceReadModel
 from app.models.db_models import AuditProposal, AuditSession, PremiumGradeRecord
 from app.models.premium import (
@@ -292,7 +293,7 @@ def _level_entries(
                 # not added again: it is one run of ticks at that band.
                 count=1 if str(proposal.family) == "spine_issue" else int(proposal.defect_count or 1),
                 colour_broken=proposal.color_break,
-                state=proposal.attachment_state,
+                state=scoring_state(proposal.family, proposal.attachment_state),
             ),
         )
         for proposal in proposals
@@ -314,6 +315,7 @@ def _cross_side_shadow(
             _level_entries(proposals, sessions, active_defects),
             cover_frames(source_result),
             source_result.page_quality,
+            grader=grade_levels,
         )
     except Exception as exc:  # noqa: BLE001 - shadow only: recorded, logged, the lock goes on
         logger.warning("cross-side link shadow failed: %s: %s", type(exc).__name__, exc)
@@ -412,13 +414,13 @@ def _validate_proposals(proposals: Sequence[AuditProposal]) -> None:
         and proposal.family != NOTE_FAMILY
         and (
             not proposal.family
-            or (proposal.severity_band not in _SEVERITY_BY_BAND and severity_required_for_audit_family(proposal.family))
+            or not valid_answer(proposal.family, proposal.severity_band, proposal.attachment_state)
             or not proposal.bbox
         )
     ]
     if invalid:
         raise AuditGradeLockError(
-            "Accepted proposals need a family, severity, and box: " + ", ".join(invalid),
+            "Reopen the audit and check family, severity, size, attachment and box for: " + ", ".join(invalid),
             status_code=422,
         )
 
@@ -475,9 +477,9 @@ def _proposal_to_defect(
             status_code=422,
         )
     band = proposal.severity_band
-    if band not in _SEVERITY_BY_BAND and not severity_required_for_audit_family(family):
+    if family == "detached_cover":
         # The audit asks no severity for this family (a detached cover): its state says how bad it is.
-        band = _BAND_BY_ATTACHMENT_STATE.get(proposal.attachment_state, 5)
+        band = _BAND_BY_ATTACHMENT_STATE.get(proposal.attachment_state)
     if band not in _SEVERITY_BY_BAND or not proposal.bbox:
         raise AuditGradeLockError(
             f"Accepted proposal {proposal.proposal_id} is incomplete.", status_code=422

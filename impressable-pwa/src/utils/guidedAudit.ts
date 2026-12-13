@@ -1,3 +1,4 @@
+import { validSeverity } from './auditSeverity';
 import { VIRTUAL_CANVAS_SIZE } from '../constants/bbox';
 import { isAuditAutoResolved, isAuditSpotCheck } from '../services/auditTriageService';
 import type { AuditCase, AuditFamily, AuditProposal, AuditStatus, AuditView, RejectionReason, SeverityBand } from '../types/audit';
@@ -57,7 +58,7 @@ export function isSettled(proposal: AuditProposal, auditCase: AuditCase): boolea
     return Boolean(proposal.rejectionReason) && (proposal.rejectionReason !== 'other' || proposal.reviewerNote.trim().length > 0);
   }
   if (proposal.status !== 'accepted') return false;
-  return proposal.family === 'detached_cover' ? Boolean(proposal.attachmentState) : Boolean(proposal.severityBand);
+  return validSeverity(proposal);
 }
 
 export function whereOnCover([x1, y1, x2, y2]: Bbox): string {

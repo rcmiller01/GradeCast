@@ -6,6 +6,7 @@ staple or off altogether. And the level grade, kept beside the locked grade as a
 tester is shown. Synthetic data only.
 """
 import importlib.util
+import json
 import re
 from datetime import datetime
 from pathlib import Path
@@ -15,8 +16,9 @@ import sqlalchemy as sa
 from alembic.migration import MigrationContext
 from alembic.operations import Operations
 
-from app.core.audit_guide import audit_guide, load_guide
-from app.core.level_grading import LevelItem, grade_levels, load_table
+from app.core.audit_guide import audit_guide
+from app.core.audit_levels import grade_levels, load_table
+from app.core.level_grading import LevelItem
 from app.models.audit import AuditEventCreate, AuditProposalUpsert
 from app.models.db_models import AuditProposal, CaptureAuditReview, PremiumGradeRecord
 from app.services import capture_audit_queue as queue
@@ -52,7 +54,8 @@ def test_the_band_descriptions_in_code_are_the_ones_in_the_document():
     section = DRAFT.read_text(encoding="utf-8").split("## 3. What each band looks like")[1].split("Fixed points outside the bands")[0]
     rows = [line for line in section.splitlines() if line.startswith("| ") and not line.startswith(("| Kind", "|---"))]
     named = {"spine roll": ["spine_roll"], "spine split": ["spine_split"]}
-    guide, seen = load_guide(), set()
+    # Keep checking the printed November guide against its own archived version.
+    guide, seen = json.loads((ROOT / "app/config/audit_guide_v1.json").read_text()), set()
     for line in rows:
         cells = [cell.strip() for cell in line.split("|")[1:-1]]
         kinds = re.findall(r"`([a-z_]+)`", cells[0]) or named[cells[0].split(":")[0]]
@@ -66,7 +69,7 @@ def test_the_band_descriptions_in_code_are_the_ones_in_the_document():
 def test_the_guide_says_what_to_ask_for_each_kind():
     guide = audit_guide()
     assert guide["bands"] == ["Trace", "Minor", "Moderate", "Major", "Severe"]
-    assert guide["kinds"]["tear_chip"]["descriptions"] == ["up to 1/8 in", "up to 1/4 in", "up to 1/2 in", "up to 1 in", "up to 2 in"]
+    assert guide["kinds"]["tear_chip"]["descriptions"] == ["tear or chip up to 1/8 in", "tear or chip over 1/8 in to 1/4 in", "tear over 1/4 in to 1/2 in", "tear over 1/2 in to 1 in", "tear over 1 in"]
     assert guide["kinds"]["tear_chip"]["measured_by"] == "length"
     asks = {kind for kind, entry in guide["kinds"].items() if entry["asks_colour_break"]}
     assert asks == {"crease_bend", "spine_stress", "spine_issue"}      # spine damage is graded as ticks (round 3)
@@ -222,7 +225,7 @@ def test_a_spine_damage_box_is_graded_once_at_the_band_its_tick_count_gives(db, 
     assert shadow(db, counted)["grade"] == expected.grade
 
 
-@pytest.mark.parametrize("state, alone", [("one_staple", "7.0"), ("detached", "4.0"), (None, "4.0")])
+@pytest.mark.parametrize("state, alone", [("one_staple", "7.0"), ("detached", "4.0"), ("detached_split", "1.8")])
 def test_an_accepted_detached_cover_locks_without_a_severity(db, store, state, alone):
     submission, _job = book(db)
     fields = {"attachmentState": state} if state else {}

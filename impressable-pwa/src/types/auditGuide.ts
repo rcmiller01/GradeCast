@@ -6,6 +6,8 @@ export interface AuditGuideKind {
   measured_by: string;
   /** One description for each band, Trace to Severe. Absent for a kind that is a state (a detached cover). */
   descriptions?: string[];
+  guidance?: string;
+  band_state?: AttachmentState;
   states?: { id: AttachmentState; label: string }[];
   asks_colour_break: boolean;
   /** A counted kind (spine damage, counted as ticks): the highest count of each band but the last. The band comes

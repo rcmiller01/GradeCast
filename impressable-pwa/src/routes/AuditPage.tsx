@@ -1,3 +1,6 @@
+import { PaperLossChoices } from '../components/PaperLossChoices';
+import type { AuditGuide } from '../types/auditGuide';
+import { retype, severityGuide, severityValue, sizeChoice, structuralKind, structuralLabel } from '../utils/auditSeverity';
 import { fitPolygon, polygonBounds, validPolygon, type AnnotationPolygon } from '../utils/annotationPolygon';
 import { type ChangeEvent, useEffect, useMemo, useRef, useState } from 'react';
 
@@ -535,6 +538,7 @@ export function proposalSnapshot(proposal: AuditProposal): AuditEventState {
     polygon: proposal.polygon ?? null,
     family: proposal.family,
     severity_band: proposal.severityBand ?? null,
+    attachment_state: proposal.attachmentState ?? null,
     status: proposal.status,
     vlm_notes: proposal.vlmNotes,
     vlm_review_reasons: proposal.vlmReviewReasons ?? [],
@@ -912,6 +916,7 @@ export interface CaptureAuditAdapter {
   /** The kinds the server's audit guide offers (the guided audit's list). When given, the editor offers these and
    *  the box's own kind, so both editors agree: spine roll and split, no separate ticks (Robert, 12 Nov). */
   offeredKinds?: string[];
+  guide?: AuditGuide;
   physicalComicId?: string;
   /** Each view's cover outline in canvas units, by case id: the ruler's scale. A view without one gets no ruler. */
   coverOutlines?: Record<string, number[][]>;
@@ -968,6 +973,7 @@ export function AuditPage({ capture }: { capture?: CaptureAuditAdapter } = {}) {
 
   const activeCase = cases[selectedCaseIndex] ?? cases[0] ?? null;
   const activeProposal = activeCase?.proposals.find((proposal) => proposal.id === selectedProposalId) ?? activeCase?.proposals[0] ?? null;
+  const activeKind = activeProposal ? severityGuide(activeProposal.family, capture?.guide) : undefined;
   const activeBookCases = useMemo(
     () => (capture ? cases : activeCase ? cases.filter((auditCase) => completionKeyForAuditCase(auditCase) === completionKeyForAuditCase(activeCase)) : []),
     [activeCase, cases, capture],
@@ -1461,10 +1467,10 @@ export function AuditPage({ capture }: { capture?: CaptureAuditAdapter } = {}) {
     });
   }
 
-  function handleFamilyChange(value: AuditFamily) {
+  function handleFamilyChange(value: AuditFamily, band?: SeverityBand) {
     if (!activeCase || !activeProposal) return;
     const updatedAt = nowIso();
-    const nextProposal = { ...activeProposal, family: value, trainingExcluded: activeProposal.trainingExcluded || value === 'custom',
+    const nextProposal = { ...sizeChoice(retype(activeProposal, value), band), trainingExcluded: activeProposal.trainingExcluded || value === 'custom',
       reviewerNote: value === 'custom' && activeProposal.reviewerNote === 'Human-added box.' ? '' : activeProposal.reviewerNote, updatedAt };
     const event = makeAuditEvent({
       auditCase: activeCase,
@@ -1482,23 +1488,24 @@ export function AuditPage({ capture }: { capture?: CaptureAuditAdapter } = {}) {
     );
   }
 
-  function handleSeverityChange(value: SeverityBand | undefined) {
+  function handleSeverityChange(value: string) {
     if (!activeCase || !activeProposal) return;
-    const updatedAt = nowIso();
-    const nextProposal = { ...activeProposal, severityBand: value, updatedAt };
+    const state = activeKind?.states?.find(option => option.id === value)?.id;
+    const nextProposal = { ...sizeChoice(activeProposal, severityBandValue(Number(value)), state), updatedAt: nowIso() };
+    const describe = (p: AuditProposal) => structuralLabel(p, capture?.guide) ?? formatSeverityBand(p.severityBand);
     const event = makeAuditEvent({
       auditCase: activeCase,
       proposal: activeProposal,
       eventType: 'severity_changed',
       before: proposalSnapshot(activeProposal),
       after: proposalSnapshot(nextProposal),
-      details: `${formatSeverityBand(activeProposal.severityBand)} to ${formatSeverityBand(value)}`,
+      details: `${describe(activeProposal)} to ${describe(nextProposal)}`,
     });
     updateProposal(
       activeProposal.id,
       () => nextProposal,
       event,
-      `Change severity to ${formatSeverityBand(value)}`,
+      `Change severity to ${describe(nextProposal)}`,
     );
   }
 
@@ -1561,7 +1568,8 @@ export function AuditPage({ capture }: { capture?: CaptureAuditAdapter } = {}) {
           after: { proposal_exists: false }, details: 'Manual box removed by Reset all', reason: 'reset_all' }));
         return false;
       }).map(p => {
-        const restored = { ...p, family: p.originalFamily, bbox: p.originalBbox, polygon: p.originalPolygon, severityBand: p.originalSeverityBand,
+        const restored = { ...p, family: p.originalFamily, bbox: p.originalBbox, polygon: p.originalPolygon, severityBand: structuralKind(p.originalFamily) ? undefined : p.originalSeverityBand,
+          attachmentState: undefined, defectCount: undefined,
           status: 'pending' as AuditStatus, reviewerNote: '', rejectionReason: undefined,
           duplicateResolution: undefined, canonicalDuplicateAuditSessionId: undefined,
           canonicalDuplicateProposalId: undefined, updatedAt: nowIso() };
@@ -1885,7 +1893,7 @@ export function AuditPage({ capture }: { capture?: CaptureAuditAdapter } = {}) {
             : unresolvedDuplicates.length > 0
             ? `Select an accepted canonical defect for every rejected duplicate before ${finishAction}. ${unresolvedDuplicates.length} duplicate links remain; first is ${blocker} on ${displayNameForAuditBook(first.auditCase)}.`
             : missingSeverity.length > 0
-            ? `Set severity on every accepted severity-gated defect before ${finishAction}. ${missingSeverity.length} accepted defects are missing required severity; first is ${blocker} on ${displayNameForAuditBook(first.auditCase)}.`
+            ? `Choose a severity or attachment for each kept defect before ${finishAction}. ${missingSeverity.length} accepted defects are missing required severity; first is ${blocker} on ${displayNameForAuditBook(first.auditCase)}.`
             : `Review all defects with Accept or Reject before ${finishAction}. ${unresolvedDefects.length} still need a decision; first unresolved is ${blocker} on ${displayNameForAuditBook(first.auditCase)}.`,
         );
       }
@@ -2013,7 +2021,9 @@ export function AuditPage({ capture }: { capture?: CaptureAuditAdapter } = {}) {
     const nextProposal = {
       ...activeProposal,
       family: activeProposal.originalFamily,
-      severityBand: activeProposal.originalSeverityBand,
+      severityBand: structuralKind(activeProposal.originalFamily) ? undefined : activeProposal.originalSeverityBand,
+      attachmentState: undefined,
+      defectCount: undefined,
       bbox: activeProposal.originalBbox,
       polygon: activeProposal.originalPolygon,
       status: originalStatus,
@@ -2805,26 +2815,21 @@ export function AuditPage({ capture }: { capture?: CaptureAuditAdapter } = {}) {
 
                 <div className="audit-field">
                   <label htmlFor="audit-severity">
-                    Severity{severityRequiredForAuditFamily(activeProposal.family) ? '' : ' (optional)'}
+                    {activeProposal.family === 'detached_cover' ? 'Cover attachment' : 'Severity'}
                   </label>
-                  <select
-                    className="audit-select"
-                    id="audit-severity"
-                    onChange={(event) => handleSeverityChange(severityBandValue(Number(event.target.value)))}
-                    value={activeProposal.severityBand ?? ''}
-                  >
-                    <option value="">Unset</option>
-                    {severityBandOptions.map((band) => (
+                  <select className="audit-select" id="audit-severity"
+                    onChange={event => handleSeverityChange(event.target.value)}
+                    value={severityValue(activeProposal)}>
+                    <option value="">Choose an answer</option>
+                    {activeProposal.family !== 'detached_cover' && severityBandOptions.map(band => (
                       <option key={band} value={band}>
-                        {severityBandLabels[band]}
+                        {severityBandLabels[band]}{activeKind?.descriptions?.[band - 1] && ' · ' + activeKind.descriptions[band - 1]}
                       </option>
                     ))}
+                    {activeKind?.states?.map(state => <option key={state.id} value={state.id}>{state.label}</option>)}
                   </select>
-                  {!severityRequiredForAuditFamily(activeProposal.family) ? (
-                    <div className="audit-field-hint">
-                      Detached Cover is presence-gated. Use 3–4 for a partially torn/attached cover or 5 when fully removed; 1–2 are not required.
-                    </div>
-                  ) : null}
+                  {activeKind?.guidance && <p className="audit-field-hint">{activeKind.guidance}</p>}
+                  <PaperLossChoices family={activeProposal.family} choose={handleFamilyChange} />
                 </div>
               </div>
 

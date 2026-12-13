@@ -57,6 +57,11 @@ _STATE_LABELS = {(kind, state["id"]): state["label"]
                  for kind, entry in audit_guide()["kinds"].items() for state in entry.get("states", [])}
 
 
+_SIZE_LABELS = {(kind, entry["band_state"], band): description
+                for kind, entry in audit_guide()["kinds"].items() if "band_state" in entry
+                for band, description in enumerate(entry["descriptions"], 1)}
+
+
 def _where(bbox: list[float]) -> str:
     x, y = (bbox[0] + bbox[2]) / 2 / _CANVAS, (bbox[1] + bbox[3]) / 2 / _CANVAS
     vertical = "Top" if y < 1 / 3 else "Bottom" if y > 2 / 3 else "Middle"
@@ -85,6 +90,8 @@ def _row(view: str, proposal: dict[str, Any]) -> dict[str, Any] | None:
     changed_type = status == "kept" and bool(ai_family) and ai_family != family
     counted = status in ("kept", "added")
     count = proposal.get("defectCount") if counted else None
+    answer = proposal.get("attachmentState")
+    state = _STATE_LABELS.get((family, answer)) or _SIZE_LABELS.get((family, answer, band))
     return {
         "id": proposal["id"],
         "view": view,
@@ -98,7 +105,7 @@ def _row(view: str, proposal: dict[str, Any]) -> dict[str, Any] | None:
         "note": (proposal.get("reviewerNote") or None) if status == "noted" else None,
         # Guided audit: more than one defect in the box, and how far off a detached cover is.
         "count": count if is_strict_int(count) and count > 1 else None,
-        "state": _STATE_LABELS.get((family, proposal.get("attachmentState"))) if counted else None,
+        "state": state if counted else None,
     }
 
 

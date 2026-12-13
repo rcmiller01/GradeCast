@@ -21,10 +21,10 @@ whole photo). Only the flat front and back are read: angled photos are second lo
 from __future__ import annotations
 
 import dataclasses
-from typing import Any, Iterable, Mapping, Optional, Sequence, Tuple
+from typing import Any, Callable, Iterable, Mapping, Optional, Sequence, Tuple
 
 from app.core.bbox import VIRTUAL_CANVAS_SIZE
-from app.core.level_grading import LevelItem, grade_levels
+from app.core.level_grading import LevelGrade, LevelItem, grade_levels
 
 POLICY = "cross_side_link_shadow.v1"
 CORNER_MARGIN = 0.16
@@ -83,9 +83,12 @@ def _ticks(proposal: Any) -> int:
     return max(1, int(proposal.defect_count or 1))
 
 
-def _reading(items: Iterable[LevelItem], page_quality: Optional[str]) -> dict:
+Grader = Callable[[Iterable[LevelItem], Optional[str]], LevelGrade]
+
+
+def _reading(items: Iterable[LevelItem], page_quality: Optional[str], grader: Grader) -> dict:
     items = list(items)
-    result = grade_levels(items, page_quality)
+    result = grader(items, page_quality)
     return {"grade": result.grade, "score": result.score, "items": len(items)}
 
 
@@ -93,6 +96,9 @@ def cross_side_link_shadow(
     entries: Sequence[Entry],
     frames: Mapping[str, Optional[Frame]],
     page_quality: Optional[str] = None,
+    *,
+    # Historical diagnostics use the November table. A live lock passes its own grader.
+    grader: Grader = grade_levels,
 ) -> dict:
     """The corner pairs and the one spine, and the level grade each reading would give. Changes nothing."""
     placed = []
@@ -154,6 +160,6 @@ def cross_side_link_shadow(
         "corner_pairs": corner_pairs,
         "spine": spine,
         "linked_item_count": len(corner_drop),
-        "grade_with_corner_links": _reading(linked(corner_drop), page_quality),
-        "grade_with_corner_and_spine_links": _reading(linked(corner_drop | spine_drop), page_quality),
+        "grade_with_corner_links": _reading(linked(corner_drop), page_quality, grader),
+        "grade_with_corner_and_spine_links": _reading(linked(corner_drop | spine_drop), page_quality, grader),
     }

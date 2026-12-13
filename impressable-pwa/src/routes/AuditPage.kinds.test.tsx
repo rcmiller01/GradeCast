@@ -1,7 +1,7 @@
 // The kinds the full editor offers for a captured comic's box (alpha plan Track G, Robert 12 Nov): the
 // same list the guided audit offers, from the server's audit guide. So spine roll and spine split are
 // there, and spine ticks are not a choice of their own: a box kept as "Spine damage" is graded as ticks.
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { normalizeImportedAuditCases } from '../services/auditImportService';
 import { AuditPage, type CaptureAuditAdapter } from './AuditPage';
@@ -28,4 +28,33 @@ describe('the kinds the full editor offers for a captured comic', () => {
     open({ offeredKinds: ['corner_wear', 'tear_chip'] });
     expect(choices()).toEqual(['corner_wear', 'tear_chip', 'spine_issue', 'custom']);
   });
+});
+
+it('asks for an attachment in the full editor and never carries it into the next kind', () => {
+  const onChange = vi.fn();
+  open({ offeredKinds: OFFERED, onChange });
+  const family = screen.getByLabelText('Family');
+  fireEvent.change(family, { target: { value: 'detached_cover' } });
+  fireEvent.change(screen.getByLabelText('Cover attachment'), { target: { value: 'one_staple' } });
+  const saved = () => onChange.mock.calls.at(-1)![0][0].proposals[0];
+  expect(saved().attachmentState).toBe('one_staple');
+  expect(saved().severityBand).toBeUndefined();
+  fireEvent.change(family, { target: { value: 'spine_split' } });
+  expect(saved().attachmentState).toBeUndefined();
+  fireEvent.change(screen.getByLabelText('Severity'), { target: { value: '5' } });
+  expect(saved()).toMatchObject({ family: 'spine_split', attachmentState: 'partial_split', severityBand: 5 });
+  fireEvent.change(screen.getByLabelText('Severity'), { target: { value: 'through' } });
+  expect(saved().attachmentState).toBe('through');
+});
+
+it('retains audit-specific kinds and answers through a remote save and reopen', () => {
+  const rows = [
+    ['spine_split', 'through'], ['spine_split', 'partial_split'], ['missing_piece', 'third_of_cover'],
+    ['missing_piece', 'sized_piece'], ['edge_wear', undefined], ['spine_roll', undefined],
+  ];
+  const cases = normalizeImportedAuditCases([{ id: 'case', title: 'Test', imageUrl: 'blob:front', view: 'front_flat',
+    proposals: rows.map(([family, attachmentState], i) => ({ id: 'p' + i, family, originalFamily: family,
+      attachmentState, severityBand: 5, status: 'accepted', bbox: [10, 10, 30, 40] })) }]);
+  expect(cases[0].proposals.map(p => [p.family, p.attachmentState])).toEqual(rows);
+  expect(cases[0].proposals.map(p => p.originalFamily)).toEqual(rows.map(r => r[0]));
 });

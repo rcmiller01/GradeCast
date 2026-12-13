@@ -32,8 +32,12 @@ private let guideJSON: [String: Any] = [
         "corner_wear": ["label": "Corner wear", "measured_by": "size", "descriptions": ["a", "b", "c", "d", "e"], "asks_colour_break": false],
         "spine_issue": ["label": "Spine damage", "measured_by": "count", "descriptions": ["a", "b", "c", "d", "e"],
                         "asks_colour_break": true, "count_bands": [2, 5, 10, 20]],
+        "missing_piece": ["label": "Missing piece", "band_state": "sized_piece", "guidance": "Measure the missing paper.",
+                          "states": [["id": "third_of_cover", "label": "A third of this cover"]]],
+        "spine_split": ["label": "Spine split", "band_state": "partial_split",
+                        "states": [["id": "through", "label": "Split end to end"]]],
         "detached_cover": ["label": "Detached cover", "measured_by": "state", "asks_colour_break": false,
-                           "states": [["id": "one_staple", "label": "Off one staple"], ["id": "fully_detached", "label": "Fully off"]]],
+                           "states": [["id": "one_staple", "label": "Off one staple"], ["id": "detached", "label": "Fully off"]]],
         "tear_chip": ["label": "Tear or chip", "measured_by": "size", "descriptions": ["a", "b", "c", "d", "e"], "asks_colour_break": true],
     ],
 ]
@@ -147,6 +151,37 @@ final class GuidedAuditAnswerTests: XCTestCase {
         XCTAssertTrue(draft.isSettled(caseID: "front", proposalID: "c"))
         draft.setCount(caseID: "front", proposalID: "c", count: 99)
         XCTAssertEqual(draft.box(caseID: "front", proposalID: "c")?.defectCount, 50, "never more than 50")
+    }
+
+    func testRetypingAndChoosingAnExtentNeverReuseAnOldAnswer() throws {
+        let draft = try draft()
+        draft.keep(caseID: "front", proposalID: "a")
+        draft.setSeverity(caseID: "front", proposalID: "a", band: 4)
+        for (family, marker, complete) in [("missing_piece", "sized_piece", "third_of_cover"),
+                                            ("spine_split", "partial_split", "through")] {
+            draft.setFamily(caseID: "front", proposalID: "a", family: family)
+            XCTAssertFalse(draft.isSettled(caseID: "front", proposalID: "a"))
+            draft.setSeverity(caseID: "front", proposalID: "a", band: 1)
+            XCTAssertEqual(draft.box(caseID: "front", proposalID: "a")?.attachmentState, marker)
+            draft.setAttachment(caseID: "front", proposalID: "a", state: complete)
+            XCTAssertEqual(draft.box(caseID: "front", proposalID: "a")?.severityBand, 5)
+            XCTAssertEqual((draft.auditLog(caseID: "front").first?["after"] as? [String: Any])?["attachment_state"] as? String, complete)
+            draft.setSeverity(caseID: "front", proposalID: "a", band: 5)
+            XCTAssertEqual(draft.box(caseID: "front", proposalID: "a")?.attachmentState, marker)
+        }
+        draft.setFamily(caseID: "front", proposalID: "a", family: "detached_cover")
+        XCTAssertFalse(draft.isSettled(caseID: "front", proposalID: "a"))
+        draft.setAttachment(caseID: "front", proposalID: "a", state: "detached")
+        XCTAssertTrue(draft.isSettled(caseID: "front", proposalID: "a"))
+        XCTAssertNil(draft.box(caseID: "front", proposalID: "a")?.severityBand)
+    }
+
+    func testAutomaticStructuralKeepRequiresHumanSize() throws {
+        let draft = AuditDraft(cases: [auditCase("front", view: "front_flat", [
+            box("old", family: "missing_piece", status: "accepted", auto: true, extra: ["severityBand": 5]),
+        ])], guide: try guide())
+        XCTAssertEqual(draft.buildQueue().count, 1)
+        XCTAssertFalse(draft.isSettled(caseID: "front", proposalID: "old"))
     }
 
     func testADetachedCoverNeedsHowFarOff() throws {

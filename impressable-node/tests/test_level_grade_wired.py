@@ -23,7 +23,8 @@ import pytest
 from fastapi import HTTPException
 
 from app.core.audit_guide import audit_guide
-from app.core.level_grading import LevelItem, grade_levels
+from app.core.audit_levels import grade_levels
+from app.core.level_grading import LevelItem, grade_levels as november
 from app.models.db_models import PremiumGradeRecord
 from app.services import audit_grade_lock, capture_result
 from tests.test_capture_result import audit, book, db, lock, store  # noqa: F401  (fixtures and helpers)
@@ -59,15 +60,21 @@ def test_a_spine_box_kept_as_spine_damage_is_graded_as_ticks(db, store):
 @pytest.mark.parametrize("family, band", [("spine_roll", 3), ("spine_split", 2)])
 def test_a_spine_roll_or_split_is_graded_as_itself(db, store, family, band):
     submission, _job = book(db)
-    audit(db, store, submission, extra=lambda _body, front, _back: added(front, "spine", family, severityBand=band))
+    audit(db, store, submission, extra=lambda _body, front, _back: added(front, "spine", family, severityBand=band,
+                                                                    attachmentState="partial_split" if family == "spine_split" else None))
     assert lock(db, store, submission)["grade"] == grade_levels(KEPT + [LevelItem("spine", family, band)]).grade
 
 
 def test_a_fully_split_spine_is_a_detached_cover(db, store):
     submission, _job = book(db)
     audit(db, store, submission, extra=lambda _body, front, _back: added(front, "split", "detached_cover", attachmentState="detached_split"))
-    expected = grade_levels(KEPT + [LevelItem("split", "detached_cover", 0, state="detached_split")])
-    assert lock(db, store, submission)["grade"] == expected.grade
+    items = KEPT + [LevelItem("split", "detached_cover", 0, state="detached_split")]
+    assert november(items).grade == "1.0"
+    expected = grade_levels(items)
+    assert lock(db, store, submission)["grade"] == expected.grade == "1.8"
+    snapshot = confirmed(db, submission).telemetry_snapshot
+    assert snapshot["cross_side_link_shadow"]["grade_with_corner_links"]["grade"] == expected.grade
+    assert snapshot["level_grade"]["table_version"] == expected.table_version
     assert float(expected.grade) <= 1.8               # a full split holds the book at 1.8 or lower, with the rest added
 
 

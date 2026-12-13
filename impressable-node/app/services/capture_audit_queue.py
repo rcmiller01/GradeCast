@@ -12,8 +12,7 @@ from sqlalchemy import String, and_, case, cast, exists, func, literal, or_, sel
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
-from app.core.audit_family_policy import severity_required_for_audit_family
-from app.core.audit_guide import audit_guide
+from app.core.audit_guide import audit_guide, load_guide, structural_kind, valid_answer
 from app.core.slot_plans import get_slot_plan
 from app.models.audit import AuditImportRequest, AuditRejectionReason
 from app.models.capture_audit import CaptureAuditCase, CaptureAuditSave
@@ -184,6 +183,26 @@ def cover_outlines(store, job, submission_id, import_id=None) -> dict:
         return {}
 
 
+def _editable_cases(cases):
+    """Project a fresh or copied draft. Never rewrite the saved snapshot or its original AI bands."""
+    guide = load_guide()
+    for case in cases:
+        case["severityGuide"] = guide["version"]
+        for p in case["proposals"]:
+            family = p.get("family")
+            if not structural_kind(family):
+                p["attachmentState"] = None
+                continue
+            if not valid_answer(family, p.get("severityBand"), p.get("attachmentState")):
+                p["severityBand"] = p["attachmentState"] = None
+            if family == "detached_cover":
+                p["severityBand"] = None
+            evidence = (p.get("vlm") or {}).get("evidence") or {}
+            if p.get("status") == "accepted" and evidence.get("audit_auto_resolved") is True:
+                evidence["qa_sample"] = True
+    return cases
+
+
 def read_review(db, store, user_id, submission_id):
     submission = owned_submission(db, user_id, submission_id)
     job = latest_job(db, user_id, submission_id)
@@ -193,7 +212,7 @@ def read_review(db, store, user_id, submission_id):
                 "guide": audit_guide(), "cover_outlines": cover_outlines(store, job, submission_id, audit_import_id(db, submission_id, job))}
     cases = initial_cases(db, store, user_id, submission_id, job)
     return {"submission_id": submission_id, "job_id": job.id, "version": record.version if record else 0,
-            "state": "ready", "cases": [c.model_dump(mode="json", by_alias=True) for c in cases],
+            "state": "ready", "cases": _editable_cases([c.model_dump(mode="json", by_alias=True) for c in cases]),
             "selected_case_id": cases[0].audit_session_id if cases else None, "review_everything": False,
             "guide": audit_guide(), "identity": capture_identity.view(submission),
             "cover_outlines": cover_outlines(store, job, submission_id, audit_import_id(db, submission_id, job))}
@@ -391,6 +410,8 @@ def put_back_in_queue(db, user_id, submission_id):
 def response(record, identity_snapshot=None, submission=None):
     payload = {"submission_id": record.submission_id, "job_id": record.job_id, "version": record.version,
                "state": record.state, "updated_at": record.updated_at, **copy.deepcopy(record.snapshot)}
+    if record.state != "completed":
+        _editable_cases(payload.get("cases", []))
     if submission is not None:
         # What the comic is, and the owner's correction laid over the saved cases (alpha M2.7). A
         # corrected comic needs none of the gap-filling below.
@@ -522,6 +543,11 @@ def validate_cases(cases, baseline, user_id, submission_id, review_everything):
                 p.source, p.proposal_sources, p.proposal_source_count = "manual", ["manual"], 1
                 p.consensus_group_id, p.fused_group_size, p.dino = None, None, None
             auto = evidence.get("audit_auto_resolved") is True
+            if p.status.value == "accepted" and structural_kind(p.family):
+                if p.family == "detached_cover":
+                    p.severity_band = None
+                if auto:
+                    evidence["qa_sample"] = True
             spot = auto and evidence.get("qa_sample") is True
             if auto and not spot and not review_everything and not verified:
                 continue
@@ -529,7 +555,7 @@ def validate_cases(cases, baseline, user_id, submission_id, review_everything):
             projected = any(e.proposal_id == p.proposal_id and e.reason in MODEL_REASONS for e in c.audit_log)
             unresolved = ((spot or (auto and review_everything) or (not auto and projected)) and not verified)
             unresolved = unresolved or p.status.value not in {"accepted", "rejected"}
-            unresolved = unresolved or (p.status.value == "accepted" and p.family != "custom" and severity_required_for_audit_family(p.family) and not p.severity_band)
+            unresolved = unresolved or (p.status.value == "accepted" and p.family != "custom" and not valid_answer(p.family, p.severity_band, p.attachment_state))
             unresolved = unresolved or (p.family == "custom" and not (p.reviewer_note or "").strip())
             unresolved = unresolved or (p.status.value == "rejected" and (p.rejection_reason not in {reason.value for reason in AuditRejectionReason}
                 or (p.rejection_reason == "other" and not (p.reviewer_note or "").strip())))
@@ -545,6 +571,27 @@ def validate_cases(cases, baseline, user_id, submission_id, review_everything):
             else:
                 reviewed += 1
     return blockers, reviewed, total
+
+
+def _adopt_served_ranges(cases, previous):
+    """Older native editors send the served case plus an explicit band edit.
+
+    Only a new human choice under this guide can mark a partial size. Never
+    infer a complete split, area loss or detachment from an ordinal band.
+    """
+    guide = load_guide()
+    saved = {e.get("event_id") for c in previous.get("cases", []) for e in c.get("auditLog", [])}
+    for c in cases:
+        if c.severity_guide != guide["version"]:
+            continue
+        edits = {e.proposal_id: e.after for e in c.audit_log
+                 if e.event_type.value == "severity_changed" and e.reason not in MODEL_REASONS
+                 and e.event_id not in saved and e.after}
+        for p in c.proposals:
+            choice = edits.get(p.proposal_id)
+            if (choice and choice.family == p.family and choice.severity_band == p.severity_band
+                    and p.severity_band and p.attachment_state is None):
+                p.attachment_state = guide["kinds"].get(p.family, {}).get("band_state")
 
 
 def save_review(db, store, user_id, submission_id, body: CaptureAuditSave):
@@ -577,9 +624,10 @@ def save_review(db, store, user_id, submission_id, body: CaptureAuditSave):
                     p.original_bbox = saved["originalBbox"]
                 if (c.audit_session_id, p.proposal_id) in excluded:
                     p.training_excluded = True
+    _adopt_served_ranges(body.cases, record.snapshot if record and record.job_id == job.id else {})
     blockers, reviewed, total = validate_cases(body.cases, baseline, user_id, submission_id, body.review_everything)
     if body.state == "completed" and blockers:
-        raise HTTPException(422, "Required decisions, spot checks, severities, rejection reasons or custom notes remain unresolved")
+        raise HTTPException(422, "Required decisions, spot checks, severities, sizes, cover attachments, rejection reasons or custom notes remain unresolved")
     if body.selected_case_id is not None and body.selected_case_id not in {c.audit_session_id for c in body.cases}:
         raise HTTPException(422, "Selected view does not belong to this comic")
     snapshot = {"cases": [c.model_dump(mode="json", by_alias=True) for c in body.cases],

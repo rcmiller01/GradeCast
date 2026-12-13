@@ -128,11 +128,18 @@ class AuditSourceModels(BaseModel):
     audit_import_run_id: Optional[str] = None
 
 
+# The existing wire key and column hold a structural answer, scoped to its family.
+# Sized partial damage has its own marker so old band numbers are never reinterpreted.
+StructuralState = Literal["one_staple", "detached", "detached_split", "partial_split", "through",
+                          "sized_piece", "third_of_cover"]
+
+
 class AuditEventState(BaseModel):
     bbox: Optional[List[FloatNotBool]] = Field(None, min_length=4, max_length=4)
     polygon: Optional[List[tuple[FloatNotBool, FloatNotBool]]] = Field(None, min_length=3, max_length=128)
     family: Optional[str] = None
     severity_band: Optional[IntNotBool] = Field(None, ge=1, le=5)
+    attachment_state: Optional[StructuralState] = None
     status: Optional[AuditStatus] = None
     vlm_notes: Optional[str] = None
     vlm_review_reasons: Optional[List[str]] = None
@@ -164,6 +171,8 @@ class AuditEventState(BaseModel):
     def serialize_outline(self, handler):
         data = handler(self)
         # Missing means unchanged; explicit null means reset to a rectangle.
+        if "attachment_state" not in self.model_fields_set:
+            data.pop("attachment_state", None)
         if "polygon" not in self.model_fields_set:
             data.pop("polygon", None)
         return data
@@ -252,7 +261,7 @@ class AuditProposalUpsert(BaseModel):
     # Guided audit (alpha M2.2). How many defects of this size the box holds (none = one), and for a
     # detached cover how far off it is. None of the three is a model's opinion once a person has set it.
     defect_count: Optional[IntNotBool] = Field(None, alias="defectCount", ge=1, le=50)
-    attachment_state: Optional[Literal["one_staple", "detached", "detached_split"]] = Field(None, alias="attachmentState")
+    attachment_state: Optional[StructuralState] = Field(None, alias="attachmentState")
     dino: Optional[Dict[str, Any]] = None
     vlm: Optional[Dict[str, Any]] = None
     vlm_notes: Optional[str] = Field(None, alias="vlmNotes")

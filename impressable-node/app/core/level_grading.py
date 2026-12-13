@@ -1,9 +1,7 @@
-"""Shadow grade engine: a level per kind of damage, not a sum of prices.
+"""Shared grade ladder, within-kind rules and the November scoring reference.
 
-Status: SHADOW ONLY. Nothing in the product calls this module. It exists so the
-level table (draft 2, 11 Nov 2026) can be
-scored against hand grades before anything replaces
-``condition_grading.compute_grade_from_profile``.
+The current audit uses app.core.audit_levels. Keep grade_levels and the default
+table here as the historical calculation for frozen comparisons.
 
 How a grade is worked out (the document's section 4):
 
@@ -42,9 +40,9 @@ class LevelTableError(ValueError):
     """The level table file is not usable."""
 
 
-@lru_cache(maxsize=1)
-def load_table() -> dict[str, Any]:
-    table = json.loads(TABLE_PATH.read_text(encoding="utf-8"))
+@lru_cache(maxsize=2)
+def load_table(path: Path = TABLE_PATH) -> dict[str, Any]:
+    table = json.loads(path.read_text(encoding="utf-8"))
     ladder = table["ladder"]
     if ladder != sorted(ladder, reverse=True) or len(set(ladder)) != len(ladder):
         raise LevelTableError("the grade ladder must fall strictly")

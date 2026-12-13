@@ -1,3 +1,4 @@
+import { structuralLabel } from '../utils/auditSeverity';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { CapturePhotoProvenance } from '../components/CapturePhotoProvenance';
@@ -134,7 +135,7 @@ function CaptureReviewEditor({ owner, submissionId }: { owner: string; submissio
 
   const capture = useMemo<CaptureAuditAdapter | undefined>(() => initial ? {
     initialCases: initial.cases, selectedCaseId: initial.selected_case_id, reviewEverything: initial.review_everything,
-    physicalComicId: submissionId, comicNamedAbove: Boolean(identity), offeredKinds: writer?.guide?.offered, coverOutlines: writer?.coverOutlines,
+    physicalComicId: submissionId, comicNamedAbove: Boolean(identity), offeredKinds: writer?.guide?.offered, guide: writer?.guide, coverOutlines: writer?.coverOutlines,
     onChange, onComplete, blocked: busy || status === 'conflict' || completed || Boolean(writer?.hasPending && writer.draft.state === 'completed'),
   } : undefined, [initial, onChange, onComplete, busy, status, completed, submissionId, writer, identity]);
 
@@ -191,7 +192,7 @@ function CaptureReviewEditor({ owner, submissionId }: { owner: string; submissio
         <summary>{c.view.replace(/_/g, ' ')}: {c.proposals.filter(p => p.status === 'accepted').length} accepted findings</summary>
         <img src={initial?.cases.find(view => view.id === c.id)?.imageUrl} alt={`Reviewed ${c.view.replace(/_/g, ' ')}`} />
         {c.proposals.length ? <ul>{c.proposals.map(p => <li key={p.id}>
-          {p.family.replace(/_/g, ' ')} · {p.status}{p.severityBand ? ` · severity ${p.severityBand}` : ''}
+          {p.family.replace(/_/g, ' ')} · {p.status}{structuralLabel(p, writer.guide) ? ' · ' + structuralLabel(p, writer.guide) : p.severityBand ? ` · severity ${p.severityBand}` : ''}
           {p.status === 'rejected' && p.rejectionReason && <p>Rejection reason: {p.rejectionReason.replace(/_/g, ' ')}</p>}
           {(p.family === 'custom' || p.trainingExcluded) && <p>Custom feedback · excluded from training and automatic grading</p>}
           {p.reviewerNote && <p>{p.reviewerNote}</p>}

@@ -219,19 +219,20 @@ describe('AuditPage helpers and exports', () => {
     ]);
   });
 
-  it('does not severity-gate accepted Detached Cover defects', () => {
+  it('requires an attachment answer in place of generic severity', () => {
     const auditCase = makeAuditCase([
       makeProposal('detached-unset', 'accepted', {
         family: 'detached_cover',
         originalFamily: 'detached_cover',
       }),
+      makeProposal('one-staple', 'accepted', { family: 'detached_cover', attachmentState: 'one_staple' }),
       makeProposal('surface-unset', 'accepted'),
     ]);
 
     expect(severityRequiredForAuditFamily('detached_cover')).toBe(false);
     expect(severityRequiredForAuditFamily('surface_wear')).toBe(true);
     expect(unresolvedDefectsForSave([auditCase]).map(({ proposal }) => proposal.id)).toEqual([
-      'surface-unset',
+      'detached-unset', 'surface-unset',
     ]);
   });
 

@@ -9,6 +9,9 @@ from app.core.type_guards import IntNotBool
 
 
 class CaptureAuditCase(AuditSessionUpsert):
+    # The iOS client retains unknown case keys. Pair the version it received
+    # with a new severity event when it cannot send a size marker itself.
+    severity_guide: str | None = Field(None, alias="severityGuide", max_length=80, exclude_if=lambda v: v is None)
     audit_log: list[AuditEventCreate] = Field(default_factory=list, alias="auditLog", max_length=10000)
 
 

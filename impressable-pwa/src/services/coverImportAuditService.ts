@@ -23,11 +23,7 @@ import type {
   SyncStatus,
 } from '../types/premiumJob';
 import type { Defect } from '../types/nodeTypes';
-import {
-  CANONICAL_DEFECT_TYPES,
-  normalizeDefectType,
-  type CanonicalDefectType,
-} from '../utils/defectNormalization';
+import { auditKind } from '../utils/auditSeverity';
 import { pageColorFromQuality } from '../utils/pageColor';
 
 export interface CoverImportAuditProjectionResult {
@@ -41,7 +37,6 @@ const COVER_BLOB_URI_PREFIX = 'cover_blob:';
 const JOB_IMAGE_URI_PREFIX = 'job_image:';
 const CAPTURE_ASSET_URI_PREFIX = 'capture_asset:';
 const SERVER_IMPORT_READY_LIMIT = 10;
-const canonicalDefects = new Set<string>(CANONICAL_DEFECT_TYPES);
 
 type ImportableFinalResult = FinalPremiumResult & {
   model_versions?: Record<string, unknown>;
@@ -410,7 +405,7 @@ function hasVlmNotes(defect: AuditImportDefect): boolean {
   );
 }
 
-function vlmNotesFromDefect(defect: AuditImportDefect, family: CanonicalDefectType, jobLabel: string): string {
+function vlmNotesFromDefect(defect: AuditImportDefect, family: ReturnType<typeof auditKind>, jobLabel: string): string {
   const boxParts = [
     defect.vlm_box_fit ? `fit=${defect.vlm_box_fit}` : null,
     nonEmptyString(defect.vlm_box_edit_reason),
@@ -617,11 +612,6 @@ function objectModelRef(value: unknown): Record<string, unknown> | null {
   return null;
 }
 
-function familyValue(value: string): CanonicalDefectType {
-  const normalized = normalizeDefectType(value || 'surface_wear');
-  return canonicalDefects.has(normalized) ? (normalized as CanonicalDefectType) : 'surface_wear';
-}
-
 function pressabilityValue(defect: AuditImportDefect): Defect['pressability'] {
   if (defectColorBreak(defect)) return 'none';
   if (defect.pressable === true) return 'low';
@@ -684,7 +674,7 @@ function proposalFromDefect(
   idPrefix: string,
   pipelineAction: string,
 ): AuditProposal {
-  const family = familyValue(defect.defect_type);
+  const family = auditKind(defect.defect_type || 'surface_wear');
   const bbox = bboxValue(defect);
   const jobLabel = pipelineAction === 'auditing' ? 'audit job' : 'grading job';
   const notes = vlmNotesFromDefect(defect, family, jobLabel);

@@ -1,11 +1,4 @@
-"""What the guided audit shows beside each choice (alpha plan M2.2).
-
-For every kind of damage: what each of the five bands looks like, whether the tester is asked if the
-colour is broken, and for a detached cover the three states it can be in. The words come from section 3
-of the grade level table (draft 2, 11 Nov 2026); a test keeps the two equal.
-
-The guide says what to look for. It carries no level, score or weight, so it can be shown to anyone.
-"""
+"""Reviewer descriptions and structural answers, without the numeric scoring weights."""
 
 from __future__ import annotations
 
@@ -15,9 +8,9 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-from app.core.level_grading import load_table
+from app.core.audit_levels import load_table
 
-GUIDE_PATH = Path(__file__).resolve().parents[1] / "config" / "audit_guide_v1.json"
+GUIDE_PATH = Path(__file__).resolve().parents[1] / "config" / "audit_guide_v2.json"
 
 
 class AuditGuideError(ValueError):
@@ -36,6 +29,10 @@ def load_guide() -> dict[str, Any]:
                 raise AuditGuideError(f"{kind}: the guide's states must be the level table's, in order")
         elif len(entry.get("descriptions", [])) != len(guide["bands"]):
             raise AuditGuideError(f"{kind}: one description for each band")
+        if entry.get("band_state"):
+            fixed = [state["id"] for state in entry.get("states", [])]
+            if not fixed or not set(fixed) <= table["kinds"][kind].get("states", {}).keys():
+                raise AuditGuideError(f"{kind}: unknown fixed state")
         bounds = entry.get("count_bands")
         if bounds is not None and (len(bounds) != len(guide["bands"]) - 1 or bounds != sorted(set(bounds)) or bounds[0] < 1):
             raise AuditGuideError(f"{kind}: count_bands are the rising upper counts of every band but the last")
@@ -61,3 +58,25 @@ def _built() -> dict[str, Any]:
 def audit_guide() -> dict[str, Any]:
     """The guide as the audit receives it. A fresh copy each time, so a caller cannot change it for others."""
     return copy.deepcopy(_built())
+
+
+def structural_kind(family: str) -> bool:
+    return bool(load_guide()["kinds"].get(family, {}).get("states"))
+
+
+def valid_answer(family: str, band: int | None, state: str | None) -> bool:
+    """Apply the same family-scoped check on completion and on direct grade lock."""
+    entry = load_guide()["kinds"].get(family, {})
+    if entry.get("measured_by") == "state":
+        return any(s["id"] == state for s in entry["states"])
+    if band not in (1, 2, 3, 4, 5):
+        return False
+    if entry.get("band_state"):
+        return state == entry["band_state"] or (band == 5 and any(s["id"] == state for s in entry["states"]))
+    return state is None
+
+
+def scoring_state(family: str, state: str | None) -> str | None:
+    """A measured range prices by band. Only a named fixed condition overrides it."""
+    entry = load_guide()["kinds"].get(family, {})
+    return None if state == entry.get("band_state") else state

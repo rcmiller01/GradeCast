@@ -4,7 +4,7 @@ import type { CanonicalDefectType } from '../utils/defectNormalization';
 import type { MetadataFieldEdit } from './premiumJob';
 
 export type { MetadataFieldEdit };
-export type AuditFamily = CanonicalDefectType | 'custom';
+export type AuditFamily = CanonicalDefectType | 'spine_roll' | 'spine_split' | 'edge_wear' | 'custom';
 export type RejectionReason =
   | 'nothing_there'
   | 'artwork'
@@ -14,7 +14,7 @@ export type RejectionReason =
   | 'rejected_duplicate'
   | 'other';
 export type DuplicateResolution = 'needs_canonical' | 'linked';
-export type AttachmentState = 'one_staple' | 'detached' | 'detached_split';
+export type AttachmentState = 'one_staple' | 'detached' | 'detached_split' | 'sized_piece' | 'partial_split' | 'third_of_cover' | 'through';
 
 export type AuditStatus = 'pending' | 'accepted' | 'rejected' | 'needs_review';
 export type AuditView =
@@ -81,6 +81,7 @@ export interface AuditEventState {
   canonical_duplicate_audit_session_id?: string | null;
   canonical_duplicate_proposal_id?: string | null;
   severity_band?: SeverityBand | null;
+  attachment_state?: AttachmentState | null;
   status?: AuditStatus;
   vlm_notes?: string;
   vlm_review_reasons?: string[];
@@ -231,7 +232,7 @@ export interface AuditProposal {
   colorBreak: boolean | null;
   /** Guided audit: how many defects of this size the box holds. Absent means one. */
   defectCount?: number;
-  /** Guided audit: how far off a detached cover is. */
+  /** Family-specific attachment, measured size or complete damage state. */
   attachmentState?: AttachmentState;
   dino?: DinoEvidence;
   vlm: VlmEvidence;

@@ -1,0 +1,21 @@
+.paper-loss-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-block: .5rem;
+}
+.paper-loss-choices button {
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: .5rem;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  min-height: 44px;
+  padding: .5rem .75rem;
+  text-align: left;
+}
+.paper-loss-choices button:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}

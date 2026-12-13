@@ -105,6 +105,8 @@ function applyEventState(proposal: AuditProposal, nextState: AuditEvent['after']
     severityBand: Object.prototype.hasOwnProperty.call(nextState, 'severity_band')
       ? nextState.severity_band ?? undefined
       : proposal.severityBand,
+    attachmentState: Object.prototype.hasOwnProperty.call(nextState, 'attachment_state')
+      ? nextState.attachment_state ?? undefined : proposal.attachmentState,
     status: nextState.status ?? proposal.status,
     vlmNotes: nextState.vlm_notes ?? proposal.vlmNotes,
     vlmReviewReasons: nextState.vlm_review_reasons ?? proposal.vlmReviewReasons,
