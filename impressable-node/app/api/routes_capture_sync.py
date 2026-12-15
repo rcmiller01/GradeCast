@@ -48,7 +48,7 @@ def _no_store(response: Response) -> None:
 
 @router.get("/submissions")
 @limiter.limit("120/minute")
-async def list_replica_submissions(
+def list_replica_submissions(
     request: Request,
     response: Response,
     after: datetime | None = None,
@@ -85,7 +85,7 @@ async def list_replica_submissions(
 
 @router.get("/submissions/{submission_id}/bundle")
 @limiter.limit("120/minute")
-async def replica_bundle(
+def replica_bundle(
     request: Request,
     response: Response,
     submission_id: str,
@@ -188,7 +188,7 @@ def _object_response(store: CaptureObjectStore, key: str, media_type: str, sha25
 
 @router.get("/assets/{asset_id}")
 @limiter.limit("120/minute")
-async def replica_asset(
+def replica_asset(
     request: Request,
     asset_id: str,
     user_id: str = Depends(_sync_user),
@@ -206,7 +206,7 @@ async def replica_asset(
 
 @router.get("/jobs/{job_id}/manifest")
 @limiter.limit("120/minute")
-async def replica_manifest(
+def replica_manifest(
     request: Request,
     job_id: str,
     user_id: str = Depends(_sync_user),
@@ -225,7 +225,7 @@ async def replica_manifest(
 
 @router.get("/artifacts/{artifact_id}")
 @limiter.limit("120/minute")
-async def replica_artifact(
+def replica_artifact(
     request: Request,
     artifact_id: str,
     user_id: str = Depends(_sync_user),
@@ -269,7 +269,7 @@ async def replica_receipt(
 
 @router.get("/deletions")
 @limiter.limit("120/minute")
-async def list_replica_deletions(
+def list_replica_deletions(
     request: Request,
     response: Response,
     limit: int = Query(200, ge=1, le=500),

@@ -88,7 +88,7 @@ async def check_capture_quality(
 
 @router.get("/retake-plans/pending", response_model=CaptureRetakePendingView)
 @limiter.limit("30/minute")
-async def pending_capture_retake_plans(
+def pending_capture_retake_plans(
     request: Request, response: Response,
     current_user: dict = Depends(get_current_user), db: Session = Depends(get_db),
     store: CaptureObjectStore = Depends(capture_store),
@@ -101,7 +101,7 @@ async def pending_capture_retake_plans(
 
 @router.get("")
 @limiter.limit("60/minute")
-async def lookup_capture_submission(
+def lookup_capture_submission(
     request: Request, response: Response,
     client_submission_id: str = Query(min_length=1, max_length=100),
     current_user: dict = Depends(get_current_user),
@@ -130,7 +130,7 @@ async def create_capture_submission(
 
 @router.get("/audit-ready")
 @limiter.limit("60/minute")
-async def list_audit_ready_captures(
+def list_audit_ready_captures(
     request: Request,
     response: Response,
     current_user: dict = Depends(get_current_user),
@@ -157,7 +157,7 @@ async def list_audit_ready_captures(
 
 @router.get("/latest-job")
 @limiter.limit("30/minute")
-async def latest_capture_job(
+def latest_capture_job(
     request: Request, response: Response,
     current_user: dict = Depends(get_current_user), db: Session = Depends(get_db),
 ):
@@ -196,7 +196,7 @@ def stage_words(stage: str | None) -> str:
 
 @router.get("/jobs/{job_id}", response_model=CaptureJobStatus)
 @limiter.limit("120/minute")
-async def capture_job_status(
+def capture_job_status(
     request: Request,
     response: Response,
     job_id: str,
@@ -245,7 +245,7 @@ async def retry_failed_capture(
 
 @router.get("/{submission_id}/audit-package")
 @limiter.limit("60/minute")
-async def capture_audit_package(
+def capture_audit_package(
     request: Request,
     response: Response,
     submission_id: str,
@@ -286,7 +286,7 @@ async def capture_audit_package(
 
 @router.get("/{submission_id}/assets/{asset_id}")
 @limiter.limit("120/minute")
-async def capture_asset_bytes(
+def capture_asset_bytes(
     request: Request,
     submission_id: str,
     asset_id: str,
@@ -359,7 +359,7 @@ async def upload_capture_slot(
 
 @router.get("/{submission_id}/retake-plan", response_model=CaptureRetakePlanView)
 @limiter.limit("30/minute")
-async def get_capture_retake_plan(
+def get_capture_retake_plan(
     request: Request, response: Response, submission_id: str, job_id: str | None = None,
     current_user: dict = Depends(get_current_user), db: Session = Depends(get_db),
     store: CaptureObjectStore = Depends(capture_store),
@@ -430,7 +430,7 @@ async def complete_capture_submission(
 
 @router.get("/{submission_id}", response_model=CaptureSubmissionView)
 @limiter.limit("120/minute")
-async def capture_submission_status(
+def capture_submission_status(
     request: Request,
     response: Response,
     submission_id: str,

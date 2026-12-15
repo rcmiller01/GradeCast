@@ -52,7 +52,7 @@ def get_thumbnail(
 
 @router.get("/audit-queue")
 @limiter.limit("60/minute")
-async def list_queue(
+def list_queue(
     request: Request, response: Response,
     state: Literal["all", "waiting", "ready", "in_review", "processing", "uploading", "needs_attention", "completed",
                    "locked_in", "retired"] = "waiting",
@@ -67,7 +67,7 @@ async def list_queue(
 
 @router.get("/{submission_id}/review")
 @limiter.limit("60/minute")
-async def get_review(
+def get_review(
     request: Request, response: Response, submission_id: str,
     user: dict = Depends(get_current_user), db: Session = Depends(get_db),
     store: CaptureObjectStore = Depends(get_capture_object_store),
@@ -180,7 +180,7 @@ async def grade_again(
 
 @router.get("/{submission_id}/result")
 @limiter.limit("60/minute")
-async def get_result(
+def get_result(
     request: Request, response: Response, submission_id: str,
     user: dict = Depends(get_current_user), db: Session = Depends(get_db),
 ):

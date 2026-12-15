@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 from fastapi import HTTPException
 from sqlalchemy import String, and_, case, cast, exists, func, literal, or_, select, update
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session, selectinload
+from sqlalchemy.orm import Bundle, Session, selectinload
 
 from app.core.audit_guide import (
     AuditGuideError, audit_guide, book_paper, counted_kind, load_guide, reviewed_band, structural_kind, valid_answer,
@@ -102,9 +102,15 @@ def list_queue(db: Session, user_id: str, state: str, cursor: str | None, limit:
             base = base.filter(or_(CaptureSubmission.created_at > created, and_(CaptureSubmission.created_at == created, CaptureSubmission.id > sid)))
     ordering = ((CaptureSubmission.created_at.desc(), CaptureSubmission.id.desc()) if newest_first
                 else (CaptureSubmission.created_at.asc(), CaptureSubmission.id.asc()))
-    rows = base.options(selectinload(CaptureSubmission.assets)).add_columns(CaptureJob, CaptureAuditReview, state_expr).order_by(
-        *ordering,
-    ).limit(limit + 1).all()
+    # Project a summary instead of hydrating multiple megabytes of saved cases per book.
+    review_summary = Bundle(
+        "review", CaptureAuditReview.job_id, CaptureAuditReview.version, CaptureAuditReview.title,
+        CaptureAuditReview.updated_at, CaptureAuditReview.snapshot["reviewed"].label("reviewed"),
+        CaptureAuditReview.snapshot["total"].label("total"),
+    )
+    rows = base.options(selectinload(CaptureSubmission.assets)).add_columns(
+        CaptureJob, review_summary, state_expr,
+    ).order_by(*ordering).limit(limit + 1).all()
     next_cursor = None
     if len(rows) > limit:
         last = rows[limit - 1][0]
@@ -121,7 +127,6 @@ def list_queue(db: Session, user_id: str, state: str, cursor: str | None, limit:
         plan = get_slot_plan(submission.capture_plan)
         required = [s["id"] for s in plan["slots"] if s["required_for_capture"]]
         failure = read_failure(job.error_message) if job and status == "needs_attention" else None
-        snapshot = current_review.snapshot if current_review else {}
         projected_title = title_from_identity_snapshot(submission.identity_snapshot)
         review_title = current_review.title if current_review else None
         if is_placeholder_title(review_title):
@@ -135,7 +140,8 @@ def list_queue(db: Session, user_id: str, state: str, cursor: str | None, limit:
             "slots": sorted(a.slot for a in assets), "required_slots": required,
             "thumbnail_uri": f"capture_asset:{submission.id}:{front.id}" if front else None,
             "version": current_review.version if current_review else 0,
-            "reviewed": snapshot.get("reviewed", 0), "total": snapshot.get("total", 0),
+            "reviewed": review.reviewed if current_review and review.reviewed is not None else 0,
+            "total": review.total if current_review and review.total is not None else 0,
             "failure": failure.model_dump(mode="json") if failure else None,
             "retention_state": submission.retention_state,
             # Only a grade locked from the owner's completed audit; None until then.
@@ -150,26 +156,35 @@ def _locked_grades(db: Session, user_id: str, submission_ids: list) -> dict:
     """{submission id: grade} for the books whose audit has been locked into a grade."""
     if not submission_ids:
         return {}
-    records = db.query(PremiumGradeRecord).filter(
+    records = db.query(
+        PremiumGradeRecord.submission_id, PremiumGradeRecord.grade_result["current_grade"],
+        PremiumGradeRecord.current_grade,
+    ).filter(
         PremiumGradeRecord.user_id == user_id, PremiumGradeRecord.submission_id.in_(submission_ids),
         PremiumGradeRecord.status == "confirmed",
     ).order_by(PremiumGradeRecord.version.asc()).all()
-    return {record.submission_id: str((record.grade_result or {}).get("current_grade") or record.current_grade)
-            for record in records}      # ascending, so the newest lock of a book wins
+    # Preserve the grade string from the newest confirmed result, including trailing zeros.
+    return {sid: str(grade or fallback) for sid, grade, fallback in records}
 
 
-def initial_cases(db, store, user_id, submission_id, job):
+def _review_source(db, store, submission_id, job):
+    """The immutable result and matching audit namespace for a single request."""
     if not job or job.state != "complete" or not job.result_object_key:
         raise HTTPException(409, "This comic is not ready for audit yet")
     try:
+        return json.loads(store.read(job.result_object_key)), audit_import_id(db, submission_id, job)
+    except (KeyError, TypeError, ValueError) as exc:
+        raise HTTPException(503, "The review package is temporarily unavailable; your capture is retained") from exc
+
+
+def initial_cases(db, store, user_id, submission_id, job, source=None):
+    try:
         submission = owned_submission(db, user_id, submission_id)
-        result = capture_identity.corrected(overlay_identity_snapshot(
-            json.loads(store.read(job.result_object_key)),
-            submission.identity_snapshot,
-        ), submission)
+        raw, import_id = source if source is not None else _review_source(db, store, submission_id, job)
+        result = capture_identity.corrected(overlay_identity_snapshot(raw, submission.identity_snapshot), submission)
         assets = db.query(CaptureAsset).filter_by(submission_id=submission_id, user_id=user_id, state="current").all()
         request = AuditImportRequest(
-            grade_result=result, submission_id=submission_id, import_id=audit_import_id(db, submission_id, job), reviewer_id=user_id,
+            grade_result=result, submission_id=submission_id, import_id=import_id, reviewer_id=user_id,
             submitted_cover_image_uris={a.slot: f"capture_asset:{submission_id}:{a.id}" for a in assets},
         )
         return [CaptureAuditCase.model_validate(c.model_dump(by_alias=True)) for c in build_audit_sessions_from_grading_result(request)]
@@ -177,12 +192,13 @@ def initial_cases(db, store, user_id, submission_id, job):
         raise HTTPException(503, "The review package is temporarily unavailable; your capture is retained") from exc
 
 
-def cover_outlines(store, job, submission_id, import_id=None) -> dict:
+def cover_outlines(store, job, submission_id, import_id=None, *, raw=None) -> dict:
     """Each view's cover outline for the audit ruler, read from the grading result on every open. Never stored in
     the review, and never in the way of it: a result that cannot be read just means no ruler."""
     try:
-        return cover_outlines_from_grading_result(json.loads(store.read(job.result_object_key)),
-                                                  import_id or f"capture:{submission_id}")
+        if raw is None:
+            raw = json.loads(store.read(job.result_object_key))
+        return cover_outlines_from_grading_result(raw, import_id or f"capture:{submission_id}")
     except Exception:  # noqa: BLE001 - the ruler is optional; the audit must open regardless
         return {}
 
@@ -219,12 +235,14 @@ def read_review(db, store, user_id, submission_id):
     if record and job and record.job_id == job.id:
         return {**response(record, submission.identity_snapshot, submission), "retention_state": submission.retention_state,
                 "guide": audit_guide(), "cover_outlines": cover_outlines(store, job, submission_id, audit_import_id(db, submission_id, job))}
-    cases = initial_cases(db, store, user_id, submission_id, job)
+    source = _review_source(db, store, submission_id, job)
+    cases = initial_cases(db, store, user_id, submission_id, job, source)
+    raw, import_id = source
     return {"submission_id": submission_id, "job_id": job.id, "version": record.version if record else 0,
             "state": "ready", "cases": _editable_cases([c.model_dump(mode="json", by_alias=True) for c in cases]),
             "selected_case_id": cases[0].audit_session_id if cases else None, "review_everything": False,
             "guide": audit_guide(), "identity": capture_identity.view(submission),
-            "cover_outlines": cover_outlines(store, job, submission_id, audit_import_id(db, submission_id, job))}
+            "cover_outlines": cover_outlines(store, job, submission_id, import_id, raw=raw)}
 
 
 def reopen_review(db, user_id, submission_id):
